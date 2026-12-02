@@ -54,6 +54,16 @@
   .entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
   .pilule { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1px solid var(--bord);
     border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .analyse { background: var(--doux); border-radius: 12px; padding: 14px 14px 10px; margin: 2px 0 14px; }
+  .an-climat { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; }
+  .an-puce { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .an-gris { color: var(--mut); font-size: 17px; }
+  .an-msg { font-size: 15px; line-height: 1.45; margin: 2px 0 10px; }
+  .an-lig { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; margin-top: 4px; }
+  .an-lig > span:first-child { font-weight: 700; }
+  .an-lig > span:last-child { color: var(--mut); text-align: right; }
+  .an-lig strong { color: var(--txt); }
+  .an-pied { font-size: 12px; color: var(--mut); margin: 6px 0 0; }
   [hidden] { display: none !important; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
@@ -67,7 +77,7 @@
       <div class="marque">INDAR</div>
       <h1 id="titre">Ma séance</h1>
     </div>
-    <button type="button" class="pilule" id="voir-courbes" hidden><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><polyline points="2,11 8,8 13,9 20,3" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="2,4 8,6 13,5 20,11" fill="none" stroke="#eb6834" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round"/></svg>Mes courbes</button>
+    <button type="button" class="pilule" id="voir-courbes" hidden><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><polyline points="2,11 8,8 13,9 20,3" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="2,4 8,6 13,5 20,11" fill="none" stroke="#eb6834" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round"/></svg>Mes stats</button>
   </div>
   <p class="sous" id="sous"></p>
 
@@ -120,12 +130,12 @@
       </div>
     </div>
     <div id="bloc-code" hidden>
-      <p class="note">Pour voir tes courbes, entre ton code à 4 chiffres.</p>
+      <p class="note">Pour voir tes stats, entre ton code à 4 chiffres.</p>
       <input type="tel" id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code">
-      <button type="button" class="principal" id="code-ok">Voir mes courbes</button>
+      <button type="button" class="principal" id="code-ok">Voir mes stats</button>
       <p class="erreur" id="err-code" hidden></p>
     </div>
-    <p class="note" id="courbes-attente" hidden>Chargement de tes courbes…</p>
+    <p class="note" id="courbes-attente" hidden>Chargement de tes stats…</p>
     <p class="erreur" id="err-courbes" hidden></p>
     <div id="bloc-courbes" hidden></div>
     <button type="button" class="secondaire" id="nouvelle">Saisir une autre séance</button>
@@ -341,6 +351,124 @@ function grapheInteractif(el, p, mx, vide) {
   };
   rendre();
 }
+
+/* Analyse de la situation : climat (5 crans), charge et forme comparées à l'habitude, en mots simples. */
+var AN_CLIMATS = [
+  { cle: 'frais', nom: 'Frais', court: 'Frais', coul: '#86b6ef' },
+  { cle: 'equilibre', nom: 'Équilibré', court: 'Équilibré', coul: '#aeaca3' },
+  { cle: 'progres', nom: 'Propice au progrès', court: 'Progrès', coul: '#0ca30c' },
+  { cle: 'surveiller', nom: 'À surveiller', court: 'À surveiller', coul: '#fab219' },
+  { cle: 'repos', nom: 'Repos nécessaire', court: 'Repos', coul: '#d03b3b' }
+];
+var AN_NIV_CHARGE = ['Très légère', 'Légère', 'Habituelle', 'Haute', 'Très haute'];
+var AN_NIV_FORME = ['Basse', 'Un peu basse', 'Habituelle', 'Bonne', 'Très bonne'];
+var AN_HORIZONS = {
+  semaine: { quand: 'Cette semaine', fen: 'Tes 7 derniers jours comparés', vide: 'ces 7 derniers jours', repos: 'prévois une séance légère ou un jour de repos' },
+  mois: { quand: 'Sur ces 4 semaines', fen: 'Tes 4 dernières semaines comparées', vide: 'ces 4 dernières semaines', repos: 'prévois une semaine plus légère' },
+  annee: { quand: 'Sur ces 3 mois', fen: 'Tes 3 derniers mois comparés', vide: 'ces 3 derniers mois', repos: 'prévois une vraie coupure' }
+};
+
+function an_climat(cle) {
+  for (var i = 0; i < AN_CLIMATS.length; i++) { if (AN_CLIMATS[i].cle === cle) return AN_CLIMATS[i]; }
+  return null;
+}
+function an_pct(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' %'; }
+function an_num(v) { return String(v).replace('.', ','); }
+function an_pts(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + an_num(Math.abs(v)) + ' pt'; }
+
+/** Phrase pour le coach : sans tutoiement, avec les écarts chiffrés. */
+function messageCoach(a) {
+  var c = an_pct(a.dC), f = an_pts(a.dF);
+  switch (a.cause) {
+    case 'hausse': return 'Charge en hausse (' + c + ') et forme qui suit : bon climat pour progresser.';
+    case 'pic': return 'Pic de charge (' + c + '), forme qui tient : à lisser sur les prochaines séances.';
+    case 'pic-baisse': return 'Pic de charge (' + c + ') et forme un peu en baisse (' + f + ').';
+    case 'hausse-baisse': return 'Charge en hausse (' + c + ') et forme un peu en baisse (' + f + ') : récupération à soigner.';
+    case 'forme': return 'Forme nettement en baisse (' + f + ') sans hausse de charge : fatigue d\'ailleurs (sommeil, stress, maladie) ?';
+    case 'hausse-basse': case 'pic-basse': return 'Charge en hausse (' + c + ') et forme nettement en baisse (' + f + ') : à alléger.';
+  }
+  if (a.climat === 'frais') return 'Charge plus légère (' + c + ')' + (a.cause === 'forme-legere' ? ', forme un peu en dessous (' + f + ').' : ', forme qui tient : de la marge.');
+  return a.cause === 'forme-legere' ? 'Charge habituelle (' + c + '), forme un peu en dessous (' + f + ').' : 'Charge (' + c + ') et forme habituelles.';
+}
+
+/** Phrase de l'analyse, selon le climat et sa cause (voir analyse_ dans Code.gs). */
+function messageAnalyse(a, cle) {
+  var h = AN_HORIZONS[cle], q = h.quand + ', ', c = an_pct(a.dC);
+  switch (a.cause) {
+    case 'hausse': return q + 'ta charge monte (' + c + ') et ta forme suit : c\'est le bon climat pour progresser.';
+    case 'pic': return q + 'gros pic de charge (' + c + ') : même si tu te sens bien, garde de la marge sur les prochaines séances.';
+    case 'pic-baisse': return q + 'gros pic de charge (' + c + ') et forme un peu en baisse : garde de la marge sur les prochaines séances.';
+    case 'hausse-baisse': return q + 'ta charge monte (' + c + ') et ta forme baisse un peu : soigne ta récupération (sommeil, alimentation).';
+    case 'forme': return q + 'ta forme est nettement en dessous de d\'habitude alors que ta charge n\'augmente pas : écoute ton corps, et parles-en à ton coach si ça dure.';
+    case 'hausse-basse': case 'pic-basse': return q + 'ta charge monte (' + c + ') et ta forme baisse nettement : ' + h.repos + ', et parles-en à ton coach.';
+  }
+  if (a.climat === 'frais') {
+    return q + 'ta charge est plus légère que d\'habitude (' + c + ')' +
+      (a.cause === 'forme-legere' ? ' et ta forme un peu en dessous : profites-en pour bien récupérer.' : ' et ta forme tient : tu as de la marge.');
+  }
+  return q + 'ta charge et ta forme sont dans tes habitudes' +
+    (a.cause === 'forme-legere' ? ', avec une forme un peu en dessous : surveille ta récupération.' : ' : tu tiens ton rythme.');
+}
+
+/** Curseur du climat : 5 crans colorés, le cran actif en plein, un point noir à la position. */
+function svgClimat(a) {
+  var W = 340, x0 = 2, gap = 3, w = (W - 2 * x0 - 4 * gap) / 5, y = 9, hB = 12;
+  var z = an_climat(a.climat);
+  var s = '<svg viewBox="0 0 ' + W + ' 48" width="100%" role="img" aria-label="Climat : ' + g_esc(z ? z.nom : '') + '">';
+  AN_CLIMATS.forEach(function (c, i) {
+    var x = x0 + i * (w + gap), on = c.cle === a.climat;
+    s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + hB + '" rx="4" fill="' + c.coul + '"' + (on ? '' : ' opacity=".28"') + '/>';
+    s += '<text x="' + (x + w / 2).toFixed(1) + '" y="41" text-anchor="middle" font-size="11" fill="' + (on ? '#111110' : '#6b6a64') + '"' +
+      (on ? ' font-weight="700"' : '') + '>' + g_esc(c.court) + '</text>';
+  });
+  var p = Math.max(0, Math.min(0.9999, a.pos || 0)) * 5, i = Math.floor(p);
+  var cx = x0 + i * (w + gap) + (p - i) * w;
+  s += '<circle cx="' + cx.toFixed(1) + '" cy="' + (y + hB / 2) + '" r="8.5" fill="#111110" stroke="#fff" stroke-width="3"/>';
+  return s + '</svg>';
+}
+
+/** Curseur charge ou forme : piste neutre, bande « habituelle » au milieu, point de la couleur de la courbe. */
+function svgCurseur(pos, coul, gauche, droite) {
+  var W = 340, x0 = 9, L = W - 2 * x0, cx = x0 + Math.max(0, Math.min(1, pos || 0)) * L;
+  var s = '<svg viewBox="0 0 ' + W + ' 36" width="100%" aria-hidden="true">';
+  s += '<rect x="' + x0 + '" y="10" width="' + L + '" height="6" rx="3" fill="#e2e0d8"/>';
+  s += '<rect x="' + (x0 + 0.4 * L).toFixed(1) + '" y="10" width="' + (0.2 * L).toFixed(1) + '" height="6" fill="#cdcac0"/>';
+  s += '<line x1="' + (x0 + L / 2) + '" x2="' + (x0 + L / 2) + '" y1="5" y2="21" stroke="#8d8b83" stroke-width="1.5"/>';
+  s += '<circle cx="' + cx.toFixed(1) + '" cy="13" r="8" fill="' + coul + '" stroke="#fff" stroke-width="2.5"/>';
+  s += '<text x="' + x0 + '" y="33" font-size="10.5" fill="' + COUL_AXE + '">' + g_esc(gauche) + '</text>';
+  s += '<text x="' + (x0 + L / 2) + '" y="33" text-anchor="middle" font-size="10.5" fill="' + COUL_AXE + '">habituelle</text>';
+  s += '<text x="' + (x0 + L) + '" y="33" text-anchor="end" font-size="10.5" fill="' + COUL_AXE + '">' + g_esc(droite) + '</text>';
+  return s + '</svg>';
+}
+
+/**
+ * Carte d'analyse d'un onglet (semaine, mois, année) ; mx = note de forme max.
+ * coach : phrase sans tutoiement et sans la ligne de bas de carte (le tableau de bord l'affiche au-dessus).
+ */
+function carteAnalyse(a, cle, mx, coach) {
+  var h = AN_HORIZONS[cle];
+  if (!a || !h) return '';
+  if (a.climat === 'construction') {
+    return '<div class="analyse"><div class="an-climat an-gris">Analyse en construction</div><p class="an-msg">' +
+      (coach ? 'Pas encore assez de semaines avec séances : analyse vers le ' + g_esc(a.dispoTxt) + '.' :
+        'Ton analyse arrive vers le ' + g_esc(a.dispoTxt) + ' : il faut encore quelques séances pour connaître ton habitude.') + '</p></div>';
+  }
+  if (a.climat === 'aucune') {
+    return '<div class="analyse"><div class="an-climat an-gris">Pas de séance</div><p class="an-msg">Pas de séance notée ' + h.vide + '.</p></div>';
+  }
+  var z = an_climat(a.climat);
+  return '<div class="analyse">' +
+    '<div class="an-climat"><span class="an-puce" style="background:' + z.coul + '"></span>' + g_esc(z.nom) + '</div>' +
+    svgClimat(a) +
+    '<p class="an-msg">' + g_esc(coach ? messageCoach(a) : messageAnalyse(a, cle)) + '</p>' +
+    '<div class="an-lig"><span>Charge</span><span><strong>' + AN_NIV_CHARGE[a.niveauC] + '</strong> · ' + an_pct(a.dC) + ' vs d\'habitude</span></div>' +
+    svgCurseur(a.posC, COUL_CHARGE, 'plus légère', 'plus haute') +
+    '<div class="an-lig"><span>Forme</span><span><strong>' + AN_NIV_FORME[a.niveauF] + '</strong> · ' + an_num(a.forme) + '/' + (mx || 10) +
+      ' (d\'habitude ' + an_num(a.habForme) + ')</span></div>' +
+    svgCurseur(a.posF, COUL_FORME, 'plus basse', 'meilleure') +
+    (coach ? '' : '<p class="an-pied">' + h.fen + ' à tes ' + a.ref + ' semaines d\'avant.</p>') +
+  '</div>';
+}
 </script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
@@ -469,7 +597,7 @@ function brancher() {
   $('code-ok').addEventListener('click', voirAvecCode);
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') voirAvecCode(); });
   $('nouvelle').addEventListener('click', function () {
-    // Après « Mes courbes » : retour à la saisie telle qu'elle était ; après un envoi : nouvelle saisie.
+    // Après « Mes stats » : retour à la saisie telle qu'elle était ; après un envoi : nouvelle saisie.
     if (etat.courbesSeules) { etat.courbesSeules = false; etat.demandeCourbes++; montrer('vue-saisie'); return; }
     reinitialiser();
     ouvrirSaisie(CTX.mode === 'groupe');
@@ -491,7 +619,7 @@ function envoyer() {
     function (e) { btn.textContent = 'Envoyer'; btn.disabled = false; afficherErreur('err-saisie', e); });
 }
 
-/** Bouton « Mes courbes » : les graphiques sans saisir de séance (directs avec un lien perso, code en groupe). */
+/** Bouton « Mes stats » : l'analyse et les graphiques sans saisir de séance (directs avec un lien perso, code en groupe). */
 function voirCourbes() {
   var n = ++etat.demandeCourbes;
   etat.courbesSeules = true;
@@ -555,6 +683,7 @@ function montrerPeriode(c, k) {
     x.setAttribute('aria-pressed', i === k ? 'true' : 'false');
   });
   var d = c.periodes[p.cle];
+  $('analyse').innerHTML = c.analyses ? carteAnalyse(c.analyses[p.cle], p.cle, CTX.formeMax || 10) : '';
   grapheInteractif($('graphe'), d, CTX.formeMax || 10, VIDES_PERIODES[p.cle]);
   $('graphe-note').textContent = NOTES_PERIODES[p.cle] + (d.points >= 2 ? ' 100 = ta moyenne sur la période. Touche le graphique pour voir le détail.' : '');
 }
@@ -562,7 +691,7 @@ function montrerPeriode(c, k) {
 function dessinerCourbes(c) {
   var bloc = $('bloc-courbes');
   if (c.periodes) {
-    bloc.innerHTML = '<h2>Tes graphiques</h2><div class="chips" id="periodes"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
+    bloc.innerHTML = '<h2>Tes stats</h2><div class="chips" id="periodes"></div><div id="analyse"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
     G_PERIODES.forEach(function (p, k) {
       var b = document.createElement('button');
       b.type = 'button';
