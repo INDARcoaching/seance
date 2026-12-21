@@ -5,21 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-title" content="INDAR">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#141413">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* iPhone / iPad : pas de manifeste, pour que l'icône de l'écran d'accueil garde l'adresse avec le lien de l'athlète. */
+(function () {
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var l = document.querySelector('link[rel="manifest"]');
+  if (ios && l) l.parentNode.removeChild(l);
+})();
+</script>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>INDAR · Ma séance</title>
 <style>
-  :root { --txt: #111110; --mut: #4d4c47; --bord: #dcdad2; --doux: #f4f3ee; --acc: #141413; --err: #b3261e; }
+  :root { --txt: #111110; --mut: #4d4c47; --pale: #8a887f; --bord: #dcdad2; --doux: #f4f3ee; --acc: #141413; --err: #b3261e; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--txt); background: #fff; }
   main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+  body.nav main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .marque { font-size: 12px; letter-spacing: .14em; color: var(--mut); font-weight: 700; }
   h1 { font-size: 22px; margin: 2px 0 0; }
   h2 { font-size: 17px; margin: 0 0 12px; }
+  h3 { font-size: 15px; margin: 18px 0 8px; }
   .sous { color: var(--mut); font-size: 14px; margin: 4px 0 14px; }
+  .sous:empty { margin: 0 0 14px; }
   .bloc { margin: 18px 0; }
   .etiquette { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
   .valeur { font-weight: 500; color: var(--mut); text-align: right; }
@@ -30,14 +45,16 @@
   .pave button.on, .chips button.on, .noms button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips button { padding: 0 12px; font-size: 15px; flex: 1 0 auto; }
+  .chips button svg { vertical-align: -3px; margin-right: 6px; }
   .noms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .noms button { font-size: 16px; padding: 8px; }
-  input[type=text], input[type=number], input[type=tel] { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; background: #fff; }
+  input[type=text], input[type=number], input[type=tel], input[type=password], input[type=url], select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; background: #fff; color: var(--txt); }
+  select { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234d4c47' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .bascule { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
   .bascule input { width: 22px; height: 22px; margin: 0; }
   .principal { width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: var(--acc); color: #fff; font-size: 18px; font-weight: 700; margin-top: 10px; cursor: pointer; }
   .principal:disabled { background: #c9c7bf; cursor: default; }
-  .secondaire { width: 100%; min-height: 46px; border: 1px solid var(--bord); border-radius: 12px; background: #fff; font-size: 15px; margin-top: 18px; cursor: pointer; }
+  .secondaire { width: 100%; min-height: 46px; border: 1px solid var(--bord); border-radius: 12px; background: #fff; font-size: 15px; margin-top: 12px; cursor: pointer; }
   .lien { border: 0; background: none; color: var(--mut); text-decoration: underline; font-size: 14px; padding: 4px; cursor: pointer; }
   .qui { display: flex; align-items: center; justify-content: space-between; background: var(--doux); border-radius: 10px; padding: 10px 12px; font-size: 15px; font-weight: 700; }
   .erreur { color: var(--err); font-size: 14px; }
@@ -46,14 +63,13 @@
   .note { font-size: 13px; color: var(--mut); line-height: 1.5; }
   .legende { display: flex; gap: 18px; font-size: 13px; color: var(--mut); margin-top: 4px; flex-wrap: wrap; }
   .legende span { display: inline-flex; align-items: center; gap: 6px; }
-  #periodes { margin: 2px 0 12px; }
-  #periodes button { min-height: 40px; font-size: 15px; }
+  .periodes { margin: 2px 0 12px; }
+  .periodes button { min-height: 40px; font-size: 15px; }
   .detail { font-size: 15px; line-height: 1.45; margin: 6px 0 4px; }
   .detail .quand { font-size: 13px; color: var(--mut); }
   .vide { background: var(--doux); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: var(--mut); line-height: 1.45; margin: 0 0 6px; }
   .entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  .pilule { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1px solid var(--bord);
-    border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .rond { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--bord); border-radius: 50%; background: #fff; cursor: pointer; }
   .analyse { background: var(--doux); border-radius: 12px; padding: 14px 14px 10px; margin: 2px 0 14px; }
   .an-climat { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; }
   .an-puce { width: 14px; height: 14px; border-radius: 50%; flex: none; }
@@ -65,6 +81,96 @@
   .an-lig strong { color: var(--txt); }
   .an-pied { font-size: 12px; color: var(--mut); margin: 6px 0 0; }
   [hidden] { display: none !important; }
+
+  /* Onglets du bas, comme une appli */
+  .onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255, 255, 255, .97); border-top: 1px solid var(--bord);
+    display: flex; justify-content: center; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .onglets button { flex: 1; max-width: 130px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 0 4px; color: var(--pale); font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 12px; }
+  .onglets button svg { width: 26px; height: 26px; }
+  .onglets button.on { color: var(--acc); font-weight: 800; }
+  .onglets button.on .pastille { background: var(--doux); }
+  .pastille { display: inline-flex; padding: 2px 16px; border-radius: 999px; }
+
+  /* Choix segmenté (Séances / Records, Athlètes / Séances / PR) */
+  .segments { display: flex; background: var(--doux); border-radius: 12px; padding: 4px; gap: 4px; margin: 0 0 14px; }
+  .segments button { flex: 1; border: 0; background: none; border-radius: 9px; min-height: 38px; font-size: 15px; font-weight: 700; color: var(--mut); cursor: pointer; }
+  .segments button.on { background: #fff; color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
+  /* Bandeau d'installation */
+  .installer { display: flex; gap: 12px; align-items: center; border: 1px solid var(--bord); border-radius: 14px; padding: 12px; margin: 0 0 14px; background: #fff; }
+  .installer img { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--bord); flex: none; }
+  .installer .txt { flex: 1; font-size: 14px; line-height: 1.35; }
+  .installer .txt strong { display: block; font-size: 15px; }
+  .installer .btns { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .installer .go { border: 0; background: var(--acc); color: #fff; border-radius: 10px; min-height: 38px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+
+  /* Listes (historique, séances et records du coach) */
+  .liste { margin: 0; padding: 0; list-style: none; }
+  .tete-groupe { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 800; margin: 18px 0 6px; }
+  .tete-groupe:first-child { margin-top: 4px; }
+  .tete-groupe span { font-weight: 500; color: var(--mut); font-size: 13px; }
+  .tete-groupe > div { display: flex; align-items: center; }
+  .lig { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ecebe5; }
+  .lig .g { min-width: 0; }
+  .lig .t { font-size: 15px; font-weight: 700; }
+  .lig .s { font-size: 13.5px; color: var(--mut); margin-top: 2px; }
+  .lig .d { font-size: 15px; font-weight: 700; white-space: nowrap; text-align: right; }
+  .lig .d small { display: block; font-size: 12px; font-weight: 500; color: var(--mut); }
+  .badge-pr { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; background: #fff4d6; color: #6b4e00; border-radius: 6px; padding: 2px 7px; }
+  .tard { font-size: 12px; color: var(--pale); }
+  .plus { margin-top: 14px; }
+
+  /* Calendrier « Autre jour » */
+  .voile { position: fixed; inset: 0; z-index: 40; background: rgba(17, 17, 16, .42); display: flex; align-items: flex-end; justify-content: center; }
+  .feuille { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .cal-haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .cal-haut strong { font-size: 17px; }
+  .cal-mois { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 8px; font-weight: 700; font-size: 16px; }
+  .cal-mois button { width: 40px; height: 40px; border: 1px solid var(--bord); border-radius: 50%; background: #fff; font-size: 20px; cursor: pointer; }
+  .cal-mois button:disabled { opacity: .3; cursor: default; }
+  .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-grille .js { font-size: 12px; color: var(--pale); font-weight: 700; padding: 4px 0; }
+  .cal-grille button { position: relative; height: 44px; border: 0; border-radius: 10px; background: var(--doux); font-size: 16px; font-weight: 700; cursor: pointer; }
+  .cal-grille button:disabled { background: none; color: #c4c2ba; font-weight: 500; cursor: default; }
+  .cal-grille button.auj { box-shadow: inset 0 0 0 2px var(--acc); }
+  .cal-grille button.on { background: var(--acc); color: #fff; }
+  .cal-grille .pts { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 2px; }
+  .cal-grille .pts i { width: 4px; height: 4px; border-radius: 50%; background: #2a78d6; }
+  .cal-grille button.on .pts i { background: #fff; }
+  .cal-note { font-size: 13px; color: var(--mut); margin: 10px 0 0; line-height: 1.45; }
+
+  /* Coach : chiffres clés, liste par urgence, fiche */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
+  .kpi { background: var(--doux); border-radius: 10px; padding: 8px 8px 6px; }
+  .kpi .v { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .kpi .l { font-size: 11.5px; color: var(--mut); line-height: 1.2; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+  .puce { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .maj { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mut); margin: 0 0 12px; }
+  .ath { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; border-bottom: 1px solid #ecebe5; background: none; padding: 9px 2px; cursor: pointer; }
+  .case { width: 30px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: none; }
+  .c-frais { background: rgba(134, 182, 239, .55); }
+  .c-equilibre { background: #e4e2db; color: #55544f; }
+  .c-progres { background: rgba(12, 163, 12, .30); }
+  .c-surveiller { background: rgba(250, 178, 25, .55); }
+  .c-repos { background: rgba(208, 59, 59, .42); }
+  .c-construction { background: #fff; border: 1px dotted #bdbbb2; color: #9a988f; }
+  .c-aucune { background: #f7f6f2; color: #c9c7bf; }
+  .ath .g { flex: 1; min-width: 0; }
+  .ath .t { display: block; font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ath .s { display: block; font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ath .d { font-size: 13px; color: var(--mut); text-align: right; white-space: nowrap; }
+  .ath .d b { color: var(--txt); }
+  .chev { color: #b9b7ae; font-size: 20px; margin-left: 2px; }
+  .retour { border: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 700; color: var(--mut); cursor: pointer; }
+  .climats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 12px; }
+  .climats button { border: 1px solid var(--bord); background: #fff; border-radius: 10px; padding: 7px 6px; text-align: left; cursor: pointer; }
+  .climats button.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .climats .q { display: block; font-size: 11.5px; color: var(--mut); }
+  .climats .n { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+  .filtre { margin: 0 0 4px; }
+  .filtre select { margin-top: 0; }
+
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -77,13 +183,27 @@
       <div class="marque">INDAR</div>
       <h1 id="titre">Ma séance</h1>
     </div>
-    <button type="button" class="pilule" id="voir-courbes" hidden><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><polyline points="2,11 8,8 13,9 20,3" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="2,4 8,6 13,5 20,11" fill="none" stroke="#eb6834" stroke-width="2.2" stroke-dasharray="3 2.5" stroke-linecap="round"/></svg>Mes stats</button>
+    <button type="button" class="rond" id="actualiser" hidden aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="#141413" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <p class="sous" id="sous"></p>
+
+  <div class="installer" id="installer" hidden>
+    <img src="icon-192.png" alt="">
+    <div class="txt"><strong>L'appli INDAR sur ton téléphone</strong><span id="installer-txt">Elle s'ouvre d'un geste, sans chercher le lien.</span></div>
+    <div class="btns"><button type="button" class="go" id="installer-go">Installer</button><button type="button" class="lien" id="installer-non">Plus tard</button></div>
+  </div>
 
   <section id="vue-chargement"><p class="note">Chargement…</p></section>
 
   <section id="vue-erreur" hidden><p id="msg-erreur" class="carte"></p></section>
+
+  <section id="vue-connexion" hidden>
+    <h2>Bienvenue</h2>
+    <p class="note">Ouvre l'appli avec ton lien perso (reçu par mail ou par message), ou colle-le ici :</p>
+    <input type="url" id="lien-colle" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://indarcoaching.github.io/seance/?a=…">
+    <button type="button" class="principal" id="lien-ok">Ouvrir</button>
+    <p class="erreur" id="err-lien" hidden></p>
+  </section>
 
   <section id="vue-qui" hidden>
     <h2>Qui es-tu ?</h2>
@@ -94,7 +214,7 @@
     <div class="qui"><span id="bonjour"></span><button type="button" class="lien" id="changer" hidden>Pas toi ?</button></div>
     <div class="bloc">
       <div class="etiquette">Séance</div>
-      <div class="chips" id="jour"><button type="button" data-v="0" class="on">Aujourd'hui</button><button type="button" data-v="1">Hier</button></div>
+      <div class="chips" id="jour"><button type="button" id="jour-auj" class="on">Aujourd'hui</button><button type="button" id="jour-autre"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="jour-autre-txt">Autre jour</span></button></div>
     </div>
     <div class="bloc">
       <div class="etiquette"><span>Difficulté de la séance (RPE)</span><span class="valeur" id="rpe-txt"></span></div>
@@ -121,26 +241,37 @@
   </section>
 
   <section id="vue-merci" hidden>
-    <div id="bloc-seance">
-      <h2 id="merci-titre"></h2>
-      <div class="carte">
-        <div class="note">Charge de cette séance</div>
-        <div class="chiffre" id="merci-ua"></div>
-        <div class="note" id="merci-detail"></div>
-      </div>
+    <h2 id="merci-titre"></h2>
+    <div class="carte">
+      <div class="note" id="merci-quand">Charge de cette séance</div>
+      <div class="chiffre" id="merci-ua"></div>
+      <div class="note" id="merci-detail"></div>
     </div>
-    <div id="bloc-code" hidden>
-      <p class="note">Pour voir tes stats, entre ton code à 4 chiffres.</p>
-      <input type="tel" id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code">
-      <button type="button" class="principal" id="code-ok">Voir mes stats</button>
-      <p class="erreur" id="err-code" hidden></p>
-    </div>
-    <p class="note" id="courbes-attente" hidden>Chargement de tes stats…</p>
-    <p class="erreur" id="err-courbes" hidden></p>
-    <div id="bloc-courbes" hidden></div>
+    <div id="merci-analyse"></div>
+    <button type="button" class="principal" id="merci-stats">Voir mes stats</button>
     <button type="button" class="secondaire" id="nouvelle">Saisir une autre séance</button>
   </section>
+
+  <section id="vue-stats" hidden></section>
+  <section id="vue-historique" hidden></section>
+  <section id="vue-coach" hidden></section>
 </main>
+
+<nav class="onglets" id="onglets" hidden>
+  <button type="button" data-o="seance" class="on"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Séance</button>
+  <button type="button" data-o="stats"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,16 9,12 14,13.5 21,6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="3,8 9,10.5 14,9.5 21,17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.6" stroke-linecap="round"/></svg></span>Mes stats</button>
+  <button type="button" data-o="historique"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg></span>Historique</button>
+  <button type="button" data-o="coach" hidden><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Coach</button>
+</nav>
+
+<div class="voile" id="cal-voile" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cal-titre">
+    <div class="cal-haut"><strong id="cal-titre">Quel jour ?</strong><button type="button" class="rond" id="cal-fermer" aria-label="Fermer">✕</button></div>
+    <div class="cal-mois"><button type="button" id="cal-prec" aria-label="Mois précédent">‹</button><span id="cal-nom"></span><button type="button" id="cal-suiv" aria-label="Mois suivant">›</button></div>
+    <div class="cal-grille" id="cal-grille"></div>
+    <p class="cal-note" id="cal-note"></p>
+  </div>
+</div>
 
 <script>
 /* Graphiques SVG partagés : ciseaux, barres de charge, courbe de forme, graphiques par période. */
@@ -471,11 +602,14 @@ function carteAnalyse(a, cle, mx, coach) {
 }
 </script>
 <script>
+/* Appli INDAR : onglets Séance, Mes stats, Historique (et Coach sur le lien perso du coach). */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
-var CTX = null;
+var DEMO = window.INDAR_DEMO || null;
+var CTX = null, LIEN = null;
 
 /* Appel de l'API du classeur : POST en texte brut (pas de pré-requête), sans cookies Google. */
 function api(charge) {
+  if (DEMO) return DEMO.api(charge);
   return fetch(API, { method: 'POST', body: JSON.stringify(charge), redirect: 'follow', credentials: 'omit' })
     .then(function (r) { if (!r.ok) throw new Error('Service indisponible (' + r.status + '). Réessaie dans un instant.'); return r.json(); })
     .catch(function (e) { if (e instanceof TypeError) throw new Error('Pas de connexion. Vérifie ton réseau et réessaie.'); throw e; })
@@ -483,14 +617,19 @@ function api(charge) {
 }
 var RPE_TXT = ['Repos', 'Très, très facile', 'Facile', 'Modéré', 'Un peu difficile', 'Difficile', 'Difficile +',
   'Très difficile', 'Très difficile +', 'Quasi maximal', 'Maximal'];
-var etat = { id: null, prenom: '', jour: 0, rpe: null, forme: null, duree: null, courbesSeules: false, demandeCourbes: 0 };
+var etat = { id: null, prenom: '', date: null, rpe: null, forme: null, duree: null, onglet: 'seance', merci: false,
+  code: null, codeErreur: '', stats: null, statsDemande: 0, statsCharge: false, statsErreur: '', statsQuand: 0,
+  periode: 0, histo: 'seances', semaines: 6 };
+var COACH = { code: null, codeErreur: '', d: null, charge: false, erreur: '', quand: 0, vue: 'athletes', fiche: null,
+  periode: 0, filtre: '', jours: 14, prMax: 40, jamais: false };
+var JOURS_C = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+var MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+var MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 function $(id) { return document.getElementById(id); }
-function montrer(vue) {
-  ['vue-chargement', 'vue-erreur', 'vue-qui', 'vue-saisie', 'vue-merci'].forEach(function (v) { $(v).hidden = v !== vue; });
-  $('voir-courbes').hidden = vue !== 'vue-saisie';
-  window.scrollTo(0, 0);
-}
+function esc(t) { return g_esc(t); }
+function nf(v) { return v === null || v === undefined || v === '' ? '–' : Number(v).toLocaleString('fr-FR'); }
+function pl(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); }
 function memo(cle, val) {
   try {
     if (val === undefined) return window.localStorage.getItem(cle);
@@ -506,15 +645,165 @@ function messageErreur(e) {
   return String(e && e.message ? e.message : e).replace(/^(Error|Exception):\s*/, '');
 }
 function afficherErreur(id, e) { var el = $(id); el.textContent = messageErreur(e); el.hidden = false; }
+function majuscule(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+/* ------------------------------------------------ Dates : jours de Paris, comme le classeur */
+function cleParis() {
+  if (DEMO && DEMO.auj) return DEMO.auj;
+  try {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    if (p.year && p.month && p.day) return p.year + '-' + p.month + '-' + p.day;
+  } catch (e) { /* navigateur ancien : date du téléphone */ }
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function nj(cle) { var p = String(cle).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+function cj(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
+function jourCourt(cle) { var d = new Date(nj(cle) * 86400000); return JOURS_C[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS_C[d.getUTCMonth()]; }
+function jourRelatif(cle) { var e = nj(cleParis()) - nj(cle); return e === 0 ? 'Aujourd\'hui' : e === 1 ? 'Hier' : majuscule(jourCourt(cle)); }
+function jourAnnee(cle) { var d = new Date(nj(cle) * 86400000); return d.getUTCDate() + ' ' + MOIS_C[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+function ddmm(cle) { return cle.slice(8, 10) + '/' + cle.slice(5, 7); }
+function lundiDe(n) { return n - ((n + 3) % 7); }
+
+/* ------------------------------------------------------------------ Vues et onglets */
+var VUES = ['vue-chargement', 'vue-erreur', 'vue-connexion', 'vue-qui', 'vue-saisie', 'vue-merci', 'vue-stats', 'vue-historique', 'vue-coach'];
+var TITRES = { seance: 'Ma séance', stats: 'Mes stats', historique: 'Historique', coach: 'Coach' };
+
+function montrer(vue) {
+  VUES.forEach(function (v) { $(v).hidden = v !== vue; });
+  window.scrollTo(0, 0);
+}
+function navVisible(oui) { $('onglets').hidden = !oui; document.body.classList.toggle('nav', !!oui); }
+
+function allerOnglet(o) {
+  etat.onglet = o;
+  Array.prototype.forEach.call($('onglets').children, function (b) { b.classList.toggle('on', b.getAttribute('data-o') === o); });
+  $('titre').textContent = TITRES[o];
+  majActualiser();
+  majInstaller();
+  if (o === 'seance') { montrer(etat.merci ? 'vue-merci' : 'vue-saisie'); return; }
+  if (o === 'stats') { rendreStats(); montrer('vue-stats'); assurerStats(); return; }
+  if (o === 'historique') { rendreHistorique(); montrer('vue-historique'); assurerStats(); return; }
+  if (o === 'coach') { rendreCoach(); montrer('vue-coach'); assurerCoach(); }
+}
+function rendreOngletCourant() {
+  if (etat.onglet === 'stats') rendreStats();
+  else if (etat.onglet === 'historique') rendreHistorique();
+}
+function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); }
+
+/* Retour arrière du téléphone : ferme le calendrier ou la fiche d'un athlète au lieu de quitter l'appli. */
+var COUCHES = [];
+function ouvrirCouche(nom) {
+  var h = false;
+  if (!DEMO) { try { history.pushState({ indar: COUCHES.length + 1 }, ''); h = true; } catch (e) { h = false; } }
+  COUCHES.push({ nom: nom, h: h });
+}
+function fermerCouche() {
+  if (!COUCHES.length) return;
+  if (COUCHES[COUCHES.length - 1].h) history.back(); else surRetour();
+}
+function surRetour() {
+  if (!COUCHES.length) return;
+  var nom = COUCHES.pop().nom;
+  if (nom === 'cal') $('cal-voile').hidden = true;
+  if (nom === 'fiche') { COACH.fiche = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
+}
+window.addEventListener('popstate', surRetour);
+
+/* ------------------------------------------------------------------ Démarrage */
+function estAppli() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function lienDepuisUrl() {
+  var q = new URLSearchParams(window.location.search);
+  var a = q.get('a'), g = q.get('g');
+  return a ? { m: 'perso', c: a } : (g ? { m: 'groupe', c: g } : null);
+}
+function lienMemorise() {
+  try { var l = JSON.parse(memo('indar_lien') || 'null'); return l && l.m && l.c ? l : null; } catch (e) { return null; }
+}
+function memoriserLien(l) { if (l) memo('indar_lien', JSON.stringify({ m: l.m, c: l.c })); }
+
+/* Contexte (prénom, durées…) gardé sur le téléphone : dès la 2e ouverture, l'appli s'affiche sans attendre le réseau. */
+function ctxMemorise(cle, mode) {
+  try {
+    var c = JSON.parse(memo(cle) || 'null');
+    return c && c.mode === mode && !c.erreur ? c : null;
+  } catch (e) { return null; }
+}
+
+function demarrer() {
+  if (DEMO) LIEN = DEMO.lien;
+  else {
+    var url = lienDepuisUrl(), garde = lienMemorise();
+    LIEN = url || garde;
+    // 1re ouverture, ou appli installée qui s'ouvre avec son lien (iPhone) : ce lien devient celui de l'appli.
+    if (url && (!garde || estAppli())) memoriserLien(url);
+  }
+  if (!LIEN) { montrer('vue-connexion'); return; }
+  chargerContexte();
+}
+
+function chargerContexte() {
+  var cleCtx = 'indar_ctx_' + (LIEN.m === 'perso' ? 'a_' : 'g_') + LIEN.c;
+  var demande = api({ action: 'contexte', mode: LIEN.m, cle: LIEN.c });
+  var connu = ctxMemorise(cleCtx, LIEN.m);
+  if (connu) {
+    CTX = connu;
+    init();
+    // Mise à jour en arrière-plan ; un lien qui n'est plus valide efface la mémoire (pas une simple coupure réseau).
+    demande.then(function (c) { memo(cleCtx, JSON.stringify(c)); appliquerContexte(c); },
+      function (e) { if (!/connexion|indisponible/i.test(messageErreur(e))) memo(cleCtx, ''); });
+    return;
+  }
+  demande.then(function (c) { memo(cleCtx, JSON.stringify(c)); CTX = c; init(); }, function (e) {
+    $('msg-erreur').textContent = messageErreur(e) + ' ';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lien'; b.textContent = 'Réessayer';
+    b.onclick = function () { montrer('vue-chargement'); chargerContexte(); };
+    $('msg-erreur').appendChild(b);
+    ajouterAutreLien();
+    montrer('vue-erreur');
+  });
+}
+
+/* Réglages arrivés après l'affichage (onglet Coach, nombre de jours du calendrier). */
+function appliquerContexte(c) {
+  if (!CTX || !c || c.erreur || c.mode !== CTX.mode) return;
+  CTX.joursPasses = c.joursPasses;
+  if (CTX.mode === 'perso' && !!c.coach !== !!CTX.coach) {
+    CTX.coach = !!c.coach;
+    majOnglets();
+    if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
+  }
+}
+
+function ajouterAutreLien() {
+  if (DEMO || !lienMemorise()) return;
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'lien'; b.textContent = 'Utiliser un autre lien';
+  b.onclick = function () { memo('indar_lien', ''); LIEN = null; montrer('vue-connexion'); };
+  $('msg-erreur').appendChild(document.createElement('br'));
+  $('msg-erreur').appendChild(b);
+}
 
 function init() {
-  if (!CTX || CTX.erreur) { $('msg-erreur').textContent = (CTX && CTX.erreur) || 'Lien invalide.'; montrer('vue-erreur'); return; }
+  if (!CTX || CTX.erreur) {
+    $('msg-erreur').textContent = (CTX && CTX.erreur) || 'Lien invalide.';
+    ajouterAutreLien();
+    montrer('vue-erreur');
+    return;
+  }
   construirePaves();
   brancher();
+  initInstaller();
   if (CTX.mode === 'perso') {
     etat.id = CTX.athlete.id;
     etat.prenom = CTX.athlete.prenom;
-    ouvrirSaisie(false);
+    entrer(false);
     return;
   }
   $('sous').textContent = CTX.prog.nom;
@@ -538,16 +827,26 @@ function init() {
 function choisir(a) {
   etat.id = a.id;
   etat.prenom = a.label;
+  etat.code = null;
+  etat.codeErreur = '';
+  etat.stats = null;
+  etat.statsDemande++;
   memo('indar_' + CTX.cle, a.id);
-  ouvrirSaisie(true);
+  entrer(true);
 }
 
-function ouvrirSaisie(groupe) {
+function entrer(groupe) {
   $('bonjour').textContent = 'Salut ' + etat.prenom + ' !';
   $('changer').hidden = !groupe;
-  montrer('vue-saisie');
+  majOnglets();
+  navVisible(true);
+  allerOnglet('seance');
+  if (CTX.mode === 'perso') assurerStats(); // historique, stats et points du calendrier, en arrière-plan
+  if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
 }
+function majOnglets() { $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach; }
 
+/* ------------------------------------------------------------------ Saisie */
 function construirePaves() {
   var i;
   for (i = 0; i <= 10; i++) $('rpe').appendChild(bouton(String(i), i, 'rpe'));
@@ -583,26 +882,48 @@ function verifier() {
   $('envoyer').disabled = !(etat.rpe !== null && etat.forme !== null && etat.duree >= 5 && etat.duree <= 600);
 }
 
+function majJour() {
+  $('jour-auj').classList.toggle('on', !etat.date);
+  $('jour-autre').classList.toggle('on', !!etat.date);
+  $('jour-autre-txt').textContent = etat.date ? jourRelatif(etat.date) : 'Autre jour';
+}
+
+var branche = false;
 function brancher() {
+  if (branche) return;
+  branche = true;
   $('duree-autre').addEventListener('input', function () { etat.duree = Math.round(Number(this.value)) || null; verifier(); });
-  $('jour').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
-    etat.jour = Number(b.getAttribute('data-v'));
-  });
+  $('jour-auj').addEventListener('click', function () { etat.date = null; majJour(); });
+  $('jour-autre').addEventListener('click', ouvrirCalendrier);
   $('pr-on').addEventListener('change', function () { $('pr').hidden = !this.checked; });
-  $('changer').addEventListener('click', function () { memo('indar_' + CTX.cle, ''); etat.id = null; montrer('vue-qui'); });
-  $('envoyer').addEventListener('click', envoyer);
-  $('code-ok').addEventListener('click', voirAvecCode);
-  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') voirAvecCode(); });
-  $('nouvelle').addEventListener('click', function () {
-    // Après « Mes stats » : retour à la saisie telle qu'elle était ; après un envoi : nouvelle saisie.
-    if (etat.courbesSeules) { etat.courbesSeules = false; etat.demandeCourbes++; montrer('vue-saisie'); return; }
-    reinitialiser();
-    ouvrirSaisie(CTX.mode === 'groupe');
+  $('changer').addEventListener('click', function () {
+    memo('indar_' + CTX.cle, ''); etat.id = null; etat.code = null; etat.stats = null; etat.statsDemande++;
+    navVisible(false); majInstaller(); montrer('vue-qui');
   });
-  $('voir-courbes').addEventListener('click', voirCourbes);
+  $('envoyer').addEventListener('click', envoyer);
+  $('merci-stats').addEventListener('click', function () { allerOnglet('stats'); });
+  $('nouvelle').addEventListener('click', function () { reinitialiser(); etat.merci = false; allerOnglet('seance'); });
+  $('onglets').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-o]');
+    if (!b) return;
+    var o = b.getAttribute('data-o');
+    if (o === 'seance' && etat.onglet === 'seance' && etat.merci) { reinitialiser(); etat.merci = false; }
+    if (o === 'coach' && etat.onglet === 'coach' && COACH.fiche) { fermerCouche(); return; }
+    allerOnglet(o);
+  });
+  $('actualiser').addEventListener('click', function () { assurerCoach(true); });
+  $('cal-fermer').addEventListener('click', fermerCouche);
+  $('cal-voile').addEventListener('click', function (e) { if (e.target === this) fermerCouche(); });
+  $('cal-prec').addEventListener('click', function () { cal.m--; if (cal.m < 0) { cal.m = 11; cal.a--; } dessinerCalendrier(); });
+  $('cal-suiv').addEventListener('click', function () { cal.m++; if (cal.m > 11) { cal.m = 0; cal.a++; } dessinerCalendrier(); });
+  $('cal-grille').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-j]');
+    if (!b || b.disabled) return;
+    var c = b.getAttribute('data-j');
+    etat.date = c === cleParis() ? null : c;
+    majJour();
+    fermerCouche();
+  });
 }
 
 function envoyer() {
@@ -611,59 +932,152 @@ function envoyer() {
   btn.textContent = 'Envoi…';
   $('err-saisie').hidden = true;
   var pr = $('pr-on').checked;
-  api({ action: 'enregistrer', s: {
-    mode: CTX.mode, cle: CTX.cle, id: etat.id, jour: etat.jour,
+  var s = {
+    mode: CTX.mode, cle: CTX.cle, id: etat.id, jour: 0,
     rpe: etat.rpe, forme: etat.forme, duree: etat.duree,
     prMouv: pr ? $('pr-mouv').value : '', prPerf: pr ? $('pr-perf').value : ''
-  } }).then(function (r) { btn.textContent = 'Envoyer'; merci(r); },
-    function (e) { btn.textContent = 'Envoyer'; btn.disabled = false; afficherErreur('err-saisie', e); });
-}
-
-/** Bouton « Mes stats » : l'analyse et les graphiques sans saisir de séance (directs avec un lien perso, code en groupe). */
-function voirCourbes() {
-  var n = ++etat.demandeCourbes;
-  etat.courbesSeules = true;
-  $('bloc-seance').hidden = true;
-  $('bloc-courbes').hidden = true;
-  $('err-code').hidden = true;
-  $('err-courbes').hidden = true;
-  $('nouvelle').textContent = 'Retour à la saisie';
-  $('bloc-code').hidden = CTX.mode === 'perso';
-  $('courbes-attente').hidden = CTX.mode !== 'perso';
-  montrer('vue-merci');
-  if (CTX.mode !== 'perso') return;
-  api({ action: 'courbesPerso', cle: CTX.cle })
-    .then(function (c) { if (n === etat.demandeCourbes) { $('courbes-attente').hidden = true; dessinerCourbes(c); } },
-      function (e) { if (n === etat.demandeCourbes) { $('courbes-attente').hidden = true; afficherErreur('err-courbes', e); } });
+  };
+  if (etat.date) s.date = etat.date; // sans date : aujourd'hui, selon l'horloge du classeur
+  api({ action: 'enregistrer', s: s })
+    .then(function (r) { btn.textContent = 'Envoyer'; merci(r); },
+      function (e) { btn.textContent = 'Envoyer'; btn.disabled = false; afficherErreur('err-saisie', e); });
 }
 
 function merci(r) {
-  etat.courbesSeules = false;
-  etat.demandeCourbes++;
-  $('bloc-seance').hidden = false;
-  $('courbes-attente').hidden = true;
-  $('err-courbes').hidden = true;
-  $('nouvelle').textContent = 'Saisir une autre séance';
+  etat.merci = true;
+  var auj = cleParis(), j = r.jour || etat.date || auj, ecart = nj(auj) - nj(j);
   $('merci-titre').textContent = 'Merci ' + r.prenom + ' !';
-  $('merci-ua').textContent = r.charge.toLocaleString('fr-FR') + ' UA';
-  $('merci-detail').textContent = 'RPE ' + etat.rpe + ' × ' + etat.duree + ' min · tes 7 derniers jours : ' + r.ua7j.toLocaleString('fr-FR') + ' UA';
-  $('bloc-code').hidden = !r.codeRequis;
-  $('err-code').hidden = true;
-  $('bloc-courbes').hidden = true;
-  if (r.courbes) dessinerCourbes(r.courbes);
+  $('merci-quand').textContent = 'Charge de ta séance ' + (ecart <= 0 ? 'du jour' : ecart === 1 ? 'd\'hier' : 'du ' + jourCourt(j));
+  $('merci-ua').textContent = nf(r.charge) + ' UA';
+  $('merci-detail').textContent = 'RPE ' + etat.rpe + ' × ' + etat.duree + ' min · tes 7 derniers jours : ' + nf(r.ua7j) + ' UA';
+  $('merci-analyse').innerHTML = '';
+  if (r.courbes) {
+    etat.statsDemande++;
+    etat.statsCharge = false;
+    recevoirStats(r.courbes);
+    if (r.courbes.analyses) $('merci-analyse').innerHTML = carteAnalyse(r.courbes.analyses.semaine, 'semaine', CTX.formeMax || 10);
+  } else if (CTX.mode === 'groupe') {
+    etat.stats = null;
+    if (etat.code) assurerStats(true);
+  }
   montrer('vue-merci');
+  majInstaller();
 }
 
-function voirAvecCode() {
-  var code = $('code').value.trim();
-  $('err-code').hidden = true;
-  if (!/^\d{4}$/.test(code)) { afficherErreur('err-code', 'Le code fait 4 chiffres.'); return; }
-  var b = $('code-ok');
-  b.disabled = true;
-  api({ action: 'courbes', cle: CTX.cle, id: etat.id, code: code })
-    .then(function (c) { b.disabled = false; $('bloc-code').hidden = true; dessinerCourbes(c); },
-      function (e) { b.disabled = false; afficherErreur('err-code', e); });
+function reinitialiser() {
+  etat.rpe = null; etat.forme = null; etat.duree = null; etat.date = null;
+  ['rpe', 'forme', 'duree'].forEach(function (id) {
+    Array.prototype.forEach.call($(id).children, function (x) { x.classList.remove('on'); });
+  });
+  majJour();
+  $('rpe-txt').textContent = '';
+  $('forme-txt').textContent = '';
+  $('duree-autre').value = '';
+  $('duree-autre').hidden = true;
+  $('pr-on').checked = false;
+  $('pr').hidden = true;
+  $('pr-mouv').value = '';
+  $('pr-perf').value = '';
+  $('err-saisie').hidden = true;
+  verifier();
 }
+
+/* ------------------------------------------------------------------ Calendrier « Autre jour » */
+var cal = { a: 0, m: 0 };
+function ouvrirCalendrier() {
+  var ref = etat.date || cleParis();
+  cal.a = Number(ref.slice(0, 4));
+  cal.m = Number(ref.slice(5, 7)) - 1;
+  dessinerCalendrier();
+  $('cal-voile').hidden = false;
+  ouvrirCouche('cal');
+}
+
+function dessinerCalendrier() {
+  var auj = nj(cleParis()), max = CTX.joursPasses || 30, min = auj - max;
+  var premier = Math.round(Date.UTC(cal.a, cal.m, 1) / 86400000);
+  var nb = new Date(Date.UTC(cal.a, cal.m + 1, 0)).getUTCDate();
+  var choisi = etat.date || cj(auj);
+  var compte = {};
+  ((etat.stats && etat.stats.journal) || []).forEach(function (s) { compte[s.j] = (compte[s.j] || 0) + 1; });
+  var h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<span class="js">' + x + '</span>'; }).join('');
+  for (var v = 0; v < (premier + 3) % 7; v++) h += '<span></span>';
+  for (var k = 0; k < nb; k++) {
+    var n = premier + k, c = cj(n), hors = n > auj || n < min, nbS = compte[c] || 0;
+    var etiquette = majuscule(jourCourt(c)) + (nbS ? ', ' + pl(nbS, 'séance') + ' déjà notée' + (nbS > 1 ? 's' : '') : '');
+    h += '<button type="button" data-j="' + c + '" class="' + (n === auj ? 'auj' : '') + (c === choisi ? ' on' : '') + '"' +
+      (hors ? ' disabled' : '') + ' aria-label="' + esc(etiquette) + '">' + (k + 1) +
+      (nbS ? '<span class="pts">' + new Array(Math.min(4, nbS) + 1).join('<i></i>') + '</span>' : '') + '</button>';
+  }
+  $('cal-grille').innerHTML = h;
+  $('cal-nom').textContent = majuscule(MOIS_L[cal.m]) + ' ' + cal.a;
+  $('cal-prec').disabled = premier <= min;
+  $('cal-suiv').disabled = premier + nb - 1 >= auj;
+  $('cal-note').textContent = 'Tu peux noter une séance oubliée jusqu\'à ' + max + ' jours en arrière.' +
+    (etat.stats ? ' Point bleu : séance déjà notée ce jour-là.' : '');
+}
+
+/* ------------------------------------------------------------------ Mes stats et historique */
+function assurerStats(force) {
+  if (!CTX || (CTX.mode === 'groupe' && !etat.code)) return;
+  if (etat.statsCharge || (etat.stats && !force)) return;
+  etat.statsCharge = true;
+  etat.statsErreur = '';
+  var n = ++etat.statsDemande;
+  var req = CTX.mode === 'perso' ? { action: 'courbesPerso', cle: CTX.cle } : { action: 'courbes', cle: CTX.cle, id: etat.id, code: etat.code };
+  rendreOngletCourant();
+  api(req).then(function (c) {
+    if (n !== etat.statsDemande) return;
+    etat.statsCharge = false;
+    recevoirStats(c);
+  }, function (e) {
+    if (n !== etat.statsDemande) return;
+    etat.statsCharge = false;
+    var m = messageErreur(e);
+    if (CTX.mode === 'groupe' && /code|essais|athlète non reconnu/i.test(m)) { etat.code = null; etat.codeErreur = m; } else etat.statsErreur = m;
+    rendreOngletCourant();
+  });
+}
+
+function recevoirStats(c) {
+  etat.stats = c;
+  etat.statsQuand = Date.now();
+  rendreOngletCourant();
+  if (!$('cal-voile').hidden) dessinerCalendrier();
+}
+
+function formCode() {
+  return '<p class="note">Pour voir tes stats et ton historique, entre ton code à 4 chiffres.</p>' +
+    '<input type="tel" class="code-groupe" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code">' +
+    '<button type="button" class="principal code-groupe-ok">Voir mes stats</button>' +
+    (etat.codeErreur ? '<p class="erreur">' + esc(etat.codeErreur) + '</p>' : '');
+}
+function brancherCode(el) {
+  var champ = el.querySelector('.code-groupe');
+  var go = function () {
+    var v = champ.value.trim();
+    if (!/^\d{4}$/.test(v)) { etat.codeErreur = 'Le code fait 4 chiffres.'; rendreOngletCourant(); return; }
+    etat.code = v; etat.codeErreur = ''; etat.stats = null;
+    assurerStats(true);
+  };
+  el.querySelector('.code-groupe-ok').onclick = go;
+  champ.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+}
+function attenteOuErreur(el, texte, erreur, ressayer) {
+  el.innerHTML = erreur ? '<p class="erreur">' + esc(erreur) + '</p><button type="button" class="secondaire" data-ressayer="1">Réessayer</button>'
+    : '<p class="note">' + esc(texte) + '</p>';
+  var b = el.querySelector('[data-ressayer]');
+  if (b) b.onclick = ressayer;
+}
+function segments(liste, actif) {
+  return '<div class="segments">' + liste.map(function (x) {
+    return '<button type="button" data-seg="' + x[0] + '" class="' + (x[0] === actif ? 'on' : '') + '">' + esc(x[1]) + '</button>';
+  }).join('') + '</div>';
+}
+function brancherSegments(el, f) {
+  Array.prototype.forEach.call(el.querySelectorAll('[data-seg]'), function (b) { b.onclick = function () { f(b.getAttribute('data-seg')); }; });
+}
+function badgePR(m, p) { return m || p ? '<span class="badge-pr">PR ' + esc([m, p].filter(Boolean).join(' · ')) + '</span>' : ''; }
 
 var NOTES_PERIODES = {
   semaine: 'Tes 7 derniers jours, un point par jour de séance.',
@@ -675,6 +1089,28 @@ var VIDES_PERIODES = {
   mois: 'La courbe apparaît quand tu as des séances sur 2 semaines.',
   annee: 'La courbe apparaît quand tu as des séances sur 2 mois.'
 };
+
+function rendreStats() {
+  var el = $('vue-stats');
+  if (CTX.mode === 'groupe' && !etat.code) { el.innerHTML = formCode(); brancherCode(el); return; }
+  var c = etat.stats;
+  if (!c) { attenteOuErreur(el, 'Chargement de tes stats…', etat.statsErreur, function () { assurerStats(true); }); return; }
+  if (!c.periodes) {
+    var points = c.iC.filter(g_estVal).length;
+    el.innerHTML = points < 2 ? '<p class="vide">Tes courbes se construisent : il faut quelques semaines de saisies.</p>'
+      : svgCiseaux(c.colonnes, c.iC, c.iF, null) + legendeCiseaux();
+    return;
+  }
+  el.innerHTML = '<div class="chips periodes" id="periodes"></div><div id="analyse"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
+  G_PERIODES.forEach(function (p, k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p.nom;
+    b.onclick = function () { etat.periode = k; montrerPeriode(c, k); };
+    $('periodes').appendChild(b);
+  });
+  montrerPeriode(c, etat.periode);
+}
 
 function montrerPeriode(c, k) {
   var p = G_PERIODES[k];
@@ -688,88 +1124,316 @@ function montrerPeriode(c, k) {
   $('graphe-note').textContent = NOTES_PERIODES[p.cle] + (d.points >= 2 ? ' 100 = ta moyenne sur la période. Touche le graphique pour voir le détail.' : '');
 }
 
-function dessinerCourbes(c) {
-  var bloc = $('bloc-courbes');
-  if (c.periodes) {
-    bloc.innerHTML = '<h2>Tes stats</h2><div class="chips" id="periodes"></div><div id="analyse"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
-    G_PERIODES.forEach(function (p, k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p.nom;
-      b.onclick = function () { montrerPeriode(c, k); };
-      $('periodes').appendChild(b);
-    });
-    montrerPeriode(c, 0);
-    bloc.hidden = false;
-    return;
-  }
-  var points = c.iC.filter(g_estVal).length;
-  var html = '<h2>Tes courbes</h2>';
-  if (points < 2) {
-    html += '<p class="note">Tes courbes se construisent : il faut quelques semaines de saisies pour connaître ton habitude (' +
-      c.hab + ' semaine' + (c.hab > 1 ? 's' : '') + ' sur ' + c.semHab + ' pour l\'instant).</p>';
-  } else {
-    html += svgCiseaux(c.colonnes, c.iC, c.iF, null) + legendeCiseaux();
-    html += '<p class="note">100 = ton habitude, c\'est-à-dire la moyenne de tes ' + c.semHab + ' semaines précédentes. ' +
-      'La dernière colonne couvre tes 7 derniers jours.' + (c.hab < c.semHab ? ' Ton habitude se précise encore.' : '') + '</p>';
-  }
-  bloc.innerHTML = html;
-  bloc.hidden = false;
+function rendreHistorique() {
+  var el = $('vue-historique');
+  if (CTX.mode === 'groupe' && !etat.code) { el.innerHTML = formCode(); brancherCode(el); return; }
+  var c = etat.stats;
+  if (!c) { attenteOuErreur(el, 'Chargement de ton historique…', etat.statsErreur, function () { assurerStats(true); }); return; }
+  var j = c.journal || [];
+  var h = segments([['seances', 'Séances'], ['records', 'Records']], etat.histo);
+  h += etat.histo === 'seances' ? listeJournal(j) : listeRecords(j);
+  el.innerHTML = h;
+  brancherSegments(el, function (v) { etat.histo = v; rendreHistorique(); });
+  var plus = el.querySelector('[data-plus]');
+  if (plus) plus.onclick = function () { etat.semaines += 8; rendreHistorique(); };
 }
 
-function reinitialiser() {
-  etat.rpe = null; etat.forme = null; etat.duree = null; etat.jour = 0;
-  ['rpe', 'forme', 'duree'].forEach(function (id) {
-    Array.prototype.forEach.call($(id).children, function (x) { x.classList.remove('on'); });
+function listeJournal(j) {
+  if (!j.length) return '<p class="vide">Pas encore de séance notée. Ta première séance apparaîtra ici.</p>';
+  var groupes = [], auj = nj(cleParis()), cette = lundiDe(auj);
+  j.forEach(function (s) {
+    var l = lundiDe(nj(s.j));
+    if (!groupes.length || groupes[groupes.length - 1].l !== l) groupes.push({ l: l, s: [] });
+    groupes[groupes.length - 1].s.push(s);
   });
-  Array.prototype.forEach.call($('jour').children, function (x, i) { x.classList.toggle('on', i === 0); });
-  $('rpe-txt').textContent = '';
-  $('forme-txt').textContent = '';
-  $('duree-autre').value = '';
-  $('duree-autre').hidden = true;
-  $('pr-on').checked = false;
-  $('pr').hidden = true;
-  $('pr-mouv').value = '';
-  $('pr-perf').value = '';
-  $('code').value = '';
-  verifier();
+  var h = '';
+  groupes.slice(0, etat.semaines).forEach(function (g) {
+    var ua = g.s.reduce(function (t, s) { return t + s.ua; }, 0);
+    var d = new Date(g.l * 86400000);
+    var titre = g.l === cette ? 'Cette semaine' : g.l === cette - 7 ? 'La semaine dernière' : 'Semaine du ' + d.getUTCDate() + ' ' + MOIS_C[d.getUTCMonth()];
+    h += '<div class="tete-groupe">' + esc(titre) + '<span>' + pl(g.s.length, 'séance') + ' · ' + nf(ua) + ' UA</span></div><ul class="liste">';
+    g.s.forEach(function (s) {
+      h += '<li class="lig"><div class="g"><div class="t">' + esc(jourRelatif(s.j)) + '</div><div class="s">' + s.min + ' min · RPE ' + s.rpe + ' · forme ' + s.f +
+        '</div>' + badgePR(s.pm, s.pp) + '</div><div class="d">' + nf(s.ua) + ' UA</div></li>';
+    });
+    h += '</ul>';
+  });
+  if (groupes.length > etat.semaines) h += '<button type="button" class="secondaire plus" data-plus="1">Afficher plus</button>';
+  return h;
 }
 
-/* Contexte (prénom, durées…) gardé sur le téléphone : dès la 2e ouverture, la page s'affiche sans attendre le réseau. */
-function ctxMemorise(cle, mode) {
-  try {
-    var c = JSON.parse(memo(cle) || 'null');
-    return c && c.mode === mode && !c.erreur ? c : null;
-  } catch (e) { return null; }
+function listeRecords(j) {
+  var prs = j.filter(function (s) { return s.pm || s.pp; });
+  if (!prs.length) return '<p class="vide">Aucun record noté pour l\'instant. Coche « J\'ai battu un record » en notant ta séance.</p>';
+  return '<ul class="liste">' + prs.map(function (s) {
+    return '<li class="lig"><div class="g"><div class="t">' + esc(s.pm || 'Record') + '</div><div class="s">' + esc(jourAnnee(s.j)) + '</div></div>' +
+      '<div class="d">' + esc(s.pp || '') + '</div></li>';
+  }).join('') + '</ul>';
 }
 
-function demarrer() {
-  var q = new URLSearchParams(window.location.search);
-  var a = q.get('a'), g = q.get('g');
-  if (!a && !g) { CTX = { erreur: 'Lien incomplet : utilise le lien reçu par mail.' }; init(); return; }
-  var mode = a ? 'perso' : 'groupe';
-  var cleCtx = 'indar_ctx_' + (a ? 'a_' + a : 'g_' + g);
-  var demande = api({ action: 'contexte', mode: mode, cle: a || g });
-  var connu = ctxMemorise(cleCtx, mode);
-  if (connu) {
-    CTX = connu;
-    init();
-    // Mise à jour en arrière-plan ; un lien qui n'est plus valide efface la mémoire (pas une simple coupure réseau).
-    demande.then(function (c) { memo(cleCtx, JSON.stringify(c)); },
-      function (e) { if (!/connexion|indisponible/i.test(messageErreur(e))) memo(cleCtx, ''); });
+/* ------------------------------------------------------------------ Onglet Coach */
+var CASES = {
+  frais: ['+', 'Frais'], equilibre: ['=', 'Équilibré'], progres: ['✓', 'Propice au progrès'], surveiller: ['?', 'À surveiller'],
+  repos: ['!', 'Repos nécessaire'], construction: ['…', 'En construction'], aucune: ['·', 'Pas de séance']
+};
+var GROUPES = {
+  repos: 'Repos nécessaire', surveiller: 'À surveiller', absent: 'Sans séance cette semaine', progres: 'Propice au progrès',
+  frais: 'Frais', equilibre: 'Équilibré', construction: 'En construction', jamais: 'Jamais de séance notée'
+};
+var ORDRE = ['repos', 'surveiller', 'absent', 'progres', 'frais', 'equilibre', 'construction', 'jamais'];
+var FENETRES = { semaine: '7 derniers jours', mois: '4 dernières semaines', annee: '3 derniers mois' };
+function coul(cle) { var z = an_climat(cle); return z ? z.coul : '#c9c7bf'; }
+
+function assurerCoach(force) {
+  if (!CTX || !CTX.coach || !COACH.code || COACH.charge) return;
+  if (COACH.d && !force && Date.now() - COACH.quand < 5 * 60000) return;
+  COACH.charge = true;
+  COACH.erreur = '';
+  if (etat.onglet === 'coach') rendreCoach();
+  api({ action: 'coach', cle: CTX.cle, code: COACH.code }).then(function (d) {
+    COACH.charge = false;
+    COACH.d = d;
+    COACH.quand = Date.now();
+    COACH.codeErreur = '';
+    memo('indar_coach', COACH.code);
+    if (etat.onglet === 'coach') { rendreCoach(); majActualiser(); }
+  }, function (e) {
+    COACH.charge = false;
+    var m = messageErreur(e);
+    if (/code coach|essais|réservé/i.test(m)) { COACH.code = null; COACH.d = null; memo('indar_coach', ''); COACH.codeErreur = m; } else COACH.erreur = m;
+    if (etat.onglet === 'coach') { rendreCoach(); majActualiser(); }
+  });
+}
+
+function rendreCoach() {
+  var el = $('vue-coach');
+  majActualiser();
+  if (!COACH.code) {
+    el.innerHTML = '<p class="note">Ton tableau de bord, les séances notées et les records de tes athlètes.</p>' +
+      '<div class="etiquette" style="margin-top:16px">Code coach</div>' +
+      '<input type="password" id="coach-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 chiffres">' +
+      '<button type="button" class="principal" id="coach-ok">Ouvrir</button>' +
+      (COACH.codeErreur ? '<p class="erreur">' + esc(COACH.codeErreur) + '</p>' : '') +
+      '<p class="note">Demandé une seule fois sur ce téléphone. Tu le choisis dans le classeur : menu INDAR › Accès coach sur téléphone.' +
+      (DEMO ? ' (Maquette : tape 6 chiffres au choix.)' : '') + '</p>';
+    var go = function () {
+      var v = $('coach-code').value.trim();
+      if (!/^\d{6}$/.test(v)) { COACH.codeErreur = 'Le code coach fait 6 chiffres.'; rendreCoach(); return; }
+      COACH.code = v; COACH.codeErreur = '';
+      assurerCoach(true);
+    };
+    $('coach-ok').onclick = go;
+    $('coach-code').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     return;
   }
-  demande
-    .then(function (c) { memo(cleCtx, JSON.stringify(c)); CTX = c; init(); },
-      function (e) {
-        $('msg-erreur').innerHTML = '';
-        $('msg-erreur').textContent = messageErreur(e) + ' ';
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'lien'; b.textContent = 'Réessayer';
-        b.onclick = function () { montrer('vue-chargement'); demarrer(); };
-        $('msg-erreur').appendChild(b);
-        montrer('vue-erreur');
-      });
+  if (!COACH.d) { attenteOuErreur(el, 'Chargement du tableau de bord…', COACH.erreur, function () { assurerCoach(true); }); return; }
+  var a = COACH.fiche ? COACH.d.athletes.filter(function (x) { return x.id === COACH.fiche; })[0] : null;
+  if (a) { ficheCoach(el, a); return; }
+  var h = segments([['athletes', 'Athlètes'], ['seances', 'Séances'], ['pr', 'PR']], COACH.vue);
+  h += '<div class="maj"><span>Mis à jour le ' + esc(String(COACH.d.genere || '').replace(/\/\d{4}/, '')) + '</span>' +
+    (COACH.charge ? '<span>Actualisation…</span>' : (COACH.erreur ? '<span class="erreur">' + esc(COACH.erreur) + '</span>' : '')) + '</div>';
+  h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'seances' ? coachSeances() : coachPR();
+  el.innerHTML = h;
+  brancherSegments(el, function (v) { COACH.vue = v; rendreCoach(); window.scrollTo(0, 0); });
+  Array.prototype.forEach.call(el.querySelectorAll('.ath[data-id]'), function (b) {
+    b.onclick = function () { COACH.defil = window.scrollY; COACH.fiche = b.getAttribute('data-id'); ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0); };
+  });
+  var f = $('coach-filtre');
+  if (f) f.onchange = function () { COACH.filtre = f.value; rendreCoach(); };
+  var plus = el.querySelector('[data-plus]');
+  if (plus) plus.onclick = function () { if (COACH.vue === 'pr') COACH.prMax += 40; else COACH.jours += 14; rendreCoach(); };
+  var jamais = el.querySelector('[data-jamais]');
+  if (jamais) jamais.onclick = function () { COACH.jamais = !COACH.jamais; rendreCoach(); };
+}
+
+function kpi(v, l, c) {
+  return '<div class="kpi"><div class="v">' + nf(v) + '</div><div class="l">' + (c ? '<span class="puce" style="background:' + c + '"></span>' : '') + esc(l) + '</div></div>';
+}
+
+function coachAthletes() {
+  var d = COACH.d, s = d.stats;
+  var h = '<div class="kpis">' + kpi(s.repos, 'Repos', coul('repos')) + kpi(s.surveiller, 'À surveiller', coul('surveiller')) +
+    kpi(s.absents, 'Sans séance') + kpi(s.seances7j, 'Séances 7 j') + '</div>';
+  ORDRE.forEach(function (g) {
+    var membres = d.athletes.filter(function (a) { return a.groupe === g; });
+    if (!membres.length) return;
+    var puce = g === 'absent' || g === 'jamais' || g === 'construction' ? '' : '<span class="puce" style="background:' + coul(g) + ';margin-right:7px"></span>';
+    h += '<div class="tete-groupe"><div>' + puce + esc(GROUPES[g]) + '</div><span>' + membres.length + '</span></div>';
+    if (g === 'jamais' && !COACH.jamais) { h += '<button type="button" class="lien" data-jamais="1">Afficher</button>'; return; }
+    membres.forEach(function (a) { h += ligneAthlete(a); });
+    if (g === 'jamais') h += '<button type="button" class="lien" data-jamais="1">Masquer</button>';
+  });
+  h += '<p class="note" style="margin-top:14px">Trié par besoin d\'attention : les 7 derniers jours comparés aux 4 semaines d\'avant. Touche un athlète pour sa fiche.</p>';
+  return h;
+}
+
+function ligneAthlete(a) {
+  var x = a.analyses.semaine, cl = a.groupe === 'absent' || a.groupe === 'jamais' ? 'aucune' : a.groupe, detail;
+  if (a.groupe === 'absent') detail = 'Pas de séance depuis ' + pl(a.joursSans, 'jour');
+  else if (a.groupe === 'jamais') detail = 'Aucune séance notée';
+  else if (a.groupe === 'construction') detail = 'Analyse vers le ' + x.dispoTxt;
+  else detail = 'Charge ' + an_pct(x.dC) + ' · forme ' + an_pts(x.dF);
+  return '<button type="button" class="ath" data-id="' + esc(a.id) + '"><span class="case c-' + cl + '">' + CASES[cl][0] + '</span>' +
+    '<span class="g"><span class="t">' + esc(a.nom) + '</span><span class="s">' + esc(detail) + '</span></span>' +
+    '<span class="d">' + esc(a.derniere || '') + '</span><span class="chev">›</span></button>';
+}
+
+function ficheCoach(el, a) {
+  var p = G_PERIODES[COACH.periode], an = a.analyses[p.cle];
+  var h = '<button type="button" class="retour" id="fiche-retour">‹ Tous les athlètes</button>';
+  h += '<h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2><p class="note" style="margin:0">' + (a.prog ? esc(a.prog) + ' · ' : '') +
+    (a.derniere ? 'dernière séance le ' + esc(a.derniere) + ' · 7 derniers jours : ' + pl(a.n7, 'séance') + (a.n7 ? ', ' + nf(a.ua7) + ' UA' : '') : 'aucune séance notée') + '</p>';
+  h += '<div class="climats">' + G_PERIODES.map(function (q, k) {
+    var x = a.analyses[q.cle], z = an_climat(x.climat);
+    var nom = z ? z.court : (x.climat === 'construction' ? 'En construction' : 'Pas de séance');
+    return '<button type="button" data-k="' + k + '" class="' + (k === COACH.periode ? 'on' : '') + '"><span class="q">' + esc(q.nom) + '</span>' +
+      '<span class="n">' + (z ? '<span class="puce" style="background:' + z.coul + '"></span>' : '') + esc(nom) + '</span></button>';
+  }).join('') + '</div>';
+  h += carteAnalyse(an, p.cle, COACH.d.reglages.formeMax, true);
+  h += '<p class="note" style="margin:-6px 0 10px">' + esc(FENETRES[p.cle]) + (an && an.ref && an.climat !== 'construction' ? ' comparés à ses ' + an.ref + ' semaines d\'avant' : '') + '.</p>';
+  h += '<div id="fiche-graphe"></div>';
+  var ses = COACH.d.seances.filter(function (s) { return s.id === a.id; });
+  var prs = COACH.d.prs.filter(function (s) { return s.id === a.id; });
+  h += '<h3>Dernières séances</h3>' + (ses.length ? '<ul class="liste">' + ses.slice(0, 8).map(ligneSeance(false)).join('') + '</ul>' +
+    (ses.length > 8 ? '<button type="button" class="secondaire" id="fiche-toutes">Toutes ses séances (' + ses.length + ')</button>' : '') : '<p class="vide">Aucune séance.</p>');
+  h += '<h3>Records</h3>' + (prs.length ? '<ul class="liste">' + prs.slice(0, 10).map(lignePR(false)).join('') + '</ul>' : '<p class="vide">Aucun record déclaré.</p>');
+  el.innerHTML = h;
+  grapheInteractif($('fiche-graphe'), a.periodes[p.cle], COACH.d.reglages.formeMax, 'Pas encore assez de séances sur la période pour la courbe.');
+  $('fiche-retour').onclick = fermerCouche;
+  Array.prototype.forEach.call(el.querySelectorAll('.climats button'), function (b) {
+    b.onclick = function () { COACH.periode = Number(b.getAttribute('data-k')); ficheCoach(el, a); };
+  });
+  var toutes = $('fiche-toutes');
+  if (toutes) toutes.onclick = function () { COACH.filtre = a.id; COACH.vue = 'seances'; fermerCouche(); };
+}
+
+function filtreAthletes() {
+  var vus = {}, liste = [];
+  COACH.d.seances.forEach(function (s) { if (!vus[s.id]) { vus[s.id] = true; liste.push({ id: s.id, nom: s.nom }); } });
+  liste.sort(function (x, y) { return x.nom.localeCompare(y.nom, 'fr'); });
+  return '<div class="filtre"><select id="coach-filtre" aria-label="Athlète"><option value="">Tous les athlètes</option>' + liste.map(function (x) {
+    return '<option value="' + esc(x.id) + '"' + (x.id === COACH.filtre ? ' selected' : '') + '>' + esc(x.nom) + '</option>';
+  }).join('') + '</select></div>';
+}
+
+function ligneSeance(avecNom) {
+  return function (s) {
+    var tard = s.h && s.h.slice(0, 10) > s.j ? '<div class="tard">notée le ' + ddmm(s.h.slice(0, 10)) + ' à ' + s.h.slice(11, 13) + 'h' + s.h.slice(14, 16) + '</div>' : '';
+    return '<li class="lig"><div class="g"><div class="t">' + esc(avecNom ? s.nom : jourRelatif(s.j)) + '</div><div class="s">' + s.min + ' min · RPE ' + s.rpe +
+      ' · forme ' + s.f + '</div>' + badgePR(s.pm, s.pp) + tard + '</div><div class="d">' + nf(s.ua) + ' UA</div></li>';
+  };
+}
+
+function lignePR(avecNom) {
+  return function (x) {
+    return '<li class="lig"><div class="g"><div class="t">' + esc(avecNom ? x.nom : (x.m || 'Record')) + '</div><div class="s">' +
+      esc(avecNom ? (x.m || 'Record') : jourAnnee(x.j)) + '</div></div><div class="d">' + esc(x.p || '') +
+      (avecNom ? '<small>' + esc(jourAnnee(x.j)) + '</small>' : '') + '</div></li>';
+  };
+}
+
+function coachSeances() {
+  var d = COACH.d, h = filtreAthletes();
+  var liste = d.seances.filter(function (s) { return !COACH.filtre || s.id === COACH.filtre; });
+  if (!liste.length) return h + '<p class="vide">Aucune séance notée.</p>';
+  var limite = nj(d.auj || cleParis()) - COACH.jours;
+  var montrees = liste.filter(function (s) { return nj(s.j) > limite; });
+  if (montrees.length < 10) montrees = liste.slice(0, Math.max(10, montrees.length));
+  var groupes = [];
+  montrees.forEach(function (s) {
+    if (!groupes.length || groupes[groupes.length - 1].j !== s.j) groupes.push({ j: s.j, s: [] });
+    groupes[groupes.length - 1].s.push(s);
+  });
+  groupes.forEach(function (g) {
+    var ua = g.s.reduce(function (t, s) { return t + s.ua; }, 0);
+    h += '<div class="tete-groupe">' + esc(jourRelatif(g.j)) + '<span>' + pl(g.s.length, 'séance') + ' · ' + nf(ua) + ' UA</span></div>' +
+      '<ul class="liste">' + g.s.map(ligneSeance(true)).join('') + '</ul>';
+  });
+  if (liste.length > montrees.length) h += '<button type="button" class="secondaire plus" data-plus="1">Afficher plus</button>';
+  return h;
+}
+
+function coachPR() {
+  var h = filtreAthletes();
+  var prs = COACH.d.prs.filter(function (x) { return !COACH.filtre || x.id === COACH.filtre; });
+  if (!prs.length) return h + '<p class="vide">Aucun record déclaré.</p>';
+  h += '<ul class="liste">' + prs.slice(0, COACH.prMax).map(lignePR(true)).join('') + '</ul>';
+  if (prs.length > COACH.prMax) h += '<button type="button" class="secondaire plus" data-plus="1">Afficher plus</button>';
+  return h;
+}
+
+/* ------------------------------------------------------------------ Installer l'appli */
+var INSTALL = { evt: null, ios: false, possible: false };
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  INSTALL.evt = e;
+  INSTALL.possible = true;
+  majInstaller();
+});
+window.addEventListener('appinstalled', function () {
+  memoriserLien(LIEN);
+  INSTALL.possible = false;
+  majInstaller();
+});
+
+function initInstaller() {
+  if (estAppli()) return;
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios || DEMO) INSTALL.possible = true;
+  if (ios) {
+    INSTALL.ios = true;
+    $('installer-txt').textContent = 'Touche le bouton Partager, puis « Sur l\'écran d\'accueil ».';
+    $('installer-go').textContent = 'Compris';
+  }
+  $('installer-go').onclick = function () {
+    if (DEMO) { $('installer-txt').textContent = 'Sur ton téléphone, ce bouton installe l\'appli : son icône INDAR arrive sur l\'écran d\'accueil.'; return; }
+    memoriserLien(LIEN);
+    if (INSTALL.evt) {
+      var e = INSTALL.evt;
+      INSTALL.evt = null;
+      e.prompt();
+      if (e.userChoice) e.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { INSTALL.possible = false; majInstaller(); } });
+      return;
+    }
+    memo('indar_installer_plus_tard', String(Date.now()));
+    majInstaller();
+  };
+  $('installer-non').onclick = function () { memo('indar_installer_plus_tard', String(Date.now())); majInstaller(); };
+  majInstaller();
+}
+
+function majInstaller() {
+  var plusTard = Number(memo('indar_installer_plus_tard') || 0) > Date.now() - 30 * 86400000;
+  $('installer').hidden = !(INSTALL.possible && !plusTard && !estAppli() && CTX && CTX.mode === 'perso' &&
+    etat.id && etat.onglet === 'seance' && !etat.merci);
+}
+
+/* ------------------------------------------------------------------ Lien collé (appli ouverte sans lien) */
+$('lien-ok').addEventListener('click', function () {
+  var t = $('lien-colle').value.trim(), l = null;
+  $('err-lien').hidden = true;
+  try {
+    var u = new URL(t);
+    var a = u.searchParams.get('a'), g = u.searchParams.get('g');
+    l = a ? { m: 'perso', c: a } : (g ? { m: 'groupe', c: g } : null);
+  } catch (e) { l = null; }
+  if (!l && /^[A-Za-z0-9]{8,40}$/.test(t)) l = { m: 'perso', c: t };
+  if (!l) { afficherErreur('err-lien', 'Ce n\'est pas un lien INDAR : copie le lien complet reçu par mail.'); return; }
+  memoriserLien(l);
+  LIEN = l;
+  montrer('vue-chargement');
+  chargerContexte();
+});
+
+/* Retour dans l'appli après un moment : données rafraîchies. */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible' || !CTX || !etat.id) return;
+  if (CTX.mode === 'perso' && Date.now() - etat.statsQuand > 10 * 60000) assurerStats(true);
+  if (etat.onglet === 'coach') assurerCoach();
+});
+
+if (!DEMO && 'serviceWorker' in navigator && window.location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function () { /* l'appli marche sans */ });
 }
 demarrer();
 </script>
