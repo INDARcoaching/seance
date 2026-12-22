@@ -226,6 +226,8 @@
   .bornes { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mut); margin-top: 6px; }
   .astuce { background: var(--doux); border-radius: 10px; padding: 10px 12px; margin: 22px 0 0; }
   .manque .etiquette { color: var(--err); }
+  .carte-notifs { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--bord); border-radius: 14px; padding: 10px 12px; margin: 0 0 14px; background: #fff; font-size: 14px; line-height: 1.35; }
+  .carte-notifs button { border: 1px solid var(--bord); border-radius: 10px; min-height: 44px; padding: 0 14px; background: #fff; font-weight: 700; cursor: pointer; flex: none; }
 
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
@@ -244,6 +246,7 @@
   <p class="sous" id="sous"></p>
 
   <div class="carte-bilan" id="carte-bilan" hidden></div>
+  <div class="carte-notifs" id="carte-notifs" hidden></div>
 
   <div class="installer" id="installer" hidden>
     <img src="icon-192.png" alt="">
@@ -848,7 +851,7 @@ function chargerContexte() {
 function appliquerContexte(c) {
   if (!CTX || !c || c.erreur || c.mode !== CTX.mode) return;
   CTX.joursPasses = c.joursPasses;
-  if ($('vue-bilan').hidden) { CTX.bilan = c.bilan; majInstaller(); ouvrirBilanDirect(); } // carte « Ton bilan de la semaine »
+  if ($('vue-bilan').hidden) { CTX.bilan = c.bilan; CTX.push = c.push; majInstaller(); ouvrirBilanDirect(); } // carte « Ton bilan de la semaine »
   if (CTX.mode === 'perso' && !!c.coach !== !!CTX.coach) {
     CTX.coach = !!c.coach;
     majOnglets();
@@ -1689,14 +1692,14 @@ var BIL_NOTES = [['rpe', 'RPE des séances de la semaine', 'Facile', 'Difficile'
 var BIL_TXT = ['pq', 'vic', 'dif', 'rem', 'comp', 'aut'];
 function cleBrouillon() { return 'indar_bilan_' + CTX.cle + '_' + CTX.bilan.sem; }
 
-/* Carte en haut de l'onglet Séance, du vendredi au lundi 10 h (le serveur envoie CTX.bilan quand un bilan est attendu). */
+/* Carte en haut de l'onglet Séance, du vendredi au lundi 9 h (le serveur envoie CTX.bilan quand un bilan est attendu). */
 function majCarteBilan() {
   var b = CTX && CTX.mode === 'perso' && CTX.bilan, el = $('carte-bilan');
   el.hidden = !(b && etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden);
   if (el.hidden) return;
   el.className = 'carte-bilan' + (b.fait ? ' fait' : '');
   el.innerHTML = '<div><strong>' + (b.fait ? '✓ Bilan envoyé' : 'Ton bilan de la semaine') + '</strong><span>Semaine du ' + semaineTxt(b.sem) +
-    (b.fait ? ' Ton coach l\'a reçu.' : ' · 2 minutes, avant lundi 10 h') + '</span></div><button type="button">' + (b.fait ? 'Modifier' : 'Remplir') + '</button>';
+    (b.fait ? ' Ton coach l\'a reçu.' : ' · 2 minutes, avant lundi 9 h') + '</span></div><button type="button">' + (b.fait ? 'Modifier' : 'Remplir') + '</button>';
   el.querySelector('button').onclick = ouvrirBilan;
 }
 
@@ -1804,6 +1807,75 @@ function envoyerBilan() {
   });
 }
 
+/* ------------------------------------------------------------------ Notifications : rappel du bilan sur ce téléphone */
+var NOTIF = { abo: null, lu: false, occupe: false, msg: '' };
+function notifPossible() { return !!DEMO || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
+function notifCle(t) {
+  var b = window.atob((t + '===='.slice(0, (4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i);
+  return o;
+}
+function notifAppareil() {
+  var u = navigator.userAgent, t = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Autre';
+  return t + (estAppli() ? ' (appli)' : ' (navigateur)');
+}
+function majNotifs() {
+  var el = $('carte-notifs'), voir = CTX && CTX.mode === 'perso' && CTX.push && etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden;
+  el.hidden = !voir;
+  if (!voir) return;
+  if (!NOTIF.lu && notifPossible() && !DEMO) {
+    NOTIF.lu = true;
+    navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { NOTIF.abo = s; majNotifs(); }, function () { /* illisible */ });
+  }
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent), txt, bouton = '';
+  if (!notifPossible()) txt = ios && !estAppli() ? 'Pour recevoir le rappel du bilan, installe d\'abord l\'appli : bouton Partager, puis « Sur l\'écran d\'accueil ».' : 'Ce navigateur ne permet pas les notifications.';
+  else if (!DEMO && Notification.permission === 'denied') txt = 'Notifications bloquées sur ce téléphone : autorise-les dans les réglages du navigateur pour INDAR.';
+  else if (NOTIF.abo) { txt = '✓ Rappel du bilan activé sur ce téléphone'; bouton = 'Couper'; }
+  else { txt = 'Reçois le rappel du bilan sur ce téléphone, le vendredi et le dimanche.'; bouton = 'Activer'; }
+  el.innerHTML = '<span aria-live="polite">' + esc(NOTIF.msg || txt) + '</span>' + (bouton ? '<button type="button"' + (NOTIF.occupe ? ' disabled' : '') + '>' + (NOTIF.occupe ? '…' : bouton) + '</button>' : '');
+  var b = el.querySelector('button');
+  if (b) b.onclick = NOTIF.abo ? couperNotifs : activerNotifs;
+}
+function finNotifs(msg) {
+  NOTIF.occupe = false;
+  NOTIF.msg = msg || '';
+  majNotifs();
+  if (msg) setTimeout(function () { NOTIF.msg = ''; majNotifs(); }, 8000);
+}
+function activerNotifs() {
+  if (DEMO) { NOTIF.abo = {}; finNotifs(); return; }
+  NOTIF.occupe = true; NOTIF.msg = ''; majNotifs();
+  var reg;
+  Notification.requestPermission().then(function (p) {
+    if (p !== 'granted') throw new Error('Notifications refusées : touche « Activer », puis « Autoriser ».');
+    return navigator.serviceWorker.ready;
+  }).then(function (r) { reg = r; return r.pushManager.getSubscription(); })
+    .then(function (s) { return s ? s.unsubscribe() : null; }) // toujours une inscription neuve, avec la clé actuelle
+    .then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: notifCle(CTX.push.cle) }); })
+    .then(function (s) {
+      return api({ action: 'abonnerNotifs', cle: CTX.cle, adresse: s.endpoint, appareil: notifAppareil() }).then(function () { NOTIF.abo = s; finNotifs(); }, function (e) {
+        s.unsubscribe();
+        throw e;
+      });
+    }).catch(function (e) { finNotifs(messageErreur(e)); });
+}
+function couperNotifs() {
+  if (DEMO) { NOTIF.abo = null; finNotifs(); return; }
+  var s = NOTIF.abo;
+  NOTIF.occupe = true; majNotifs();
+  api({ action: 'couperNotifs', cle: CTX.cle, adresse: s.endpoint }).then(function () { return s.unsubscribe(); })
+    .then(function () { NOTIF.abo = null; finNotifs(); }, function (e) { finNotifs(messageErreur(e)); });
+}
+/* Notification touchée alors que l'appli est déjà ouverte. */
+if (!DEMO && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.indar !== 'bilan' || !CTX || CTX.mode !== 'perso' || COUCHES.length) return;
+    bilanDirect = true;
+    if (!etat.merci) allerOnglet('seance');
+    api({ action: 'contexte', mode: 'perso', cle: CTX.cle }).then(appliquerContexte, function () { /* hors ligne */ });
+  });
+}
+
 /* ------------------------------------------------------------------ Installer l'appli */
 var INSTALL = { evt: null, ios: false, possible: false };
 window.addEventListener('beforeinstallprompt', function (e) {
@@ -1849,6 +1921,7 @@ function majInstaller() {
   $('installer').hidden = !(INSTALL.possible && !plusTard && !estAppli() && CTX && CTX.mode === 'perso' &&
     etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden && !(CTX.bilan && !CTX.bilan.fait));
   majCarteBilan();
+  majNotifs();
 }
 
 /* ------------------------------------------------------------------ Lien collé (appli ouverte sans lien) */
