@@ -216,6 +216,17 @@
   .b-num { min-height: 48px; border: 1px dashed #17733f; border-radius: 12px; background: #fff; color: #17733f; font-size: 15px; font-weight: 700; cursor: pointer; }
   .b-num.b-mini { min-height: 44px; font-size: 13.5px; padding: 0 12px; }
 
+  /* Athlète : bilan de la semaine */
+  .carte-bilan { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #17733f; color: #fff; border-radius: 14px; padding: 14px; margin: 0 0 14px; }
+  .carte-bilan strong { display: block; font-size: 16.5px; }
+  .carte-bilan span { font-size: 13.5px; line-height: 1.35; }
+  .carte-bilan button { border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #fff; color: #14532d; font-weight: 700; cursor: pointer; flex: none; }
+  .carte-bilan.fait { background: #e0f1de; color: #1d5a1a; }
+  textarea { width: 100%; font: inherit; font-size: 16px; line-height: 1.45; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; background: #fff; color: var(--txt); resize: vertical; min-height: 68px; }
+  .bornes { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mut); margin-top: 6px; }
+  .astuce { background: var(--doux); border-radius: 10px; padding: 10px 12px; margin: 22px 0 0; }
+  .manque .etiquette { color: var(--err); }
+
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -231,6 +242,8 @@
     <button type="button" class="rond" id="actualiser" hidden aria-label="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="#141413" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <p class="sous" id="sous"></p>
+
+  <div class="carte-bilan" id="carte-bilan" hidden></div>
 
   <div class="installer" id="installer" hidden>
     <img src="icon-192.png" alt="">
@@ -300,6 +313,7 @@
   <section id="vue-stats" hidden></section>
   <section id="vue-historique" hidden></section>
   <section id="vue-coach" hidden></section>
+  <section id="vue-bilan" hidden></section>
 </main>
 
 <nav class="onglets" id="onglets" hidden>
@@ -661,7 +675,7 @@ function carteAnalyse(a, cle, mx, coach) {
 /* Appli INDAR : onglets Séance, Mes stats, Historique (et Coach sur le lien perso du coach). */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
 var DEMO = window.INDAR_DEMO || null;
-var CTX = null, LIEN = null;
+var CTX = null, LIEN = null, ctxQuand = Date.now();
 
 /* Appel de l'API du classeur : POST en texte brut (pas de pré-requête), sans cookies Google. */
 function api(charge) {
@@ -724,7 +738,7 @@ function ddmm(cle) { return cle.slice(8, 10) + '/' + cle.slice(5, 7); }
 function lundiDe(n) { return n - ((n + 3) % 7); }
 
 /* ------------------------------------------------------------------ Vues et onglets */
-var VUES = ['vue-chargement', 'vue-erreur', 'vue-connexion', 'vue-qui', 'vue-saisie', 'vue-merci', 'vue-stats', 'vue-historique', 'vue-coach'];
+var VUES = ['vue-chargement', 'vue-erreur', 'vue-connexion', 'vue-qui', 'vue-saisie', 'vue-merci', 'vue-stats', 'vue-historique', 'vue-coach', 'vue-bilan'];
 var TITRES = { seance: 'Ma séance', stats: 'Mes stats', historique: 'Historique', coach: 'Coach' };
 
 function montrer(vue) {
@@ -740,7 +754,7 @@ function allerOnglet(o) {
   $('titre').textContent = TITRES[o];
   majActualiser();
   majInstaller();
-  if (o === 'seance') { montrer(etat.merci ? 'vue-merci' : 'vue-saisie'); return; }
+  if (o === 'seance') { montrer(etat.merci ? 'vue-merci' : 'vue-saisie'); majInstaller(); return; }
   if (o === 'stats') { rendreStats(); montrer('vue-stats'); assurerStats(); return; }
   if (o === 'historique') { rendreHistorique(); montrer('vue-historique'); assurerStats(); return; }
   if (o === 'coach') { rendreCoach(); montrer('vue-coach'); assurerCoach(); }
@@ -767,6 +781,7 @@ function surRetour() {
   var nom = COUCHES.pop().nom;
   if (nom === 'cal') $('cal-voile').hidden = true;
   if (nom === 'numero') $('num-voile').hidden = true;
+  if (nom === 'monbilan') { navVisible(true); allerOnglet('seance'); }
   if (nom === 'bilan') { COACH.bilan = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.bDefil || 0); } }
   if (nom === 'fiche') { COACH.fiche = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
 }
@@ -833,6 +848,7 @@ function chargerContexte() {
 function appliquerContexte(c) {
   if (!CTX || !c || c.erreur || c.mode !== CTX.mode) return;
   CTX.joursPasses = c.joursPasses;
+  if ($('vue-bilan').hidden) { CTX.bilan = c.bilan; majInstaller(); ouvrirBilanDirect(); } // carte « Ton bilan de la semaine »
   if (CTX.mode === 'perso' && !!c.coach !== !!CTX.coach) {
     CTX.coach = !!c.coach;
     majOnglets();
@@ -900,6 +916,7 @@ function entrer(groupe) {
   majOnglets();
   navVisible(true);
   allerOnglet('seance');
+  ouvrirBilanDirect();
   if (CTX.mode === 'perso') assurerStats(); // historique, stats et points du calendrier, en arrière-plan
   if (DEMO && DEMO.depart) { COACH.code = '000000'; COACH.vue = DEMO.depart; allerOnglet('coach'); return; }
   if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
@@ -1665,6 +1682,128 @@ function ouvrirNumero(id) {
   $('num-tel').focus();
 }
 
+/* ------------------------------------------------------------------ Athlète : bilan de la semaine */
+var BIL = { rpe: null, rec: null, f: null, ctx: null };
+var BIL_NOTES = [['rpe', 'RPE des séances de la semaine', 'Facile', 'Difficile'], ['rec', 'Qualité de ta récupération', 'Faible', 'Optimale'],
+  ['f', 'Ta forme de la semaine', 'Pas en forme', 'Olympique'], ['ctx', 'Travail, quotidien : effet sur ton entraînement', 'Néfaste', 'Bénéfique']];
+var BIL_TXT = ['pq', 'vic', 'dif', 'rem', 'comp', 'aut'];
+function cleBrouillon() { return 'indar_bilan_' + CTX.cle + '_' + CTX.bilan.sem; }
+
+/* Carte en haut de l'onglet Séance, du vendredi au lundi 10 h (le serveur envoie CTX.bilan quand un bilan est attendu). */
+function majCarteBilan() {
+  var b = CTX && CTX.mode === 'perso' && CTX.bilan, el = $('carte-bilan');
+  el.hidden = !(b && etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden);
+  if (el.hidden) return;
+  el.className = 'carte-bilan' + (b.fait ? ' fait' : '');
+  el.innerHTML = '<div><strong>' + (b.fait ? '✓ Bilan envoyé' : 'Ton bilan de la semaine') + '</strong><span>Semaine du ' + semaineTxt(b.sem) +
+    (b.fait ? ' Ton coach l\'a reçu.' : ' · 2 minutes, avant lundi 10 h') + '</span></div><button type="button">' + (b.fait ? 'Modifier' : 'Remplir') + '</button>';
+  el.querySelector('button').onclick = ouvrirBilan;
+}
+
+function ouvrirBilan() {
+  dessinerBilan();
+  navVisible(false);
+  $('titre').textContent = 'Mon bilan';
+  montrer('vue-bilan');
+  majInstaller();
+  ouvrirCouche('monbilan');
+}
+/* Lien des rappels (…&b=1) : le bilan s'ouvre tout seul, une fois, s'il est attendu et pas encore envoyé. */
+var bilanDirect = !DEMO && new URLSearchParams(window.location.search).get('b') === '1';
+function ouvrirBilanDirect() {
+  if (!bilanDirect || !CTX || !CTX.bilan || CTX.bilan.fait || !etat.id || etat.onglet !== 'seance' || COUCHES.length) return;
+  bilanDirect = false;
+  ouvrirBilan();
+}
+
+function dessinerBilan() {
+  var g = {}, el = $('vue-bilan'), d = nj(CTX.bilan.sem);
+  try { g = JSON.parse(memo(cleBrouillon()) || 'null') || CTX.bilan.reponses || {}; } catch (e) { g = {}; }
+  var ses = ((etat.stats && etat.stats.journal) || []).filter(function (s) { return nj(s.j) >= d && nj(s.j) <= d + 6; });
+  var ua = ses.reduce(function (t, s) { return t + s.ua; }, 0);
+  var zone = function (k, titre, aide) {
+    return '<div class="bloc"><label class="etiquette" for="bil-' + k + '">' + titre + '</label><textarea id="bil-' + k + '" rows="2" maxlength="3000" placeholder="' + aide + '"></textarea></div>';
+  };
+  el.innerHTML = '<button type="button" class="retour" id="bil-retour">‹ Retour</button>' +
+    '<p class="sous" style="margin:0 0 4px"><b>Semaine du ' + semaineTxt(CTX.bilan.sem) + '</b></p>' +
+    '<p class="note" style="margin:0">' + (ses.length ? 'Déjà noté par toi : ' + pl(ses.length, 'séance') + ', ' + nf(ua) + ' UA.' : 'Aucune séance notée cette semaine.') + '</p>' +
+    BIL_NOTES.map(function (n) {
+      var b = '';
+      for (var i = 1; i <= 10; i++) b += '<button type="button" data-n="' + n[0] + '" data-v="' + i + '" aria-pressed="false">' + i + '</button>';
+      return '<div class="bloc"><div class="etiquette">' + n[1] + '</div><div class="pave cinq" role="group" aria-label="' + n[1] + '">' + b + '</div>' +
+        '<div class="bornes"><span>1 · ' + n[2] + '</span><span>10 · ' + n[3] + '</span></div></div>' +
+        (n[0] === 'rec' ? '<div id="bil-zone-pq" hidden>' + zone('pq', 'Pourquoi, selon toi ? (facultatif)', 'Sommeil, boulot, enchaînement des séances…') + '</div>' : '');
+    }).join('') +
+    '<p class="note astuce">Astuce : touche le micro de ton clavier pour dicter tes réponses.</p>' +
+    zone('vic', 'Ta victoire de la semaine', 'Une progression, une charge, un mouvement…') +
+    zone('dif', 'Tes difficultés', 'Un mouvement, une douleur, la fatigue…') +
+    zone('rem', 'Ta semaine d\'entraînement', 'Ce que tu as fait, changé ou sauté') +
+    '<div class="bloc"><label class="bascule"><input type="checkbox" id="bil-compet"> En compétition la semaine prochaine</label><div id="bil-zone-comp" hidden>' +
+    zone('comp', 'Tes créneaux et ta récupération', 'Quand peux-tu t\'entraîner ? Comment est ton état de forme ?') + '</div></div>' +
+    zone('aut', 'Autre chose à me dire ? (facultatif)', '') +
+    '<p class="erreur" id="bil-err" role="alert" hidden></p><button type="button" class="principal" id="bil-ok">Envoyer mon bilan</button>' +
+    '<p class="note">Tes réponses sont gardées sur ton téléphone tant que tu ne les as pas envoyées. Seul ton coach les lit.</p>';
+  BIL_NOTES.forEach(function (n) { BIL[n[0]] = g[n[0]] || null; });
+  BIL_TXT.forEach(function (k) { $('bil-' + k).value = g[k] || ''; });
+  $('bil-compet').checked = !!g.comp;
+  majBilan();
+  Array.prototype.forEach.call(el.querySelectorAll('[data-n]'), function (b) {
+    b.onclick = function () { BIL[b.getAttribute('data-n')] = Number(b.getAttribute('data-v')); majBilan(); garderBilan(); };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('textarea'), function (t) { t.oninput = function () { ajuster(t); garderBilan(); }; });
+  $('bil-compet').onchange = function () { majBilan(); garderBilan(); };
+  $('bil-retour').onclick = fermerCouche;
+  $('bil-ok').onclick = envoyerBilan;
+}
+function ajuster(t) { t.style.height = 'auto'; t.style.height = Math.max(68, t.scrollHeight + 2) + 'px'; }
+function majBilan() {
+  Array.prototype.forEach.call($('vue-bilan').querySelectorAll('[data-n]'), function (b) {
+    var on = BIL[b.getAttribute('data-n')] === Number(b.getAttribute('data-v'));
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('bil-zone-pq').hidden = !(BIL.rec && BIL.rec <= 6);
+  $('bil-zone-comp').hidden = !$('bil-compet').checked;
+}
+function lireBilan() {
+  var r = {};
+  BIL_NOTES.forEach(function (n) { r[n[0]] = BIL[n[0]]; });
+  BIL_TXT.forEach(function (k) { r[k] = $('bil-' + k).value.trim(); });
+  if (!(r.rec && r.rec <= 6)) r.pq = '';
+  if (!$('bil-compet').checked) r.comp = '';
+  return r;
+}
+function garderBilan() { memo(cleBrouillon(), JSON.stringify(lireBilan())); }
+
+function envoyerBilan() {
+  var r = lireBilan(), manque = BIL_NOTES.filter(function (n) { return !r[n[0]]; })[0], err = $('bil-err');
+  var vide = !manque && ['vic', 'dif', 'rem'].filter(function (k) { return !r[k]; })[0];
+  err.hidden = true;
+  if (manque || vide) {
+    var cible = manque ? $('vue-bilan').querySelector('[data-n="' + manque[0] + '"]') : $('bil-' + vide);
+    afficherErreur('bil-err', manque ? 'Il manque une note : ' + manque[1] + '.' : 'Il manque une réponse. Rien à dire ? Écris « RAS ».');
+    cible.focus({ preventScroll: true });
+    window.scrollTo(0, cible.getBoundingClientRect().top + window.scrollY - 150);
+    cible.closest('.bloc').classList.add('manque');
+    setTimeout(function () { cible.closest('.bloc').classList.remove('manque'); }, 2500);
+    return;
+  }
+  $('bil-ok').disabled = true;
+  $('bil-ok').textContent = 'Envoi…';
+  api({ action: 'bilan', cle: CTX.cle, sem: CTX.bilan.sem, r: r }).then(function () {
+    CTX.bilan.fait = true;
+    CTX.bilan.reponses = r;
+    if (!DEMO) memo('indar_ctx_a_' + CTX.cle, JSON.stringify(CTX));
+    memo(cleBrouillon(), '');
+    COACH.quand = 0;
+    if (!$('vue-bilan').hidden) fermerCouche();
+  }, function (e) {
+    $('bil-ok').disabled = false;
+    $('bil-ok').textContent = 'Envoyer mon bilan';
+    afficherErreur('bil-err', e);
+  });
+}
+
 /* ------------------------------------------------------------------ Installer l'appli */
 var INSTALL = { evt: null, ios: false, possible: false };
 window.addEventListener('beforeinstallprompt', function (e) {
@@ -1708,7 +1847,8 @@ function initInstaller() {
 function majInstaller() {
   var plusTard = Number(memo('indar_installer_plus_tard') || 0) > Date.now() - 30 * 86400000;
   $('installer').hidden = !(INSTALL.possible && !plusTard && !estAppli() && CTX && CTX.mode === 'perso' &&
-    etat.id && etat.onglet === 'seance' && !etat.merci);
+    etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden && !(CTX.bilan && !CTX.bilan.fait));
+  majCarteBilan();
 }
 
 /* ------------------------------------------------------------------ Lien collé (appli ouverte sans lien) */
@@ -1733,6 +1873,10 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible' || !CTX || !etat.id) return;
   if (CTX.mode === 'perso' && Date.now() - etat.statsQuand > 10 * 60000) assurerStats(true);
   if (etat.onglet === 'coach') assurerCoach();
+  if (!DEMO && CTX.mode === 'perso' && Date.now() - ctxQuand > 30 * 60000) {
+    ctxQuand = Date.now();
+    api({ action: 'contexte', mode: 'perso', cle: CTX.cle }).then(function (c) { memo('indar_ctx_a_' + CTX.cle, JSON.stringify(c)); appliquerContexte(c); }, function () { /* hors ligne */ });
+  }
 });
 
 if (!DEMO && 'serviceWorker' in navigator && window.location.protocol === 'https:') {
