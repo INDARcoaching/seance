@@ -228,6 +228,8 @@
   .manque .etiquette { color: var(--err); }
   .carte-notifs { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--bord); border-radius: 14px; padding: 10px 12px; margin: 0 0 14px; background: #fff; font-size: 14px; line-height: 1.35; }
   .carte-notifs button { border: 1px solid var(--bord); border-radius: 10px; min-height: 44px; padding: 0 14px; background: #fff; font-weight: 700; cursor: pointer; flex: none; }
+  .notifs-bas { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--bord); margin-top: 26px; padding-top: 10px; font-size: 13.5px; color: var(--mut); }
+  .notifs-bas button { border: 0; background: none; color: var(--mut); text-decoration: underline; min-height: 44px; padding: 0 4px; cursor: pointer; flex: none; }
 
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
@@ -314,6 +316,7 @@
   </section>
 
   <section id="vue-stats" hidden></section>
+  <div class="notifs-bas" id="notifs-bas" hidden></div>
   <section id="vue-historique" hidden></section>
   <section id="vue-coach" hidden></section>
   <section id="vue-bilan" hidden></section>
@@ -1808,7 +1811,8 @@ function envoyerBilan() {
 }
 
 /* ------------------------------------------------------------------ Notifications : rappel du bilan sur ce téléphone */
-var NOTIF = { abo: null, lu: false, occupe: false, msg: '' };
+var NOTIF = { abo: null, lu: false, su: false, occupe: false, msg: '' };
+var NOTIF_OK = '✓ Rappel activé. Tu peux le désactiver en bas de Mes stats.';
 function notifPossible() { return !!DEMO || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
 function notifCle(t) {
   var b = window.atob((t + '===='.slice(0, (4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(b.length);
@@ -1819,20 +1823,32 @@ function notifAppareil() {
   var u = navigator.userAgent, t = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Autre';
   return t + (estAppli() ? ' (appli)' : ' (navigateur)');
 }
+/* Pas encore activé : carte « Activer » dans l'onglet Séance. Activé : simple ligne « Désactiver » en bas de Mes stats. */
 function majNotifs() {
-  var el = $('carte-notifs'), voir = CTX && CTX.mode === 'perso' && CTX.push && etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden;
-  el.hidden = !voir;
-  if (!voir) return;
-  if (!NOTIF.lu && notifPossible() && !DEMO) {
+  var haut = $('carte-notifs'), bas = $('notifs-bas'), ouvert = CTX && CTX.mode === 'perso' && CTX.push && etat.id;
+  haut.hidden = bas.hidden = true;
+  if (!ouvert) return;
+  if (!NOTIF.lu) {
     NOTIF.lu = true;
-    navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { NOTIF.abo = s; majNotifs(); }, function () { /* illisible */ });
+    if (DEMO || !notifPossible()) NOTIF.su = true;
+    else navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.pushManager.getSubscription() : null; })
+      .then(function (s) { NOTIF.abo = s; NOTIF.su = true; majNotifs(); }, function () { NOTIF.su = true; majNotifs(); });
   }
-  var ios = /iP(hone|od|ad)/.test(navigator.userAgent), txt, bouton = '';
-  if (!notifPossible()) txt = ios && !estAppli() ? 'Pour recevoir le rappel du bilan, installe d\'abord l\'appli : bouton Partager, puis « Sur l\'écran d\'accueil ».' : 'Ce navigateur ne permet pas les notifications.';
+  if (!NOTIF.su) return;
+  var ios = /iP(hone|od|ad)/.test(navigator.userAgent), txt, bouton = '', el = haut;
+  if (NOTIF.abo && (DEMO || Notification.permission === 'granted')) { el = bas; txt = 'Rappel du bilan activé sur ce téléphone'; bouton = 'Désactiver'; }
+  else if (!notifPossible()) txt = ios && !estAppli() ? 'Pour recevoir le rappel du bilan, installe d\'abord l\'appli : bouton Partager, puis « Sur l\'écran d\'accueil ».' : 'Ce navigateur ne permet pas les notifications.';
   else if (!DEMO && Notification.permission === 'denied') txt = 'Notifications bloquées sur ce téléphone : autorise-les dans les réglages du navigateur pour INDAR.';
-  else if (NOTIF.abo) { txt = '✓ Rappel du bilan activé sur ce téléphone'; bouton = 'Couper'; }
   else { txt = 'Reçois le rappel du bilan sur ce téléphone, le vendredi et le dimanche.'; bouton = 'Activer'; }
-  el.innerHTML = '<span aria-live="polite">' + esc(NOTIF.msg || txt) + '</span>' + (bouton ? '<button type="button"' + (NOTIF.occupe ? ' disabled' : '') + '>' + (NOTIF.occupe ? '…' : bouton) + '</button>' : '');
+  if (NOTIF.msg) {
+    txt = NOTIF.msg;
+    if (etat.onglet === 'stats') el = bas;
+    if (etat.onglet === 'seance') { el = haut; if (NOTIF.abo) bouton = ''; }
+  } else if (el === bas ? etat.onglet !== 'stats' : etat.onglet !== 'seance') return;
+  if (el === haut && (etat.merci || !$('vue-bilan').hidden)) return;
+  if (el === haut && etat.onglet !== 'seance' || el === bas && etat.onglet !== 'stats') return;
+  el.hidden = false;
+  el.innerHTML = '<span aria-live="polite">' + esc(txt) + '</span>' + (bouton ? '<button type="button"' + (NOTIF.occupe ? ' disabled' : '') + '>' + (NOTIF.occupe ? '…' : bouton) + '</button>' : '');
   var b = el.querySelector('button');
   if (b) b.onclick = NOTIF.abo ? couperNotifs : activerNotifs;
 }
@@ -1843,7 +1859,7 @@ function finNotifs(msg) {
   if (msg) setTimeout(function () { NOTIF.msg = ''; majNotifs(); }, 8000);
 }
 function activerNotifs() {
-  if (DEMO) { NOTIF.abo = {}; finNotifs(); return; }
+  if (DEMO) { NOTIF.abo = {}; finNotifs(NOTIF_OK); return; }
   NOTIF.occupe = true; NOTIF.msg = ''; majNotifs();
   var reg;
   Notification.requestPermission().then(function (p) {
@@ -1853,18 +1869,18 @@ function activerNotifs() {
     .then(function (s) { return s ? s.unsubscribe() : null; }) // toujours une inscription neuve, avec la clé actuelle
     .then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: notifCle(CTX.push.cle) }); })
     .then(function (s) {
-      return api({ action: 'abonnerNotifs', cle: CTX.cle, adresse: s.endpoint, appareil: notifAppareil() }).then(function () { NOTIF.abo = s; finNotifs(); }, function (e) {
+      return api({ action: 'abonnerNotifs', cle: CTX.cle, adresse: s.endpoint, appareil: notifAppareil() }).then(function () { NOTIF.abo = s; finNotifs(NOTIF_OK); }, function (e) {
         s.unsubscribe();
         throw e;
       });
     }).catch(function (e) { finNotifs(messageErreur(e)); });
 }
 function couperNotifs() {
-  if (DEMO) { NOTIF.abo = null; finNotifs(); return; }
+  if (DEMO) { NOTIF.abo = null; finNotifs('Rappel désactivé.'); return; }
   var s = NOTIF.abo;
   NOTIF.occupe = true; majNotifs();
   api({ action: 'couperNotifs', cle: CTX.cle, adresse: s.endpoint }).then(function () { return s.unsubscribe(); })
-    .then(function () { NOTIF.abo = null; finNotifs(); }, function (e) { finNotifs(messageErreur(e)); });
+    .then(function () { NOTIF.abo = null; finNotifs('Rappel désactivé.'); }, function (e) { finNotifs(messageErreur(e)); });
 }
 /* Notification touchée alors que l'appli est déjà ouverte. */
 if (!DEMO && 'serviceWorker' in navigator) {
