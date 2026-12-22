@@ -171,6 +171,51 @@
   .filtre { margin: 0 0 4px; }
   .filtre select { margin-top: 0; }
 
+  /* Coach : bilans de la semaine */
+  .segments.quatre button { font-size: 13.5px; padding: 0 2px; }
+  .b-sem { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 16px; }
+  .b-sem button { width: 44px; height: 44px; border: 1px solid var(--bord); border-radius: 50%; background: #fff; font-size: 20px; cursor: pointer; }
+  .b-sem button:disabled { opacity: .3; cursor: default; }
+  .kpis.b-trois { grid-template-columns: repeat(3, 1fr); }
+  .b-cols, .b-lig { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 46px); gap: 5px; align-items: center; }
+  .b-cols { font-size: 11px; color: var(--mut); text-align: center; margin: 14px 0 -8px; }
+  .b-lig { width: 100%; border: 0; border-bottom: 1px solid #ecebe5; background: none; padding: 9px 0; min-height: 56px; text-align: left; cursor: pointer; }
+  .b-lig .t { display: block; font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .b-als { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .b-al { font-size: 11.5px; font-weight: 700; color: #8c1d18; background: #fbe3e1; border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .b-n { display: inline-flex; align-items: center; justify-content: center; height: 36px; border-radius: 8px; font-weight: 800; font-size: 16px; }
+  .b-n.grand { width: 46px; height: 46px; font-size: 21px; flex: none; }
+  .n0 { background: #f0efe9; } .n1 { background: #f0a9a3; } .n2 { background: #fbd58a; } .n3 { background: #b5dfb2; }
+  .b-nom { margin: 4px 0 2px; font-size: 21px; }
+  .b-notes { background: var(--doux); border-radius: 12px; padding: 4px 12px 10px; margin: 12px 0; }
+  .b-note { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e4e2db; }
+  .b-note .g { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.25; }
+  .b-note small { display: block; font-size: 12.5px; color: var(--mut); margin-top: 2px; }
+  .b-barres { display: flex; align-items: flex-end; gap: 3px; height: 40px; width: 92px; flex: none; }
+  .b-barres i { flex: 1; border-radius: 2px 2px 0 0; }
+  .b-barres .passe { background: #bdbbb2; } .b-barres .rien { background: #dcdad2; }
+  .b-barres .n1 { background: #d0453b; } .b-barres .n2 { background: #e39a12; } .b-barres .n3 { background: #3f9a3b; }
+  .b-charge { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; border: 1px solid var(--bord); border-radius: 12px; background: #fff; padding: 8px 12px; font-size: 14px; text-align: left; cursor: pointer; }
+  .b-txt { padding: 12px 0; border-bottom: 1px solid #ecebe5; }
+  .b-txt .q { font-size: 13px; font-weight: 700; color: var(--mut); margin-bottom: 3px; }
+  .b-txt.b-vert .q { color: #226b1f; } .b-txt.b-orange .q { color: #8a5200; }
+  .b-txt .r { font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .b-txt mark { background: #fbe3e1; color: #8c1d18; font-weight: 700; border-radius: 4px; padding: 0 3px; }
+  .b-passes button { font-size: 13.5px; font-weight: 600; min-height: 44px; }
+  .b-pied { position: fixed; left: 0; right: 0; bottom: calc(69px + env(safe-area-inset-bottom, 0px)); z-index: 19; background: rgba(255, 255, 255, .97); border-top: 1px solid var(--bord); padding: 8px 16px; }
+  .b-pied > div { display: flex; gap: 8px; max-width: 488px; margin: 0 auto; align-items: center; }
+  .b-pied > div > * { flex: 1; text-align: center; }
+  .b-pied p { font-size: 13px; color: var(--mut); text-align: center; margin: 6px 0 0; }
+  .b-pied p:empty { display: none; }
+  .b-wa, #b-rep { min-height: 48px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .b-wa { border: 0; background: #17733f; color: #fff; }
+  .b-wa.b-mini { min-height: 44px; font-size: 14px; padding: 0 14px; }
+  #b-rep { border: 1px solid var(--bord); background: #fff; }
+  #b-rep.on { background: #e0f1de; border-color: #a9d5a5; color: #1d5a1a; }
+  body.bilan main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+  .b-num { min-height: 48px; border: 1px dashed #17733f; border-radius: 12px; background: #fff; color: #17733f; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .b-num.b-mini { min-height: 44px; font-size: 13.5px; padding: 0 12px; }
+
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -263,6 +308,17 @@
   <button type="button" data-o="historique"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg></span>Historique</button>
   <button type="button" data-o="coach" hidden><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Coach</button>
 </nav>
+
+<div class="voile" id="num-voile" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="num-nom">
+    <div class="cal-haut"><strong id="num-nom">Numéro</strong><button type="button" class="rond" id="num-fermer" aria-label="Fermer">✕</button></div>
+    <p class="note" style="margin:0">Demandé une seule fois. Dans WhatsApp : ouvre la discussion, touche son nom en haut, puis copie son numéro.</p>
+    <input type="tel" id="num-tel" autocomplete="off" placeholder="06 12 34 56 78" aria-label="Numéro WhatsApp">
+    <button type="button" class="secondaire" id="num-contacts" hidden>Choisir dans mes contacts</button>
+    <p class="erreur" id="num-err" hidden></p>
+    <button type="button" class="principal" id="num-ok">Enregistrer</button>
+  </div>
+</div>
 
 <div class="voile" id="cal-voile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cal-titre">
@@ -621,7 +677,7 @@ var etat = { id: null, prenom: '', date: null, rpe: null, forme: null, duree: nu
   code: null, codeErreur: '', stats: null, statsDemande: 0, statsCharge: false, statsErreur: '', statsQuand: 0,
   periode: 0, histo: 'seances', semaines: 6 };
 var COACH = { code: null, codeErreur: '', d: null, charge: false, erreur: '', quand: 0, vue: 'athletes', fiche: null,
-  periode: 0, filtre: '', jours: 14, prMax: 40, jamais: false };
+  periode: 0, filtre: '', jours: 14, prMax: 40, jamais: false, bilan: null, sem: null, bInfo: '' };
 var JOURS_C = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 var MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 var MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -678,6 +734,7 @@ function montrer(vue) {
 function navVisible(oui) { $('onglets').hidden = !oui; document.body.classList.toggle('nav', !!oui); }
 
 function allerOnglet(o) {
+  if (o !== 'coach') document.body.classList.remove('bilan');
   etat.onglet = o;
   Array.prototype.forEach.call($('onglets').children, function (b) { b.classList.toggle('on', b.getAttribute('data-o') === o); });
   $('titre').textContent = TITRES[o];
@@ -709,6 +766,8 @@ function surRetour() {
   if (!COUCHES.length) return;
   var nom = COUCHES.pop().nom;
   if (nom === 'cal') $('cal-voile').hidden = true;
+  if (nom === 'numero') $('num-voile').hidden = true;
+  if (nom === 'bilan') { COACH.bilan = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.bDefil || 0); } }
   if (nom === 'fiche') { COACH.fiche = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
 }
 window.addEventListener('popstate', surRetour);
@@ -842,6 +901,7 @@ function entrer(groupe) {
   navVisible(true);
   allerOnglet('seance');
   if (CTX.mode === 'perso') assurerStats(); // historique, stats et points du calendrier, en arrière-plan
+  if (DEMO && DEMO.depart) { COACH.code = '000000'; COACH.vue = DEMO.depart; allerOnglet('coach'); return; }
   if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
 }
 function majOnglets() { $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach; }
@@ -908,7 +968,7 @@ function brancher() {
     if (!b) return;
     var o = b.getAttribute('data-o');
     if (o === 'seance' && etat.onglet === 'seance' && etat.merci) { reinitialiser(); etat.merci = false; }
-    if (o === 'coach' && etat.onglet === 'coach' && COACH.fiche) { fermerCouche(); return; }
+    if (o === 'coach' && etat.onglet === 'coach' && (COACH.fiche || COACH.bilan)) { fermerCouche(); return; }
     allerOnglet(o);
   });
   $('actualiser').addEventListener('click', function () { assurerCoach(true); });
@@ -1228,13 +1288,18 @@ function rendreCoach() {
   }
   if (!COACH.d) { attenteOuErreur(el, 'Chargement du tableau de bord…', COACH.erreur, function () { assurerCoach(true); }); return; }
   var a = COACH.fiche ? COACH.d.athletes.filter(function (x) { return x.id === COACH.fiche; })[0] : null;
+  var b = !a && COACH.bilan ? bilans().filter(function (x) { return x.id === COACH.bilan; })[0] : null;
+  document.body.classList.toggle('bilan', !!b);
   if (a) { ficheCoach(el, a); return; }
-  var h = segments([['athletes', 'Athlètes'], ['seances', 'Séances'], ['pr', 'PR']], COACH.vue);
+  if (b) { ficheBilan(el, b); brancherBilans(el); return; }
+  var h = segments(COACH.d.bilans ? [['athletes', 'Athlètes'], ['bilans', 'Bilans' + (aRepondre() ? ' (' + aRepondre() + ')' : '')], ['seances', 'Séances'], ['pr', 'PR']]
+    : [['athletes', 'Athlètes'], ['seances', 'Séances'], ['pr', 'PR']], COACH.vue).replace('class="segments"', 'class="segments' + (COACH.d.bilans ? ' quatre' : '') + '"');
   h += '<div class="maj"><span>Mis à jour le ' + esc(String(COACH.d.genere || '').replace(/\/\d{4}/, '')) + '</span>' +
     (COACH.charge ? '<span>Actualisation…</span>' : (COACH.erreur ? '<span class="erreur">' + esc(COACH.erreur) + '</span>' : '')) + '</div>';
-  h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'seances' ? coachSeances() : coachPR();
+  h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'bilans' ? coachBilans() : COACH.vue === 'seances' ? coachSeances() : coachPR();
   el.innerHTML = h;
-  brancherSegments(el, function (v) { COACH.vue = v; rendreCoach(); window.scrollTo(0, 0); });
+  brancherSegments(el, function (v) { COACH.vue = v; COACH.sem = null; rendreCoach(); window.scrollTo(0, 0); });
+  brancherBilans(el);
   Array.prototype.forEach.call(el.querySelectorAll('.ath[data-id]'), function (b) {
     b.onclick = function () { COACH.defil = window.scrollY; COACH.fiche = b.getAttribute('data-id'); ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0); };
   });
@@ -1360,6 +1425,244 @@ function coachPR() {
   h += '<ul class="liste">' + prs.slice(0, COACH.prMax).map(lignePR(true)).join('') + '</ul>';
   if (prs.length > COACH.prMax) h += '<button type="button" class="secondaire plus" data-plus="1">Afficher plus</button>';
   return h;
+}
+
+/* ------------------------------------------------------------------ Coach : bilans de la semaine */
+var B_NOTES = [['rpe', 'RPE', 'RPE'], ['rec', 'Récup', 'Récupération'], ['f', 'Forme', 'Forme'], ['ctx', 'Contexte', 'Contexte extra-sportif']];
+var B_TEXTES = [['vic', 'Victoire, progression', 'b-vert'], ['dif', 'Difficultés', 'b-orange'], ['pq', 'Pourquoi la récup est imparfaite', ''],
+  ['rem', 'Remarque sur la semaine', ''], ['comp', 'Compétition, créneaux à venir', ''], ['aut', 'Autre', '']];
+var B_ALERTES = [
+  ['Douleur', /(douleur|douloureu|gên(?:e|é|ait)|bless(?:é|ure)|bloqué|coincé|tendinite|kiné|mal (?:au|aux|à l[ae'’])(?! dormir))/i],
+  ['Malade', /(malade|maladie|grippe|rhume|enrhumé|fièvre|gastro|angine)/i],
+  ['Épuisement', /(épuisé|épuisement|cramé|à bout)/i]
+];
+var B_NEGATION = /(pas de|pas d['’]|sans|aucune?|plus de|ni)\s*$/i;
+var B_RIEN = /^\s*(ras|r\.a\.s\.?|rien|néant|non|aucune?|-+|\.+|\/)\s*[.!]?\s*$/i;
+
+function bilans() { return (COACH.d && COACH.d.bilans) || []; }
+function lundiCle(cle) { return cj(lundiDe(nj(cle))); }
+/* Semaine à traiter : dès le vendredi celle en cours, sinon celle qui vient de finir. */
+function semaineBilan() {
+  var n = nj((COACH.d && COACH.d.auj) || cleParis()), l = lundiDe(n);
+  return cj(n - l >= 4 ? l : l - 7);
+}
+function semaineTxt(l) {
+  var a = new Date(nj(l) * 86400000), b = new Date((nj(l) + 6) * 86400000);
+  return (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() : a.getUTCDate() + ' ' + MOIS_C[a.getUTCMonth()]) +
+    ' au ' + (b.getUTCDate() === 1 ? '1er' : b.getUTCDate()) + ' ' + MOIS_C[b.getUTCMonth()];
+}
+function niveauNote(champ, v) {
+  if (!v) return 'n0';
+  if (champ === 'rpe') return v >= 9 ? 'n1' : v >= 7 ? 'n2' : 'n3';
+  return v <= 4 ? 'n1' : v <= 6 ? 'n2' : 'n3';
+}
+function trouverMot(t, re) {
+  var g = new RegExp(re.source, 'gi'), m;
+  while ((m = g.exec(t))) if (!B_NEGATION.test(t.slice(0, m.index))) return true;
+  return false;
+}
+function bilanAvant(b) {
+  return bilans().filter(function (x) { return x.ath === b.ath && x.sem < b.sem; }).sort(function (x, y) { return x.sem < y.sem ? 1 : -1; })[0] || null;
+}
+function alertesBilan(b) {
+  var t = B_TEXTES.map(function (q) { return b[q[0]] || ''; }).join(' \n '), al = [], avant = bilanAvant(b);
+  B_ALERTES.forEach(function (a) { if (trouverMot(t, a[1])) al.push(a[0]); });
+  if (b.rec <= 3 || b.f <= 3) al.push('Note basse');
+  if (avant && (avant.rec - b.rec >= 3 || avant.f - b.f >= 3)) al.push('Forte baisse');
+  return al;
+}
+function surligner(t) {
+  var re = new RegExp(B_ALERTES.map(function (a) { return a[1].source; }).join('|'), 'gi'), h = '', i = 0, m;
+  while ((m = re.exec(t))) {
+    if (B_NEGATION.test(t.slice(0, m.index))) continue;
+    var fin = m.index + m[0].length;
+    while (fin < t.length && /[a-zàâçéèêëîïôûùüœ]/i.test(t.charAt(fin))) fin++;
+    h += esc(t.slice(i, m.index)) + '<mark>' + esc(t.slice(m.index, fin)) + '</mark>';
+    i = fin;
+    re.lastIndex = fin;
+  }
+  return h + esc(t.slice(i));
+}
+function puces(al) { return al.map(function (x) { return '<span class="b-al">' + esc(x) + '</span>'; }).join(''); }
+function suiviBilan(id) { return (COACH.d.suivis || []).filter(function (s) { return s.id === id; })[0] || null; }
+
+/* Bilans de la semaine : à répondre (alertes d'abord), déjà répondu, pas reçu. */
+function trierBilans(sem) {
+  var liste = bilans().filter(function (b) { return b.sem === sem; }).map(function (b) { return { b: b, al: alertesBilan(b) }; });
+  liste.sort(function (x, y) { return y.al.length - x.al.length || (x.b.f + x.b.rec) - (y.b.f + y.b.rec) || (x.b.nom < y.b.nom ? -1 : 1); });
+  var recus = {};
+  liste.forEach(function (x) { recus[x.b.ath] = 1; });
+  return {
+    tous: liste,
+    faire: liste.filter(function (x) { return !x.b.rep; }),
+    faits: liste.filter(function (x) { return x.b.rep; }),
+    manque: (COACH.d.suivis || []).filter(function (s) { return s.att !== false && !recus[s.id]; })
+  };
+}
+function aRepondre() { return bilans().filter(function (b) { return b.sem === semaineBilan() && !b.rep; }).length; }
+
+function coachBilans() {
+  var sem = COACH.sem || semaineBilan(), derniere = semaineBilan(), t = trierBilans(sem);
+  var premiere = bilans().reduce(function (m, b) { return b.sem < m ? b.sem : m; }, derniere);
+  var h = '<div class="b-sem"><button type="button" id="b-prec" aria-label="Semaine d\'avant"' + (sem <= premiere ? ' disabled' : '') + '>‹</button>' +
+    '<strong>Semaine du ' + semaineTxt(sem) + '</strong><button type="button" id="b-suiv" aria-label="Semaine d\'après"' + (sem >= derniere ? ' disabled' : '') + '>›</button></div>';
+  var alertes = t.tous.filter(function (x) { return x.al.length; }).length;
+  h += '<div class="kpis b-trois">' + kpiB(t.tous.length + '/' + (t.tous.length + t.manque.length), 'Bilans reçus') +
+    kpiB(t.faire.length, 'À répondre') + kpiB(alertes, 'Avec alerte') + '</div>';
+  if (t.tous.length) h += '<div class="b-cols"><span></span>' + B_NOTES.map(function (n) { return '<span>' + n[1] + '</span>'; }).join('') + '</div>';
+  h += groupeBilans('À répondre', t.faire) + groupeBilans(t.faits.length && t.faits.every(function (x) { return x.b.arch; }) ? 'Archivé' : 'Répondu', t.faits);
+  if (t.manque.length) {
+    h += '<div class="tete-groupe">Pas encore reçu<span>' + t.manque.length + '</span></div><ul class="liste">' + t.manque.map(function (s) {
+      return '<li class="lig"><div class="g"><div class="t">' + esc(s.nom) + '</div></div>' + boutonWa(s, 'Relancer', 'b-mini') + '</li>';
+    }).join('') + '</ul>';
+  }
+  return h;
+}
+function kpiB(v, l) { return '<div class="kpi"><div class="v">' + esc(String(v)) + '</div><div class="l">' + esc(l) + '</div></div>'; }
+function groupeBilans(titre, liste) {
+  if (!liste.length) return '';
+  return '<div class="tete-groupe">' + titre + '<span>' + liste.length + '</span></div>' + liste.map(function (x) {
+    var b = x.b;
+    return '<button type="button" class="b-lig" data-b="' + esc(b.id) + '"><span class="g"><span class="t">' + esc(b.nom) + '</span>' +
+      (x.al.length ? '<span class="b-als">' + puces(x.al.slice(0, 2)) + (x.al.length > 2 ? '<span class="b-al">+' + (x.al.length - 2) + '</span>' : '') + '</span>' : '') + '</span>' +
+      B_NOTES.map(function (n) { return '<span class="b-n ' + niveauNote(n[0], b[n[0]]) + '" aria-label="' + n[2] + ' ' + b[n[0]] + ' sur 10">' + nf(b[n[0]]) + '</span>'; }).join('') + '</button>';
+  }).join('');
+}
+
+/* WhatsApp : ouvre la discussion de l'athlète, message vide (réponse en vocal). */
+function boutonWa(s, texte, classe) {
+  var tel = s && String(s.tel || '').replace(/\D/g, '');
+  if (!s || s.connu === false) return '<span class="tard">E-mail inconnu : à ajouter dans l\'onglet Athlètes</span>';
+  if (!tel) return '<button type="button" class="b-num ' + classe + '" data-tel="' + esc(s.id) + '">Ajouter le numéro</button>';
+  if (DEMO) return '<button type="button" class="b-wa ' + classe + '" data-wa="' + esc(s.nom) + '">' + texte + '</button>';
+  return '<a class="b-wa ' + classe + '" href="https://wa.me/' + tel + '" target="_blank" rel="noopener">' + texte + '</a>';
+}
+
+function chargeSemaine(b) {
+  var d = nj(b.sem);
+  var s = COACH.d.seances.filter(function (x) { return x.id === b.ath && nj(x.j) >= d && nj(x.j) <= d + 6; });
+  if (!s.length) return '';
+  var ua = 0, r = 0;
+  s.forEach(function (x) { ua += x.ua; r += x.rpe; });
+  return '<button type="button" class="b-charge" id="b-charge"><span><b>' + pl(s.length, 'séance') + ' notée' + (s.length > 1 ? 's' : '') + '</b> · ' + nf(ua) + ' UA · RPE moyen ' +
+    nf(Math.round(r / s.length * 10) / 10) + '</span><span class="chev">›</span></button>';
+}
+
+function ligneNote(b, n) {
+  var debut = nj(b.sem) - 49, barres = '', avant = bilanAvant(b), v = b[n[0]];
+  for (var k = 0; k < 8; k++) {
+    var c = cj(debut + 7 * k), x = c === b.sem ? b : bilans().filter(function (y) { return y.ath === b.ath && y.sem === c; })[0];
+    var nv = x ? x[n[0]] : 0;
+    barres += '<i class="' + (k === 7 ? niveauNote(n[0], nv) : (nv ? 'passe' : 'rien')) + '" style="height:' + (nv ? nv * 10 : 4) + '%"></i>';
+  }
+  var e = avant ? v - avant[n[0]] : null;
+  var ecart = e === null ? '1er bilan' : e === 0 ? 'stable' : (e > 0 ? '+' : '−') + Math.abs(e) + ' vs ' + (nj(b.sem) - nj(avant.sem) === 7 ? 'sem. d\'avant' : 'dernier bilan');
+  return '<div class="b-note"><span class="b-n grand ' + niveauNote(n[0], v) + '">' + nf(v) + '</span><span class="g"><b>' + n[2] + '</b><small>' + ecart + '</small></span>' +
+    '<span class="b-barres" role="img" aria-label="' + n[2] + ', 8 dernières semaines">' + barres + '</span></div>';
+}
+
+function ficheBilan(el, b) {
+  var al = alertesBilan(b), s = suiviBilan(b.ath), h = '', vides = [];
+  h += '<button type="button" class="retour" id="b-retour">‹ Tous les bilans</button>';
+  h += '<h2 class="b-nom">' + esc(b.nom) + '</h2><p class="note" style="margin:0">Semaine du ' + semaineTxt(b.sem) + (b.q ? ' · reçu ' + esc(jourRelatif(b.q.slice(0, 10)).toLowerCase()) + ' à ' + esc(b.q.slice(11).replace(':', ' h ')) : '') + '</p>';
+  if (al.length) h += '<div class="b-als" style="margin-top:8px">' + puces(al) + '</div>';
+  h += '<div class="b-notes">' + B_NOTES.map(function (n) { return ligneNote(b, n); }).join('') + '<p class="an-pied">Barres : ses 8 dernières semaines. RPE élevé = semaine dure ; ailleurs, plus c\'est haut, mieux c\'est.</p></div>';
+  h += chargeSemaine(b);
+  B_TEXTES.forEach(function (q) {
+    var t = String(b[q[0]] || '').trim();
+    if (!t || B_RIEN.test(t)) { vides.push(q[1].toLowerCase()); return; }
+    h += '<div class="b-txt ' + q[2] + '"><div class="q">' + q[1] + '</div><div class="r">' + surligner(t) + '</div></div>';
+  });
+  if (vides.length) h += '<p class="note">Rien à signaler ou vide : ' + esc(vides.join(', ')) + '.</p>';
+  var passes = bilans().filter(function (x) { return x.ath === b.ath && x.id !== b.id; }).sort(function (x, y) { return x.sem < y.sem ? 1 : -1; });
+  if (passes.length) h += '<div class="tete-groupe">Ses autres bilans<span>' + passes.length + '</span></div><div class="chips b-passes">' + passes.slice(0, 8).map(function (x) {
+    return '<button type="button" data-b="' + esc(x.id) + '">' + semaineTxt(x.sem) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="b-pied"><div>' + boutonWa(s, 'WhatsApp', '') +
+    '<button type="button" id="b-rep" class="' + (b.rep ? 'on' : '') + '" aria-pressed="' + !!b.rep + '">' + (b.rep ? (b.arch ? 'Archivé' : '✓ Répondu') : 'Marquer répondu') + '</button></div>' +
+    '<p id="b-info" aria-live="polite">' + esc(COACH.bInfo || '') + '</p></div>';
+  COACH.bInfo = '';
+  el.innerHTML = h;
+  $('b-retour').onclick = fermerCouche;
+  $('b-rep').onclick = function () { marquerRepondu(b, !b.rep); };
+  if ($('b-charge')) $('b-charge').onclick = function () {
+    if (!COACH.d.athletes.some(function (x) { return x.id === b.ath; })) return;
+    COACH.fiche = b.ath; ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0);
+  };
+}
+
+/* Marque le bilan, puis passe au suivant à répondre ; en cas d'échec, tout revient comme avant. */
+function marquerRepondu(b, oui) {
+  var arch = b.arch;
+  b.rep = oui; b.arch = false;
+  if (oui) {
+    var suivant = trierBilans(b.sem).faire[0];
+    if (suivant) { COACH.bilan = suivant.b.id; COACH.bInfo = b.nom + ' : répondu. Bilan suivant.'; }
+    else COACH.bInfo = 'Tous les bilans de la semaine ont leur réponse.';
+  }
+  rendreCoach();
+  if (oui) window.scrollTo(0, 0);
+  api({ action: 'bilanRepondu', cle: CTX.cle, code: COACH.code, bilan: b.id, oui: oui }).then(null, function (e) {
+    b.rep = !oui; b.arch = arch; COACH.bilan = COACH.bilan ? b.id : null; COACH.bInfo = 'Pas enregistré : ' + messageErreur(e);
+    if (etat.onglet === 'coach') rendreCoach();
+  });
+}
+
+function brancherBilans(el) {
+  Array.prototype.forEach.call(el.querySelectorAll('[data-b]'), function (x) {
+    x.onclick = function () {
+      if (!COACH.bilan) { COACH.bDefil = window.scrollY; ouvrirCouche('bilan'); }
+      COACH.bilan = x.getAttribute('data-b'); rendreCoach(); window.scrollTo(0, 0);
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-wa]'), function (x) {
+    x.onclick = function () {
+      var m = 'Maquette : ici s\'ouvrira la discussion WhatsApp de ' + x.getAttribute('data-wa') + '.';
+      if ($('b-info')) $('b-info').textContent = m; else { x.outerHTML = '<span class="tard" role="status">Ouvrira WhatsApp</span>'; }
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-tel]'), function (x) { x.onclick = function () { ouvrirNumero(x.getAttribute('data-tel')); }; });
+  var bouge = function (n) { return function () { COACH.sem = cj(nj(COACH.sem || semaineBilan()) + n); rendreCoach(); }; };
+  if ($('b-prec')) $('b-prec').onclick = bouge(-7);
+  if ($('b-suiv')) $('b-suiv').onclick = bouge(7);
+}
+
+/* Numéro WhatsApp demandé une seule fois par athlète, puis gardé dans l'onglet Athlètes du classeur. */
+function ouvrirNumero(id) {
+  var s = suiviBilan(id);
+  if (!s) return;
+  $('num-nom').textContent = 'Numéro de ' + s.nom;
+  $('num-tel').value = '';
+  $('num-err').hidden = true;
+  $('num-contacts').hidden = !(navigator.contacts && navigator.contacts.select);
+  $('num-contacts').onclick = function () {
+    navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (l) {
+      if (l && l[0] && l[0].tel && l[0].tel[0]) $('num-tel').value = l[0].tel[0];
+    }, function () { /* sélection annulée */ });
+  };
+  $('num-fermer').onclick = fermerCouche;
+  $('num-voile').onclick = function (e) { if (e.target === this) fermerCouche(); };
+  $('num-tel').onkeydown = function (e) { if (e.key === 'Enter') $('num-ok').click(); };
+  $('num-ok').disabled = false;
+  $('num-ok').textContent = 'Enregistrer';
+  $('num-ok').onclick = function () {
+    var v = $('num-tel').value;
+    if (v.replace(/\D/g, '').length < 9) { afficherErreur('num-err', 'Écris le numéro complet, par exemple 06 12 34 56 78.'); return; }
+    $('num-ok').disabled = true;
+    $('num-ok').textContent = 'Enregistrement…';
+    api({ action: 'telAthlete', cle: CTX.cle, code: COACH.code, id: id, tel: v }).then(function (r) {
+      s.tel = r.tel;
+      if (!$('num-voile').hidden) fermerCouche();
+      rendreCoach();
+    }, function (e) {
+      $('num-ok').disabled = false;
+      $('num-ok').textContent = 'Enregistrer';
+      afficherErreur('num-err', e);
+    });
+  };
+  $('num-voile').hidden = false;
+  ouvrirCouche('numero');
+  $('num-tel').focus();
 }
 
 /* ------------------------------------------------------------------ Installer l'appli */
