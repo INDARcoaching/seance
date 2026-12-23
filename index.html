@@ -231,6 +231,84 @@
   .notifs-bas { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--bord); margin-top: 26px; padding-top: 10px; font-size: 13.5px; color: var(--mut); }
   .notifs-bas button { border: 0; background: none; color: var(--mut); text-decoration: underline; min-height: 44px; padding: 0 4px; cursor: pointer; flex: none; }
 
+  /* Perfs : spectre, records, convertisseurs */
+  .pf-radar { margin: 0 -6px; }
+  .pf-radar svg { width: 100%; height: auto; display: block; }
+  .pf-leg { display: flex; gap: 16px; font-size: 13px; color: var(--mut); flex-wrap: wrap; margin: 2px 0 10px; }
+  .pf-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .pf-leg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+  .pf-leg i.pt { width: 18px; height: 0; border-top: 2px dashed #7A8494; border-radius: 0; }
+  .pf-cibles button, .pf-fams button, .pf-mode button, .pf-racc button { min-height: 40px; font-size: 14px; }
+  .pf-q { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; border-bottom: 1px solid #ecebe5; background: none; padding: 10px 2px; cursor: pointer; }
+  .pf-q .g { flex: 1; min-width: 0; }
+  .pf-q .t { display: block; font-size: 15px; font-weight: 700; }
+  .pf-q .s { display: block; font-size: 12.5px; color: var(--mut); margin-top: 1px; }
+  .pf-n { font-size: 18px; font-weight: 800; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+  .pf-n.vide, .pf-rien { color: #b9b7ae; }
+  .pf-prio { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; text-align: left; background: #fff; border: 1px solid var(--bord);
+    border-left: 4px solid #C25A3A; border-radius: 0 10px 10px 0; padding: 9px 10px; margin: 0 0 6px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .pf-prio small { display: block; font-size: 12px; color: var(--mut); font-weight: 500; }
+  .pf-prio .r, .pf-prio b { color: #C25A3A; font-weight: 800; }
+  .pf-prio.fort { border-left-color: #3E7A52; }
+  .pf-prio.fort .r, .pf-prio.fort b { color: #3E7A52; }
+  .pf-prof { margin-top: 14px; }
+  .pf-profil .principal { min-height: 48px; font-size: 16px; }
+  .feuille.haute { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .pf-note-q { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; }
+  .pf-gros { font-size: 30px; font-weight: 800; }
+  .pf-gros small { font-size: 15px; color: var(--mut); font-weight: 700; }
+  .pf-def { background: var(--doux); border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; }
+  .pf-item { padding: 10px 0; border-top: 1px solid #ecebe5; }
+  .pf-item-t { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+  .pf-invite { font-size: 12.5px; color: var(--mut); margin-top: 2px; }
+  .pf-5, .pf-11 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 7px; }
+  .pf-11 { grid-template-columns: repeat(6, 1fr); }
+  .pf-5 button, .pf-11 button { border: 1px solid var(--bord); background: var(--doux); border-radius: 10px; min-height: 42px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .pf-5 button.on, .pf-11 button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .pf-5-txt { font-size: 12.5px; color: var(--txt); margin-top: 5px; min-height: 16px; font-weight: 600; }
+  .pf-5-txt span { color: var(--pale); font-weight: 500; }
+  .pf-rec { width: 100%; display: flex; align-items: center; gap: 8px; border: 1px solid var(--bord); background: #fff; border-radius: 10px; padding: 9px 10px; margin-top: 6px; font-size: 14.5px; text-align: left; cursor: pointer; }
+  .pf-rec span:not(.chev) { flex: 1; color: var(--mut); font-size: 13px; }
+  .pf-etat { min-height: 18px; margin: 10px 0 0; }
+  .pf-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .pf-pills button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--bord); background: #fff; border-radius: 999px; padding: 5px 6px 5px 11px; font-size: 13px; font-weight: 700; color: var(--mut); cursor: pointer; }
+  .pf-pills b { background: #e6edf5; color: #22436B; border-radius: 999px; padding: 2px 8px; font-size: 13px; }
+  .pf-pills b.pf-rien { background: var(--doux); }
+  .pf-ligne { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; padding: 11px 2px; cursor: pointer; }
+  .pf-ligne .g { flex: 1; min-width: 0; }
+  .pf-ligne .t { display: block; font-size: 15px; font-weight: 700; }
+  .pf-ligne .s { display: block; font-size: 12.5px; color: var(--mut); }
+  .pf-ligne .d { text-align: right; white-space: nowrap; font-size: 15.5px; }
+  .pf-ligne .d small { display: block; font-size: 12px; color: var(--mut); font-weight: 500; }
+  .pf-lr { border-bottom: 1px solid #ecebe5; }
+  .pf-lr.ouvert { background: #fbfaf7; }
+  .pf-detail { padding: 0 2px 12px; }
+  .pf-palier { font-size: 14px; margin: 0 0 6px; }
+  .pf-hist .lig { padding: 8px 0; }
+  .pf-hist .lig:last-child { border-bottom: 0; }
+  .pf-actions { display: flex; gap: 8px; }
+  .pf-actions .secondaire { margin-top: 8px; }
+  .pf-danger { color: var(--err); font-weight: 700; }
+  .pf-bareme { margin-top: 10px; font-size: 13px; }
+  .pf-bareme summary { color: var(--mut); cursor: pointer; font-weight: 700; padding: 4px 0; }
+  .pf-lab { margin-top: 14px; margin-bottom: 0; }
+  input[type=date] { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; background: #fff; color: var(--txt); min-height: 46px; }
+  .pf-cv { background: #fff; border: 1px solid var(--bord); }
+  .pf-cv .chips { margin-top: 2px; }
+  .pf-racc { margin-top: 8px; }
+  .pf-racc button { background: #e6edf5; border-color: #cfdbe8; color: #22436B; }
+  .pf-perso { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 13.5px; color: var(--mut); font-weight: 700; }
+  .pf-perso input { width: 84px; margin: 0; padding: 8px 10px; text-align: right; }
+  .pf-tab { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  .pf-tab th { font-size: 12.5px; color: var(--mut); text-align: right; font-weight: 700; padding: 4px 6px; }
+  .pf-tab td { text-align: right; padding: 7px 6px; border-top: 1px solid #ecebe5; font-variant-numeric: tabular-nums; }
+  .pf-tab td:first-child, .pf-tab th:first-child { text-align: left; }
+  .pf-cvt td:first-child { color: var(--mut); font-weight: 700; }
+  .pf-tab tr.ref td { font-weight: 800; }
+  .pf-tab tr.perso td { font-weight: 800; background: #fff4d6; }
+  .pf-tvide { text-align: center !important; color: var(--pale); }
+  .pf-alerte { margin: 0 0 10px; }
+
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -296,6 +374,7 @@
       <label class="bascule"><input type="checkbox" id="pr-on"> J'ai battu un record</label>
       <div id="pr" hidden>
         <input type="text" id="pr-mouv" maxlength="80" placeholder="Mouvement (ex. Back squat, 5 km, Fran)">
+        <datalist id="pr-liste"></datalist>
         <input type="text" id="pr-perf" maxlength="80" placeholder="Perf (ex. 140 kg, 21:30)">
       </div>
     </div>
@@ -318,6 +397,7 @@
   <section id="vue-stats" hidden></section>
   <div class="notifs-bas" id="notifs-bas" hidden></div>
   <section id="vue-historique" hidden></section>
+  <section id="vue-perfs" hidden></section>
   <section id="vue-coach" hidden></section>
   <section id="vue-bilan" hidden></section>
 </main>
@@ -326,6 +406,7 @@
   <button type="button" data-o="seance" class="on"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Séance</button>
   <button type="button" data-o="stats"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,16 9,12 14,13.5 21,6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="3,8 9,10.5 14,9.5 21,17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.6" stroke-linecap="round"/></svg></span>Mes stats</button>
   <button type="button" data-o="historique"><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg></span>Historique</button>
+  <button type="button" data-o="perfs" hidden><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.8 20.2,7.4 20.2,16.6 12,21.2 3.8,16.6 3.8,7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><polygon points="12,7.2 16.6,10.4 14.8,15.6 9.6,15.4 8.4,10.6" fill="currentColor"/></svg></span>Perfs</button>
   <button type="button" data-o="coach" hidden><span class="pastille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Coach</button>
 </nav>
 
@@ -338,6 +419,10 @@
     <p class="erreur" id="num-err" hidden></p>
     <button type="button" class="principal" id="num-ok">Enregistrer</button>
   </div>
+</div>
+
+<div class="voile" id="pf-voile" hidden>
+  <div class="feuille haute" id="pf-feuille" role="dialog" aria-modal="true" aria-labelledby="pf-titre"></div>
 </div>
 
 <div class="voile" id="cal-voile" hidden>
@@ -678,7 +763,899 @@ function carteAnalyse(a, cle, mx, coach) {
 }
 </script>
 <script>
-/* Appli INDAR : onglets Séance, Mes stats, Historique (et Coach sur le lien perso du coach). */
+/*
+ * Onglet Perfs : spectre CrossFit (14 qualités notées de 0 à 10), records par famille, convertisseurs.
+ * Le classeur garde les chiffres bruts (records, aisance, phrases, notes du coach) ; les notes se calculent ici,
+ * avec le barème envoyé par le classeur (onglet « Spectre : barème »).
+ */
+var PF = { d: null, charge: false, erreur: '', demande: 0, quand: 0, perime: false, vue: 'spectre', fam: 0, ouvert: '', suppr: '',
+  fv: null, aSauver: false, enCours: false, minuteur: 0, msg: '', envoi: false };
+var CV = { mode: 'kmh', course: '', coursePerso: '110', ergo: '', ergoBase: 500, ergoPerso: '110', rm: '', rmItem: '', rmPerso: '' };
+var PF_PCTS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
+var PF_SRC = { m: 'mesuré', a: 'ressenti', ma: 'mesuré + ressenti', c: 'fixée par le coach' };
+var PF_MOI = '#22436B', PF_CIBLE = '#7A8494';
+
+/* ------------------------------------------------------------------ Nombres et temps */
+function pfFr(x, d) {
+  if (x === null || x === undefined || !isFinite(x)) return '–';
+  var f = Math.pow(10, d === undefined ? 1 : d);
+  return String(Math.round(x * f) / f).replace('.', ',');
+}
+/** Temps lisible au dixième : « 1:31,4 », « 6:45 », « 1:02:30 ». */
+function pfTemps(sec) {
+  var t = Math.round(sec * 10) / 10, ent = Math.floor(t), dix = Math.round((t - ent) * 10);
+  if (dix === 10) { ent++; dix = 0; }
+  var h = Math.floor(ent / 3600), m = Math.floor((ent % 3600) / 60), s = ent % 60;
+  var ss = ('0' + s).slice(-2) + (dix ? ',' + dix : '');
+  return h ? h + ':' + ('0' + m).slice(-2) + ':' + ss : m + ':' + ss;
+}
+/** Allure à la seconde, tronquée comme dans le classeur des convertisseurs : 338,8 s → « 5:38 ». */
+function pfMinSec(sec) {
+  var t = Math.floor(sec + 1e-6), m = Math.floor(t / 60), s = t % 60;
+  return m + ':' + ('0' + s).slice(-2);
+}
+function pfLireNombre(t) {
+  var s = String(t == null ? '' : t).trim().replace(/\s+/g, '').replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+/** Temps tapé par l'athlète : « 7:12,4 », « 7'12 », « 1:02:30 » (le deux-points est obligatoire). */
+function pfLireTemps(t) {
+  var s = String(t == null ? '' : t).trim().replace(/\s+/g, '').replace(',', '.').replace(/[’'′]/g, ':').replace(/["″]$/, '');
+  var m = /^(\d+):(\d{1,2})(?::(\d{1,2}))?(\.\d+)?$/.exec(s);
+  if (!m) return NaN;
+  var a = Number(m[1]), b = Number(m[2]), c = m[3] === undefined ? null : Number(m[3]), fr = m[4] ? Number(m[4]) : 0;
+  if (b > 59 || (c !== null && c > 59)) return NaN;
+  return c === null ? a * 60 + b + fr : a * 3600 + b * 60 + c + fr;
+}
+/** Allure des convertisseurs : « 4:48 », « 4'48 », ou « 4,48 » (pavé numérique : 4 min 48 s), ou « 5 » (5:00). */
+function pfLireAllure(t) {
+  var s = String(t == null ? '' : t).trim().replace(/\s+/g, '');
+  if (/[:'’′]/.test(s)) return pfLireTemps(s);
+  var m = /^(\d+)[.,](\d{2})$/.exec(s);
+  if (m) return Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  return /^\d+$/.test(s) ? Number(s) * 60 : NaN;
+}
+function pfAff(it, v) {
+  if (it.u === 'kg') return pfFr(v, 1) + ' kg';
+  if (it.u === 'kga') return '+' + pfFr(v, 1) + ' kg';
+  if (it.u === 'reps') return v + (v > 1 ? ' reps' : ' rep');
+  if (it.u === 'm') return pfFr(v, 1) + ' m';
+  if (it.u === 's') return pfTemps(v);
+  if (it.u === 'kmh') return pfFr(v, 1) + ' km/h';
+  return pfFr(v, 2);
+}
+function pfLib(it) { return it.nom + (it.fmt && !/^tests?\b/i.test(it.fmt) ? ' · ' + it.fmt : ''); }
+function pfDateCourte(j) { return j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(2, 4); }
+function pfNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+/* ------------------------------------------------------------------ Catalogue et notes */
+function pfQ(cat, c) { return cat.qualites.filter(function (q) { return q.c === c; })[0]; }
+function pfIt(cat, c) { return cat.items.filter(function (it) { return it.c === c; })[0]; }
+function pfItems(cat, qc) { return cat.items.filter(function (it) { return it.q === qc; }); }
+function pfFam(cat, it) { var q = pfQ(cat, it.q); return q ? q.fam : ''; }
+function pfHisto(d, it) { return (d.rec || []).filter(function (r) { return r.c === it.c; }); }
+function pfMeilleur(d, it) {
+  var b = null;
+  pfHisto(d, it).forEach(function (r) {
+    if (!b || (it.s < 0 ? r.v < b.v : r.v > b.v) || (r.v === b.v && r.j < b.j)) b = r;
+  });
+  return b;
+}
+function pfAis(d, c) { var a = d.ath && d.ath.ais ? Number(d.ath.ais[c]) : 0; return a >= 1 && a <= 5 ? a : 0; }
+
+/** Note de 0 à 10 d'une valeur : interpolation entre les valeurs des notes 2, 4, 6, 8 et 10 du barème. */
+function pfNoteValeur(it, v, prof) {
+  if (!prof || !prof.sexe || v === null || v === undefined || !isFinite(v)) return null;
+  var a = prof.sexe === 'F' ? it.f : it.h;
+  if (!a) return null;
+  var x = v;
+  if (it.pdc) { if (!(prof.pdc > 0)) return null; x = v / prof.pdc; }
+  var s = it.s < 0 ? -1 : 1, y = s * x, b = a.map(function (z) { return s * z; });
+  if (y >= b[4]) return 10;
+  if (y <= b[0]) return Math.max(0, 2 - 2 * (b[0] - y) / (b[1] - b[0]));
+  for (var i = 0; i < 4; i++) if (y <= b[i + 1]) return 2 + 2 * i + 2 * (y - b[i]) / (b[i + 1] - b[i]);
+  return 10;
+}
+/** Valeur à atteindre pour la note entière suivante (arrondie vers le plus difficile). */
+function pfPalier(it, v, prof) {
+  var n = pfNoteValeur(it, v, prof);
+  if (n === null || n >= 9.999) return null;
+  var t = Math.floor(n + 1e-9) + 1, a = prof.sexe === 'F' ? it.f : it.h, x;
+  if (t <= 2) x = a[0] - (2 - t) * (a[1] - a[0]) / 2;
+  else { var i = Math.min(3, Math.floor((t - 2) / 2)); x = a[i] + (a[i + 1] - a[i]) * (t - (2 + 2 * i)) / 2; }
+  if (it.pdc) x *= prof.pdc;
+  var pas = { kg: 0.5, kga: 0.5, reps: 1, m: 1, s: 0.1, kmh: 0.1 }[it.u] || 0.1;
+  x = it.s < 0 ? Math.floor(x / pas + 1e-6) * pas : Math.ceil(x / pas - 1e-6) * pas;
+  return { n: t, v: Math.max(0, Math.round(x * 10) / 10) };
+}
+/** Note d'un item : record (mesuré), sinon aisance ou phrase notée de 1 à 5 (ressenti). */
+function pfNoteItem(it, d) {
+  var prof = d.ath || {};
+  if (it.t === 'm') {
+    var b = pfMeilleur(d, it);
+    if (b) { var n = pfNoteValeur(it, b.v, prof); if (n !== null) return { n: n, src: 'm', rec: b }; }
+  }
+  var a = pfAis(d, it.c);
+  return a ? { n: d.cat.notes15[a - 1], src: 'a', ais: a } : null;
+}
+/** Notes des 14 qualités : moyenne de leurs items notés, ou note fixée par le coach. */
+function pfNotes(d) {
+  var out = {};
+  d.cat.qualites.forEach(function (q) {
+    var its = pfItems(d.cat, q.c), somme = 0, nb = 0, m = 0, a = 0;
+    its.forEach(function (it) {
+      var r = pfNoteItem(it, d);
+      if (!r) return;
+      somme += r.n; nb++;
+      if (r.src === 'm') m++; else a++;
+    });
+    var calc = nb ? somme / nb : null, sc = !nb ? '' : !a ? 'm' : !m ? 'a' : 'ma';
+    var co = d.coach && d.coach.notes && typeof d.coach.notes[q.c] === 'number' ? d.coach.notes[q.c] : null;
+    out[q.c] = { n: co !== null ? co : calc, calc: calc, src: co !== null ? 'c' : sc, srcCalc: sc, nb: nb, tot: its.length };
+  });
+  return out;
+}
+
+/* ------------------------------------------------------------------ Radar (dessin du bilan, adapté au téléphone) */
+function pfRadar(cat, notes, cible) {
+  var Q = cat.qualites, N = Q.length, W = 360, H = 250, CX = 180, CY = 124, R = 88;
+  function pt(i, v) { var g = Math.PI * 2 * i / N - Math.PI / 2, r = R * v / 10; return [CX + r * Math.cos(g), CY + r * Math.sin(g)]; }
+  function poly(vals) { return vals.map(function (v, i) { var p = pt(i, v); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+  var s = '', k;
+  for (k = 2; k <= 10; k += 2) s += '<polygon points="' + poly(Q.map(function () { return k; })) + '" fill="none" stroke="#dcdad2" stroke-width="1"/>';
+  Q.forEach(function (q, i) {
+    var e = pt(i, 10), l = pt(i, 11.8), anc = l[0] > CX + 12 ? 'start' : l[0] < CX - 12 ? 'end' : 'middle';
+    var lignes = q.court.split('|'), y0 = l[1] + 4 - (lignes.length - 1) * 6.5;
+    s += '<line x1="' + CX + '" y1="' + CY + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="#e4e2db" stroke-width="1"/>';
+    s += '<text x="' + l[0].toFixed(1) + '" y="' + y0.toFixed(1) + '" text-anchor="' + anc + '" font-size="11" font-weight="700" fill="' +
+      (notes[q.c].n === null ? '#a3a199' : '#3d3c38') + '">' + lignes.map(function (t, j) {
+        return '<tspan x="' + l[0].toFixed(1) + '"' + (j ? ' dy="13"' : '') + '>' + esc(t) + '</tspan>';
+      }).join('') + '</text>';
+  });
+  s += '<text x="' + (CX + 4) + '" y="' + (CY - R * 0.4 + 4).toFixed(1) + '" font-size="9.5" fill="#8a887f">4</text>' +
+    '<text x="' + (CX + 4) + '" y="' + (CY - R * 0.8 + 4).toFixed(1) + '" font-size="9.5" fill="#8a887f">8</text>';
+  var c = cat.cibles[cible];
+  if (c) s += '<polygon points="' + poly(Q.map(function (q) { return c.n[q.c] || 0; })) + '" fill="rgba(122,132,148,.10)" stroke="' + PF_CIBLE +
+    '" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+  var notees = Q.filter(function (q) { return notes[q.c].n !== null; }).length;
+  if (notees) {
+    var vals = Q.map(function (q) { var n = notes[q.c].n; return n === null ? 0 : Math.max(0, Math.min(10, n)); });
+    s += '<polygon points="' + poly(vals) + '" fill="rgba(34,67,107,.26)" stroke="' + PF_MOI + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    Q.forEach(function (q, i) {
+      if (notes[q.c].n === null) return;
+      var p = pt(i, vals[i]);
+      s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="' + (notes[q.c].src === 'c' ? '#3E7A52' : PF_MOI) + '" stroke="#fff" stroke-width="1.5"/>';
+    });
+  }
+  var resume = Q.filter(function (q) { return notes[q.c].n !== null; }).map(function (q) { return q.nom + ' ' + pfFr(notes[q.c].n, 1); }).join(', ');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Radar du spectre : ' + notees + ' qualités notées sur ' + N +
+    (resume ? ' (' + resume + ')' : '') + (c ? ', comparées à la cible ' + c.nom : '')) + '">' + s + '</svg>';
+}
+
+/* ------------------------------------------------------------------ Chargement */
+function pfReq(action, extra) {
+  var r = { action: action, mode: CTX.mode, cle: CTX.cle };
+  if (CTX.mode === 'groupe') { r.id = etat.id; r.code = etat.code; }
+  for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) r[k] = extra[k];
+  return r;
+}
+function pfOublier() { PF.d = null; PF.demande++; PF.charge = false; PF.erreur = ''; PF.ouvert = ''; PF.aSauver = false; clearTimeout(PF.minuteur); }
+
+function assurerPerfs(force) {
+  if (!perfsOuvertes() || (CTX.mode === 'groupe' && !etat.code)) return;
+  if (PF.perime) { force = true; PF.perime = false; }
+  if (PF.charge || (PF.d && !force)) return;
+  PF.charge = true;
+  PF.erreur = '';
+  var n = ++PF.demande;
+  if (etat.onglet === 'perfs') rendrePerfs();
+  api(pfReq('perfs')).then(function (d) {
+    if (n !== PF.demande) return;
+    PF.charge = false;
+    pfRecevoir(d, true);
+  }, function (e) {
+    if (n !== PF.demande) return;
+    PF.charge = false;
+    var m = messageErreur(e);
+    if (CTX.mode === 'groupe' && /code|essais|athlète non reconnu/i.test(m)) { etat.code = null; etat.codeErreur = m; } else PF.erreur = m;
+    if (etat.onglet === 'perfs') rendrePerfs();
+  });
+}
+/** Réponse du classeur. Le bilan en cours de modification (aisance pas encore enregistrée) reste celui du téléphone. */
+function pfRecevoir(d, complet) {
+  var garde = PF.d && (PF.aSauver || PF.enCours) ? PF.d.ath : null;
+  if (complet || !PF.d) PF.d = { cat: d.cat, rec: d.rec || [], ath: d.ath || null, coach: d.coach || null };
+  else { PF.d.cat = d.cat || PF.d.cat; PF.d.rec = d.rec || PF.d.rec; if (!garde) { PF.d.ath = d.ath || null; PF.d.coach = d.coach || null; } }
+  if (garde) PF.d.ath = garde;
+  PF.quand = Date.now();
+  if (PF.d.cat) {
+    memo('indar_mvts', JSON.stringify(PF.d.cat.items.filter(function (it) { return it.t === 'm'; }).map(function (it) {
+      return it.nom + (/^\d+RM$/i.test(it.fmt || '') ? ' ' + it.fmt : '');
+    })));
+    majSuggestions();
+  }
+  if (etat.onglet === 'perfs') rendrePerfs();
+  pfRafraichirFeuille();
+}
+/** Onglet Perfs ouvert pour l'athlète de l'appli ? Le coach choisit qui (Paramètres › Perfs : athlètes). */
+function perfsOuvertes() {
+  if (!CTX || CTX.erreur) return false;
+  if (CTX.mode === 'perso') return !!CTX.perfs;
+  var a = (CTX.athletes || []).filter(function (x) { return x.id === etat.id; })[0];
+  return !!(a && a.perfs);
+}
+/** Mouvements proposés dans le champ PR de la séance (reconnus par le classeur), seulement quand Perfs est ouvert. */
+function majSuggestions() {
+  var l = [], ouvert = perfsOuvertes(), inp = $('pr-mouv');
+  if (inp) {
+    if (ouvert) { inp.setAttribute('list', 'pr-liste'); inp.setAttribute('autocomplete', 'off'); }
+    else { inp.removeAttribute('list'); inp.removeAttribute('autocomplete'); }
+  }
+  if (ouvert) { try { l = JSON.parse(memo('indar_mvts') || '[]') || []; } catch (e) { l = []; } }
+  var dl = $('pr-liste');
+  if (dl) dl.innerHTML = l.map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('');
+}
+
+/* ------------------------------------------------------------------ Vue */
+function rendrePerfs() {
+  var el = $('vue-perfs');
+  if (!perfsOuvertes()) { el.innerHTML = '<p class="pf-rien">L\'onglet Perfs n\'est pas encore ouvert pour toi.</p>'; return; }
+  var h = segments([['spectre', 'Spectre'], ['records', 'Records'], ['convertir', 'Convertir']], PF.vue);
+  if (PF.vue === 'convertir') {
+    el.innerHTML = h + pfVueConvertir();
+    brancherSegments(el, pfChoisirVue);
+    pfBrancherConvertir();
+    return;
+  }
+  if (CTX.mode === 'groupe' && !etat.code) { el.innerHTML = h + formCode(); brancherSegments(el, pfChoisirVue); brancherCode(el); return; }
+  if (!PF.d) {
+    el.innerHTML = h + '<div id="pf-attente"></div>';
+    brancherSegments(el, pfChoisirVue);
+    attenteOuErreur($('pf-attente'), 'Chargement de tes perfs…', PF.erreur, function () { assurerPerfs(true); });
+    return;
+  }
+  el.innerHTML = h + (PF.vue === 'records' ? pfVueRecords() : pfVueSpectre());
+  brancherSegments(el, pfChoisirVue);
+}
+function pfChoisirVue(v) { PF.vue = v; rendrePerfs(); window.scrollTo(0, 0); if (v !== 'convertir') assurerPerfs(); }
+
+/* ------------------------------------------------------------------ Spectre */
+function pfCible(d) { return (d.ath && d.cat.cibles[d.ath.cible]) ? d.ath.cible : 'rx'; }
+
+function pfVueSpectre() {
+  var d = PF.d, cat = d.cat, prof = d.ath || {}, notes = pfNotes(d), cible = pfCible(d);
+  var notees = cat.qualites.filter(function (q) { return notes[q.c].n !== null; });
+  var h = '';
+  if (!prof.sexe) h += '<div class="carte pf-profil">' + pfFormProfil(true) + '</div>';
+  h += '<div class="pf-radar">' + pfRadar(cat, notes, cible) + '</div>';
+  h += '<div class="pf-leg"><span><i style="background:' + PF_MOI + '"></i>Mon profil</span><span><i class="pt"></i>Profil cible</span></div>';
+  h += '<div class="chips pf-cibles">' + Object.keys(cat.cibles).map(function (k) {
+    return '<button type="button" data-cible="' + k + '" class="' + (k === cible ? 'on' : '') + '" aria-pressed="' + (k === cible) + '">' + esc(cat.cibles[k].nom) + '</button>';
+  }).join('') + '</div>';
+  h += '<p class="note">' + notees.length + ' qualités notées sur ' + cat.qualites.length + '. Touche une qualité pour la compléter : records, aisance ou phrases.</p>';
+  if (notees.length) {
+    var ecarts = notees.map(function (q) { return { q: q, n: notes[q.c].n, c: cat.cibles[cible].n[q.c] }; });
+    var prios = ecarts.filter(function (x) { return x.c - x.n > 0.05; }).sort(function (a, b) { return (b.c - b.n) - (a.c - a.n); }).slice(0, 3);
+    var forts = ecarts.filter(function (x) { return x.n - x.c >= -0.05; }).sort(function (a, b) { return (b.n - b.c) - (a.n - a.c); }).slice(0, 3);
+    h += '<h3>Priorités de développement</h3>' + (prios.length ? prios.map(function (x, i) { return pfEcart(x, String(i + 1), false); }).join('')
+      : '<p class="vide">Aucun écart : ton profil couvre la cible. Passe sur le profil « Compétiteur Rx » ou vise l\'homogénéité à 8+.</p>');
+    h += '<h3>Points forts à entretenir</h3>' + (forts.length ? forts.map(function (x) { return pfEcart(x, '✓', true); }).join('')
+      : '<p class="vide">Pas encore de qualité au niveau de la cible : c\'est le but du travail à venir.</p>');
+  }
+  cat.familles.forEach(function (f) {
+    var qs = cat.qualites.filter(function (q) { return q.fam === f; });
+    if (!qs.length) return;
+    h += '<div class="tete-groupe">' + esc(f) + '</div>';
+    qs.forEach(function (q) { h += pfLigneQualite(q, notes[q.c], 'data-q'); });
+  });
+  if (prof.sexe) h += '<p class="note pf-prof">Barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') + (prof.pdc ? ' · ' + pfFr(prof.pdc, 1) + ' kg' : ' · poids de corps non indiqué') +
+    ' · <button type="button" class="lien" data-profil="1">Modifier</button></p>';
+  return h;
+}
+function pfEcart(x, rang, fort) {
+  var e = Math.round((x.n - x.c) * 10) / 10;
+  return '<button type="button" class="pf-prio' + (fort ? ' fort' : '') + '" data-q="' + x.q.c + '"><span class="r">' + rang + '</span><span>' + esc(x.q.nom) +
+    ' <small>toi : ' + pfFr(x.n, 1) + ' · cible : ' + x.c + '</small></span><b>' + (e === 0 ? '=' : (e > 0 ? '+' : '−') + pfFr(Math.abs(e), 1)) + '</b></button>';
+}
+function pfLigneQualite(q, x, attr) {
+  var detail;
+  if (x.n === null) detail = 'À compléter';
+  else if (x.src === 'c') detail = PF_SRC.c + (x.calc !== null ? ' · calcul ' + pfFr(x.calc, 1) : '');
+  else detail = PF_SRC[x.src] + ' · ' + x.nb + ' sur ' + x.tot;
+  return '<button type="button" class="pf-q" ' + attr + '="' + q.c + '"><span class="g"><span class="t">' + esc(q.nom) + '</span><span class="s">' +
+    esc(detail) + '</span></span><span class="pf-n' + (x.n === null ? ' vide' : '') + '">' + (x.n === null ? '–' : pfFr(x.n, 1)) + '</span><span class="chev">›</span></button>';
+}
+function pfFormProfil(premier) {
+  var p = (PF.d && PF.d.ath) || {};
+  return '<div class="etiquette">' + (premier ? 'Pour calculer ton spectre' : 'Ton profil') + '</div>' +
+    '<p class="note" style="margin:0 0 8px">Le barème n\'est pas le même pour les hommes et les femmes, et la force se compare à ton poids de corps.</p>' +
+    '<div class="chips" id="pf-sexe">' + [['H', 'Homme'], ['F', 'Femme']].map(function (x) {
+      return '<button type="button" data-sexe="' + x[0] + '" class="' + (p.sexe === x[0] ? 'on' : '') + '" aria-pressed="' + (p.sexe === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>' +
+    '<input type="text" id="pf-pdc" inputmode="decimal" autocomplete="off" placeholder="Poids de corps (kg)" value="' + (p.pdc ? pfFr(p.pdc, 1) : '') + '" aria-label="Poids de corps en kg">' +
+    '<button type="button" class="principal" data-profil-ok="1">Enregistrer</button><p class="erreur" id="pf-profil-err" aria-live="polite"></p>';
+}
+
+/* Feuille d'une qualité : repères du bilan, records, aisance et phrases notées de 1 à 5. */
+function pfFeuilleQualite(qc) { PF.fv = { t: 'q', c: qc }; pfOuvrir(pfHtmlQualite(qc)); }
+function pfHtmlQualite(qc) {
+  var d = PF.d, cat = d.cat, q = pfQ(cat, qc), x = pfNotes(d)[qc], prof = d.ath || {};
+  var h = pfHaut(q.nom);
+  h += '<div class="pf-note-q"><span class="pf-gros">' + (x.n === null ? '–' : pfFr(x.n, 1)) + '<small>/10</small></span><span class="note">' +
+    esc(x.n === null ? 'À compléter' : PF_SRC[x.src]) + '</span></div>';
+  if (x.src === 'c') h += '<p class="note">Ton coach a fixé cette note' + (x.calc !== null ? ' (ton calcul : ' + pfFr(x.calc, 1) + ')' : '') + '.</p>';
+  h += pfDef(q);
+  var its = pfItems(cat, qc), sansChiffre = null;
+  its.forEach(function (it) {
+    if (it.t === 'p') { h += pfLigne5(it, cat.accord, ''); return; }
+    var b = pfMeilleur(d, it), nv = b ? pfNoteValeur(it, b.v, prof) : null;
+    if (b) {
+      h += '<div class="pf-item"><div class="pf-item-t">' + esc(pfLib(it)) + '</div><button type="button" class="pf-rec" data-voir="' + it.c + '"><b>' + esc(pfAff(it, b.v)) +
+        '</b><span>' + pfDateCourte(b.j) + ' · ' + (nv !== null ? pfFr(nv, 1) + '/10' : 'indique ton profil pour la note') + '</span><span class="chev">›</span></button></div>';
+    } else {
+      if (!sansChiffre) sansChiffre = it.c;
+      h += pfLigne5(it, cat.aisance, 'Pas encore de chiffre : ton aisance ?');
+    }
+  });
+  if (its.some(function (it) { return it.t === 'm'; })) {
+    h += '<button type="button" class="secondaire" data-nouveau="' + (sansChiffre || its.filter(function (it) { return it.t === 'm'; })[0].c) + '">Ajouter un record</button>';
+  }
+  h += '<p class="note pf-etat" id="pf-etat" aria-live="polite">' + esc(PF.msg) + '</p>';
+  return h;
+}
+function pfDef(q) {
+  return '<p class="note pf-def"><b>Quoi :</b> ' + esc(q.quoi) + '<br><b>Repère 7+ :</b> ' + esc(q.haut) + '<br><b>Repère ≤4 :</b> ' + esc(q.bas) + '</p>';
+}
+function pfLigne5(it, libelles, invite) {
+  var v = pfAis(PF.d, it.c);
+  return '<div class="pf-item" data-it5="' + it.c + '"><div class="pf-item-t">' + esc(it.t === 'm' ? pfLib(it) : it.nom) + '</div>' +
+    (invite ? '<div class="pf-invite">' + esc(invite) + '</div>' : '') +
+    '<div class="pf-5">' + [1, 2, 3, 4, 5].map(function (k) {
+      return '<button type="button" data-ais="' + k + '" class="' + (k === v ? 'on' : '') + '" aria-pressed="' + (k === v) + '" aria-label="' + esc(k + ' : ' + libelles[k - 1]) + '">' + k + '</button>';
+    }).join('') + '</div><div class="pf-5-txt">' + (v ? esc(libelles[v - 1]) : '<span>1 : ' + esc(libelles[0]) + ' · 5 : ' + esc(libelles[4]) + '</span>') + '</div></div>';
+}
+function pfTaperAisance(c, k) {
+  var a = PF.d.ath = PF.d.ath || {};
+  a.ais = a.ais || {};
+  if (a.ais[c] === k) delete a.ais[c]; else a.ais[c] = k; // toucher la même note l'efface
+  pfRafraichirFeuille();
+  pfPlanifier();
+}
+/* Bilan enregistré tout seul, peu après la dernière touche (et à la fermeture de la feuille). */
+function pfPlanifier() {
+  PF.aSauver = true;
+  pfEtat('');
+  clearTimeout(PF.minuteur);
+  PF.minuteur = setTimeout(pfSauver, 900);
+}
+function pfSauver() {
+  clearTimeout(PF.minuteur);
+  if (!PF.aSauver || PF.enCours || !PF.d) return;
+  PF.aSauver = false;
+  PF.enCours = true;
+  pfEtat('Enregistrement…');
+  var a = PF.d.ath || {};
+  api(pfReq('spectre', { d: { sexe: a.sexe || '', pdc: a.pdc || '', cible: a.cible || '', ais: a.ais || {} } })).then(function (r) {
+    PF.enCours = false;
+    if (PF.d && PF.d.ath && r && r.ath) PF.d.ath.maj = r.ath.maj;
+    pfEtat(PF.aSauver ? '' : 'Enregistré ✓');
+    if (PF.aSauver) pfSauver();
+    else if (etat.onglet === 'perfs' && !PF.fv) rendrePerfs();
+  }, function (e) {
+    PF.enCours = false;
+    PF.aSauver = true;
+    pfEtat(messageErreur(e) + ' Nouvel essai à ta prochaine modification.', true);
+  });
+}
+/** Message d'enregistrement : dans la feuille ouverte, sinon (erreur seulement) en haut de l'onglet. */
+function pfEtat(m, erreur) {
+  PF.msg = m;
+  var el = $('pf-etat');
+  if (el) el.textContent = m;
+  else if (erreur && etat.onglet === 'perfs') alerteDouce(m);
+}
+
+function pfEnregistrerProfil() {
+  var sexe = (PF.d.ath && PF.d.ath.sexe) || '', choisi = document.querySelector('#pf-sexe button.on');
+  if (choisi) sexe = choisi.getAttribute('data-sexe');
+  var t = $('pf-pdc').value.trim(), pdc = t ? pfLireNombre(t) : NaN, err = $('pf-profil-err');
+  if (!sexe) { err.textContent = 'Choisis Homme ou Femme.'; return; }
+  if (t && !(pdc >= 30 && pdc <= 250)) { err.textContent = 'Poids de corps en kg, entre 30 et 250 (ex. 72,5).'; return; }
+  var a = PF.d.ath = PF.d.ath || {};
+  a.sexe = sexe;
+  if (t) a.pdc = Math.round(pdc * 10) / 10; else delete a.pdc;
+  PF.aSauver = true;
+  pfSauver();
+  if (PF.fv && PF.fv.t === 'profil') fermerCouche(); else rendrePerfs();
+}
+
+/* ------------------------------------------------------------------ Records (cartes par famille) */
+function pfFamilles(cat) {
+  return cat.familles.filter(function (f) { return cat.items.some(function (it) { return it.t === 'm' && pfFam(cat, it) === f; }); });
+}
+function pfVueRecords() {
+  var d = PF.d, cat = d.cat, notes = pfNotes(d), fams = pfFamilles(cat);
+  if (PF.fam >= fams.length) PF.fam = 0;
+  var f = fams[PF.fam];
+  var h = '<div class="chips pf-fams">' + fams.map(function (x, i) {
+    return '<button type="button" data-fam="' + i + '" class="' + (i === PF.fam ? 'on' : '') + '" aria-pressed="' + (i === PF.fam) + '">' + esc(x) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="pf-pills">' + cat.qualites.filter(function (q) { return q.fam === f; }).map(function (q) {
+    var x = notes[q.c];
+    return '<button type="button" data-q="' + q.c + '"><span>' + esc(q.court.replace('|', ' ')) + '</span><b class="' + (x.n === null ? 'pf-rien' : '') + '">' +
+      (x.n === null ? '–' : pfFr(x.n, 1)) + '</b></button>';
+  }).join('') + '</div>';
+  if (!(d.ath && d.ath.sexe)) h += '<p class="vide">Indique ton profil (onglet Spectre) pour que tes records te donnent une note.</p>';
+  h += '<ul class="liste pf-liste">' + cat.items.filter(function (it) { return it.t === 'm' && pfFam(cat, it) === f; }).map(pfLigneRecord).join('') + '</ul>';
+  h += '<button type="button" class="principal" data-nouveau="">Nouveau record</button>';
+  h += pfAranger();
+  return h;
+}
+function pfLigneRecord(it) {
+  var d = PF.d, prof = d.ath || {}, b = pfMeilleur(d, it), n = b ? pfNoteValeur(it, b.v, prof) : null, ais = pfAis(d, it.c), ouvert = PF.ouvert === it.c;
+  var droite = b ? '<b>' + esc(pfAff(it, b.v)) + '</b><small>' + pfDateCourte(b.j) + (n !== null ? ' · ' + pfFr(n, 1) + '/10' : '') + '</small>'
+    : '<b class="pf-rien">–</b><small>' + (ais ? 'aisance ' + ais + '/5' : 'pas encore noté') + '</small>';
+  var h = '<li class="pf-lr' + (ouvert ? ' ouvert' : '') + '"><button type="button" class="pf-ligne" data-ouvrir="' + it.c + '" aria-expanded="' + ouvert + '"><span class="g"><span class="t">' +
+    esc(it.nom) + '</span><span class="s">' + esc(it.fmt || '') + '</span></span><span class="d">' + droite + '</span><span class="chev">' + (ouvert ? '⌃' : '›') + '</span></button>';
+  if (ouvert) h += pfDetailRecord(it, b, n, ais);
+  return h + '</li>';
+}
+function pfDetailRecord(it, b, n, ais) {
+  var d = PF.d, cat = d.cat, prof = d.ath || {}, hist = pfHisto(d, it), h = '<div class="pf-detail">';
+  if (b && n !== null) {
+    var p = pfPalier(it, b.v, prof);
+    h += '<p class="pf-palier">' + (p ? 'Prochain palier : <b>' + p.n + '/10</b> à ' + esc(pfAff(it, p.v)) : 'Note maximale du barème : bravo.') + '</p>';
+  }
+  if (hist.length) {
+    h += '<ul class="liste pf-hist">' + hist.map(function (r) {
+      return '<li class="lig"><div class="g"><div class="t">' + esc(pfAff(it, r.v)) + '</div><div class="s">' + esc(jourAnnee(r.j)) + (r.src === 'Séance' ? ' · noté avec la séance' : '') +
+        (r.det ? '<br>' + esc(r.det) : '') + '</div></div><div class="d">' + (PF.suppr === r.ref
+          ? '<button type="button" class="lien pf-danger" data-suppr-ok="' + esc(r.ref) + '">Confirmer</button><button type="button" class="lien" data-suppr="">Annuler</button>'
+          : '<button type="button" class="lien" data-suppr="' + esc(r.ref) + '">Supprimer</button>') + '</div></li>';
+    }).join('') + '</ul>';
+  } else {
+    h += '<p class="vide">Pas encore de chiffre' + (ais ? ' : aisance notée ' + ais + '/5 (' + esc(cat.aisance[ais - 1]) + ').' : '.') + '</p>';
+  }
+  h += '<div class="pf-actions"><button type="button" class="secondaire" data-nouveau="' + it.c + '">Nouveau record</button>' +
+    (it.u === 'kg' && b ? '<button type="button" class="secondaire" data-charges="' + it.c + '">Mes charges en %</button>' : '') + '</div>';
+  h += '<details class="pf-bareme"><summary>Comment c\'est noté</summary>' + pfBaremeTxt(it, prof) + '</details>';
+  return h + '</div>';
+}
+/** Barème d'une mesure, pour l'athlète (et pour vérifier les valeurs) : la valeur qui donne chaque note. */
+function pfBaremeTxt(it, prof) {
+  var sexes = prof.sexe ? [prof.sexe] : ['H', 'F'];
+  var h = '<table class="pf-tab"><thead><tr><th>Note</th>' + sexes.map(function (s) { return '<th>' + (s === 'F' ? 'Femmes' : 'Hommes') + '</th>'; }).join('') + '</tr></thead><tbody>';
+  [2, 4, 6, 8, 10].forEach(function (n, i) {
+    h += '<tr><td>' + n + '</td>' + sexes.map(function (s) {
+      var a = s === 'F' ? it.f : it.h;
+      if (!a) return '<td>–</td>';
+      var v = a[i];
+      if (it.pdc) return '<td>' + pfFr(v, 2) + ' × PDC' + (prof.pdc && prof.sexe === s ? ' · ' + esc(pfAff(it, Math.round(v * prof.pdc * 2) / 2)) : '') + '</td>';
+      return '<td>' + esc(pfAff(it, v)) + '</td>';
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table><p class="note">' + (it.pdc ? 'PDC : poids de corps. ' : '') + (it.s < 0 ? 'Plus le temps est court, plus la note monte. ' : '') +
+    'Entre deux lignes, la note est proportionnelle.</p>';
+  return h;
+}
+
+/* PR notés avec les séances (champ « J'ai battu un record ») qui ne sont pas encore dans les records. */
+function pfAranger() {
+  var j = (etat.stats && etat.stats.journal) || [], liens = {}, d = PF.d;
+  (d.rec || []).forEach(function (r) { if (r.lien) liens[r.lien] = true; });
+  var prs = j.filter(function (s) { return (s.pm || s.pp) && !(s.h && liens[s.h]); });
+  if (!prs.length) return '';
+  var h = '<h3>Notés avec tes séances</h3><p class="note" style="margin-top:-4px">Touche « Ranger » pour l\'ajouter à tes records.</p><ul class="liste">';
+  prs.slice(0, 40).forEach(function (s) {
+    var it = pfDeviner(d.cat, s.pm);
+    h += '<li class="lig"><div class="g"><div class="t">' + esc(s.pm || 'Record') + '</div><div class="s">' + esc(jourAnnee(s.j)) + (s.pp ? ' · ' + esc(s.pp) : '') +
+      '</div></div><div class="d">' + (it && s.h ? '<button type="button" class="lien" data-ranger="' + esc(s.h) + '">Ranger</button>' : '') + '</div></li>';
+  });
+  return h + '</ul>';
+}
+/** Mouvement du barème qui correspond au texte d'un PR (nom, autres noms, ou début du texte : « Back squat 120 kg »). */
+function pfDeviner(cat, texte) {
+  var t = pfNorm(texte), rm = /(\d+)rm/.exec(t), m = null, lg = 0;
+  t = t.replace(/^(?:pr|record|nouveau)+/, '').replace(/(?:\d+rm|amrap\d*|max|pr)+$/, '');
+  if (!t) return null;
+  cat.items.forEach(function (it) {
+    if (it.t !== 'm' || !it.al) return;
+    if (rm) { var f = /(\d+)\s*RM/i.exec(it.fmt || ''); if (!f || Number(f[1]) !== Number(rm[1])) return; }
+    it.al.forEach(function (a) {
+      if (a.length > lg && (t === a || (a.length >= 3 && t.indexOf(a) === 0 && /^\d/.test(t.slice(a.length))))) { m = it; lg = a.length; }
+    });
+  });
+  return m;
+}
+/** Perf lue dans un texte libre ; dernier : prendre le dernier nombre (« T2B 45 », « Back squat 102,5 kg »). */
+function pfValeurTexte(it, t, dernier) {
+  t = String(t || '');
+  var re = it.u === 's' ? /(\d+(?::\d{1,2}){1,2}(?:[.,]\d+)?|\d+'\d{1,2}(?:[.,]\d+)?)/g : /(\d+(?:[.,]\d+)?)/g, m, x = null;
+  if (it.u !== 's' && /\blbs?\b/i.test(t)) return NaN;
+  while ((m = re.exec(t))) { x = m[1]; if (!dernier) break; }
+  if (x === null) return NaN;
+  return it.u === 's' ? pfLireTemps(x) : Number(x.replace(',', '.'));
+}
+function pfRanger(h) {
+  var s = ((etat.stats && etat.stats.journal) || []).filter(function (x) { return x.h === h; })[0];
+  if (!s) return;
+  var it = pfDeviner(PF.d.cat, s.pm);
+  if (!it) return;
+  var v = pfValeurTexte(it, s.pp, false);
+  if (!isFinite(v)) v = pfValeurTexte(it, String(s.pm || '').replace(/\b\d+\s*rm\b/i, ''), true);
+  pfFeuilleRecord(it.c, { j: s.j, v: isFinite(v) ? v : null, lien: s.h });
+}
+
+/* Feuille « Nouveau record » : champ adapté à l'unité ; vitesse critique depuis les deux tests de course. */
+function pfFeuilleRecord(code, pre) {
+  PF.fv = { t: 'r', pre: pre || {} };
+  var cat = PF.d.cat, mes = cat.items.filter(function (it) { return it.t === 'm'; }), it = code ? pfIt(cat, code) : null;
+  var h = pfHaut('Nouveau record');
+  h += '<label class="etiquette" for="pf-mvt">Mouvement</label><select id="pf-mvt">' + (it ? '' : '<option value="">Choisis un mouvement…</option>') +
+    cat.familles.map(function (f) {
+      var g = mes.filter(function (x) { return pfFam(cat, x) === f; });
+      return g.length ? '<optgroup label="' + esc(f) + '">' + g.map(function (x) {
+        return '<option value="' + x.c + '"' + (it && x.c === it.c ? ' selected' : '') + '>' + esc(pfLib(x)) + '</option>';
+      }).join('') + '</optgroup>' : '';
+    }).join('') + '</select>';
+  h += '<label class="etiquette pf-lab" for="pf-date">Date</label><input type="date" id="pf-date" max="' + cleParis() + '" value="' + esc((pre && pre.j) || cleParis()) + '">';
+  h += '<div id="pf-champs"></div><p class="note" id="pf-apercu" aria-live="polite"></p>';
+  h += '<button type="button" class="principal" id="pf-rec-ok">Enregistrer</button><p class="erreur" id="pf-rec-err" aria-live="polite"></p>';
+  pfOuvrir(h);
+  pfChamps(pre || {});
+  $('pf-mvt').onchange = function () { pfChamps({}); };
+  $('pf-rec-ok').onclick = pfEnvoyerRecord;
+}
+function pfChamps(pre) {
+  var it = pfIt(PF.d.cat, $('pf-mvt').value), el = $('pf-champs');
+  $('pf-rec-err').textContent = '';
+  if (!it) { el.innerHTML = ''; $('pf-apercu').textContent = ''; return; }
+  var ex = it.h ? it.h[2] : null, v = pre && pre.v !== null && pre.v !== undefined ? pre.v : null;
+  var champ = function (id, lab, mode, ph, val) {
+    return '<label class="etiquette pf-lab" for="' + id + '">' + lab + '</label><input type="text" id="' + id + '"' + (mode ? ' inputmode="' + mode + '"' : '') +
+      ' autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(val || '') + '">';
+  };
+  var h;
+  if (it.c === 'vc') {
+    h = champ('pf-t1', 'Test 1200 m (min:s)', '', 'ex. 4:37', '') + champ('pf-t3', 'Test 3600 m (min:s)', '', 'ex. 16:41', '') +
+      '<p class="note">Ou ta VC, si tu la connais déjà :</p>' + champ('pf-v', 'Vitesse critique (km/h)', 'decimal', 'ex. 12,4', v !== null ? pfFr(v, 2) : '');
+  } else if (it.u === 's') {
+    h = champ('pf-v', 'Temps (min:s)', '', ex ? 'ex. ' + pfTemps(ex) : 'ex. 7:12,4', v !== null ? pfTemps(v) : '');
+  } else {
+    var lab = { kg: 'Charge (kg)', kga: 'Charge ajoutée (kg)', reps: 'Répétitions', m: 'Distance (m)', kmh: 'Vitesse (km/h)' }[it.u] || 'Valeur';
+    if (/AMRAP/i.test(it.fmt || '') && (it.u === 'reps' || it.u === 'm')) lab += ' en 3 min';
+    h = champ('pf-v', lab, it.u === 'reps' || it.u === 'm' ? 'numeric' : 'decimal', it.u === 'kga' ? 'ex. 20 (0 = poids de corps seul)' : (ex && !it.pdc ? 'ex. ' + pfFr(ex, 1) : ''),
+      v !== null ? pfFr(v, 1) : '');
+  }
+  el.innerHTML = h;
+  Array.prototype.forEach.call(el.querySelectorAll('input'), function (x) { x.oninput = pfApercu; x.onkeydown = function (e) { if (e.key === 'Enter') pfEnvoyerRecord(); }; });
+  pfApercu();
+}
+function pfLireRecord(it) {
+  if (it.c === 'vc') {
+    var a = $('pf-t1').value.trim(), b = $('pf-t3').value.trim();
+    if (a || b) {
+      var t1 = pfLireTemps(a), t3 = pfLireTemps(b);
+      if (!isFinite(t1) || !isFinite(t3)) return { err: 'Écris les deux temps en min:s, par ex. 4:37 et 16:41.' };
+      if (!(t3 > 3 * t1)) return { err: 'Vérifie tes temps : le 3600 m doit être couru moins vite que le 1200 m.' };
+      var vc = 2400 / (t3 - t1);
+      return { v: Math.round(vc * 360) / 100, t1200: t1, t3600: t3, w: Math.round(1200 - vc * t1) };
+    }
+  }
+  var t = $('pf-v').value.trim();
+  if (!t) return { vide: true };
+  var v = it.u === 's' ? pfLireTemps(t) : pfLireNombre(t);
+  if (!isFinite(v)) return { err: it.u === 's' ? 'Écris le temps en min:s, par ex. 1:35 ou 7:12,4.' : 'Écris un nombre (ex. 82,5).' };
+  if (it.u === 'reps' && v !== Math.round(v)) return { err: 'Un nombre entier de répétitions.' };
+  return { v: v };
+}
+function pfApercu() {
+  var it = pfIt(PF.d.cat, $('pf-mvt').value), el = $('pf-apercu');
+  if (!it) return;
+  $('pf-rec-err').textContent = '';
+  var r = pfLireRecord(it), prof = PF.d.ath || {};
+  if (r.vide || r.err) { el.textContent = ''; return; }
+  var n = pfNoteValeur(it, r.v, prof), q = pfQ(PF.d.cat, it.q), b = pfMeilleur(PF.d, it), mieux = !b || (it.s < 0 ? r.v < b.v : r.v > b.v), suite = '';
+  if (n !== null && mieux) {
+    var avant = pfNotes(PF.d)[q.c].n, apres = pfNotes({ cat: PF.d.cat, rec: [{ c: it.c, v: r.v, j: cleParis() }].concat(PF.d.rec), ath: PF.d.ath, coach: null })[q.c].n;
+    if (PF.d.coach && PF.d.coach.notes && typeof PF.d.coach.notes[q.c] === 'number') suite = ' ' + q.nom + ' : note fixée par ton coach.';
+    else suite = ' ' + q.nom + ' : ' + (avant === null ? '' : pfFr(avant, 1) + ' → ') + pfFr(apres, 1) + '.';
+  } else if (n !== null) suite = ' Ton meilleur reste ' + pfAff(it, b.v) + '.';
+  el.textContent = (it.c === 'vc' && r.t1200 ? 'VC ' + pfFr(r.v, 1) + ' km/h (' + pfMinSec(3600 / r.v) + ' /km) · W\' ' + r.w + ' m. ' : '') +
+    (n !== null ? 'Ce record vaut ' + pfFr(n, 1) + '/10.' + suite : (prof.sexe ? '' : 'Indique ton profil (onglet Spectre) pour avoir la note.'));
+}
+function pfEnvoyerRecord() {
+  var it = pfIt(PF.d.cat, $('pf-mvt').value), err = $('pf-rec-err');
+  if (!it) { err.textContent = 'Choisis un mouvement.'; return; }
+  var r = pfLireRecord(it);
+  if (r.vide) { err.textContent = 'Indique ta perf.'; return; }
+  if (r.err) { err.textContent = r.err; return; }
+  var j = $('pf-date').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || j > cleParis()) { err.textContent = 'Choisis une date passée (ou aujourd\'hui).'; return; }
+  if (PF.envoi) return;
+  var pre = (PF.fv && PF.fv.pre) || {}, envoi = { c: it.c, j: j };
+  if (r.t1200) { envoi.t1200 = r.t1200; envoi.t3600 = r.t3600; } else envoi.v = r.v;
+  if (pre.lien) envoi.lien = pre.lien;
+  PF.envoi = true;
+  var btn = $('pf-rec-ok');
+  btn.disabled = true;
+  btn.textContent = 'Envoi…';
+  api(pfReq('record', { r: envoi })).then(function (d) {
+    PF.envoi = false;
+    PF.vue = 'records';
+    PF.fam = Math.max(0, pfFamilles(d.cat || PF.d.cat).indexOf(pfFam(PF.d.cat, it)));
+    PF.ouvert = it.c;
+    PF.fv = null;
+    fermerCouche();
+    pfRecevoir(d, false);
+  }, function (e) {
+    PF.envoi = false;
+    btn.disabled = false;
+    btn.textContent = 'Enregistrer';
+    err.textContent = messageErreur(e);
+  });
+}
+function pfSupprimer(ref) {
+  if (PF.envoi) return;
+  PF.envoi = true;
+  api(pfReq('supprimerRecord', { ref: ref })).then(function (d) { PF.envoi = false; PF.suppr = ''; pfRecevoir(d, false); },
+    function (e) { PF.envoi = false; PF.suppr = ''; PF.erreur = ''; rendrePerfs(); alerteDouce(messageErreur(e)); });
+}
+function alerteDouce(m) {
+  var el = document.querySelector('#vue-perfs .pf-alerte');
+  if (!el) { el = document.createElement('p'); el.className = 'erreur pf-alerte'; $('vue-perfs').insertBefore(el, $('vue-perfs').children[1] || null); }
+  el.textContent = m;
+}
+
+/* ------------------------------------------------------------------ Convertisseurs (comme les onglets du classeur) */
+function pfMesRecords() { return PF.d ? PF.d : null; }
+function pfVueConvertir() {
+  var d = pfMesRecords(), h = '';
+  // Course : km/h ↔ min/km, % de la vitesse (onglets « Calculateur % allure » et « V2 »)
+  var vc = d ? pfMeilleur(d, pfIt(d.cat, 'vc') || { c: 'vc', s: 1 }) : null;
+  h += '<div class="carte pf-cv"><div class="etiquette"><span>Course</span><span class="valeur">vitesse ↔ allure</span></div>' +
+    '<div class="chips pf-mode">' + [['kmh', 'Vitesse (km/h)'], ['allure', 'Allure (min/km)']].map(function (x) {
+      return '<button type="button" data-cvm="' + x[0] + '" class="' + (CV.mode === x[0] ? 'on' : '') + '" aria-pressed="' + (CV.mode === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>' +
+    '<input type="text" id="cv-c" inputmode="decimal" autocomplete="off" aria-label="' + (CV.mode === 'kmh' ? 'Vitesse en km/h' : 'Allure en min/km') + '" placeholder="' +
+    (CV.mode === 'kmh' ? 'Vitesse, ex. 12,5' : 'Allure, ex. 4:48 ou 4,48') + '" value="' + esc(CV.course) + '">' +
+    (vc ? '<div class="chips pf-racc"><button type="button" data-cvvc="' + vc.v + '">Ma VC · ' + pfFr(vc.v, 1) + ' km/h</button></div>' : '') +
+    pfPerso('cv-cp', CV.coursePerso) +
+    '<table class="pf-tab pf-cvt"><thead><tr><th>%</th><th>km/h</th><th>min/km</th></tr></thead><tbody id="cv-ct"></tbody></table>' +
+    '<p class="note">% de la vitesse : à 90 %, tu cours 10 % moins vite.</p></div>';
+  // Ergo : allure au 500 m ou au 1000 m (onglet « Calculateur % ergo »)
+  var raccE = '';
+  if (d) [['row500', 500], ['row2k', 2000], ['row5k', 5000]].forEach(function (x) {
+    var it = pfIt(d.cat, x[0]), b = it ? pfMeilleur(d, it) : null;
+    if (b) raccE += '<button type="button" data-cve="' + (b.v * CV.ergoBase / x[1]) + '">' + (x[1] === 500 ? 'Mon 500 m' : x[1] === 2000 ? 'Mon 2000 m' : 'Mon 5000 m') + ' · ' +
+      pfTemps(b.v * CV.ergoBase / x[1]) + '</button>';
+  });
+  h += '<div class="carte pf-cv"><div class="etiquette"><span>Ergo</span><span class="valeur">rameur, ski, bike</span></div>' +
+    '<div class="chips pf-mode">' + [[500, 'Allure au 500 m'], [1000, 'Allure au 1000 m']].map(function (x) {
+      return '<button type="button" data-cvb="' + x[0] + '" class="' + (CV.ergoBase === x[0] ? 'on' : '') + '" aria-pressed="' + (CV.ergoBase === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>' +
+    '<input type="text" id="cv-e" inputmode="decimal" autocomplete="off" aria-label="Allure au ' + CV.ergoBase + ' m" placeholder="Allure, ex. 1:55 ou 1,55" value="' + esc(CV.ergo) + '">' +
+    (raccE ? '<div class="chips pf-racc">' + raccE + '</div>' : '') + pfPerso('cv-ep', CV.ergoPerso) +
+    '<table class="pf-tab pf-cvt"><thead><tr><th>%</th><th>Allure /' + CV.ergoBase + ' m</th></tr></thead><tbody id="cv-et"></tbody></table></div>';
+  // Charges : % d'un 1RM (records en kg)
+  var opts = '';
+  if (d) d.cat.items.forEach(function (it) {
+    if (it.t !== 'm' || it.u !== 'kg') return;
+    var b = pfMeilleur(d, it);
+    if (b) opts += '<option value="' + it.c + '"' + (CV.rmItem === it.c ? ' selected' : '') + '>' + esc(pfLib(it)) + ' · ' + esc(pfAff(it, b.v)) + '</option>';
+  });
+  h += '<div class="carte pf-cv" id="cv-charges"><div class="etiquette"><span>Charges</span><span class="valeur">% de ton 1RM</span></div>' +
+    (opts ? '<select id="cv-ri" aria-label="Record"><option value="">Un de mes records…</option>' + opts + '</select>' : '') +
+    '<input type="text" id="cv-r" inputmode="decimal" autocomplete="off" aria-label="1RM en kg" placeholder="1RM en kg, ex. 100" value="' + esc(CV.rm) + '">' +
+    pfPerso('cv-rp', CV.rmPerso) +
+    '<table class="pf-tab pf-cvt"><thead><tr><th>%</th><th>Charge</th></tr></thead><tbody id="cv-rt"></tbody></table><p class="note">Arrondi au demi-kilo.</p></div>';
+  return h;
+}
+function pfPerso(id, val) {
+  return '<div class="pf-perso"><label for="' + id + '">% au choix</label><input type="text" id="' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '" placeholder="ex. 110"></div>';
+}
+function pfPcts(perso) {
+  var p = pfLireNombre(perso), l = PF_PCTS.map(function (x) { return { p: x }; });
+  if (p > 0 && p <= 300 && PF_PCTS.indexOf(p) === -1) l.push({ p: p, perso: true });
+  return l;
+}
+function pfVideTab(id, cols, txt) { $(id).innerHTML = '<tr><td colspan="' + cols + '" class="pf-tvide">' + esc(txt) + '</td></tr>'; }
+function pfMajCourse() {
+  CV.course = $('cv-c').value; CV.coursePerso = $('cv-cp').value;
+  var base = CV.mode === 'kmh' ? pfLireNombre(CV.course) : pfLireAllure(CV.course);
+  if (!(base > 0) || (CV.mode === 'kmh' && base > 50)) { pfVideTab('cv-ct', 3, CV.course ? 'Valeur non reconnue.' : (CV.mode === 'kmh' ? 'Tape une vitesse.' : 'Tape une allure.')); return; }
+  $('cv-ct').innerHTML = pfPcts(CV.coursePerso).map(function (x) {
+    var k = x.p / 100, v, a;
+    if (CV.mode === 'kmh') { v = base * k; a = 3600 / v; } else { a = base / k; v = 3600 / a; }
+    return '<tr class="' + (x.perso ? 'perso' : x.p === 100 ? 'ref' : '') + '"><td>' + pfFr(x.p, 1) + ' %</td><td>' + pfFr(v, CV.mode === 'kmh' ? 3 : 2) + '</td><td>' + pfMinSec(a) + '</td></tr>';
+  }).join('');
+}
+function pfMajErgo() {
+  CV.ergo = $('cv-e').value; CV.ergoPerso = $('cv-ep').value;
+  var base = pfLireAllure(CV.ergo);
+  if (!(base > 0)) { pfVideTab('cv-et', 2, CV.ergo ? 'Allure non reconnue.' : 'Tape une allure.'); return; }
+  $('cv-et').innerHTML = pfPcts(CV.ergoPerso).map(function (x) {
+    return '<tr class="' + (x.perso ? 'perso' : x.p === 100 ? 'ref' : '') + '"><td>' + pfFr(x.p, 1) + ' %</td><td>' + pfMinSec(base / (x.p / 100)) + '</td></tr>';
+  }).join('');
+}
+function pfMajCharges() {
+  CV.rm = $('cv-r').value; CV.rmPerso = $('cv-rp').value;
+  var base = pfLireNombre(CV.rm);
+  if (!(base > 0 && base <= 500)) { pfVideTab('cv-rt', 2, CV.rm ? 'Charge non reconnue.' : 'Tape ton 1RM ou choisis un record.'); return; }
+  $('cv-rt').innerHTML = pfPcts(CV.rmPerso).map(function (x) {
+    return '<tr class="' + (x.perso ? 'perso' : x.p === 100 ? 'ref' : '') + '"><td>' + pfFr(x.p, 1) + ' %</td><td>' + pfFr(Math.round(base * x.p / 100 * 2) / 2, 1) + ' kg</td></tr>';
+  }).join('');
+}
+function pfBrancherConvertir() {
+  $('cv-c').oninput = pfMajCourse; $('cv-cp').oninput = pfMajCourse;
+  $('cv-e').oninput = pfMajErgo; $('cv-ep').oninput = pfMajErgo;
+  $('cv-r').oninput = function () { CV.rmItem = ''; if ($('cv-ri')) $('cv-ri').value = ''; pfMajCharges(); };
+  $('cv-rp').oninput = pfMajCharges;
+  if ($('cv-ri')) $('cv-ri').onchange = function () {
+    CV.rmItem = this.value;
+    var it = PF.d ? pfIt(PF.d.cat, this.value) : null, b = it ? pfMeilleur(PF.d, it) : null;
+    if (b) { $('cv-r').value = pfFr(b.v, 1); }
+    pfMajCharges();
+  };
+  pfMajCourse(); pfMajErgo(); pfMajCharges();
+}
+function pfCharges(c) {
+  var it = pfIt(PF.d.cat, c), b = it ? pfMeilleur(PF.d, it) : null;
+  if (!b) return;
+  CV.rmItem = c;
+  CV.rm = pfFr(b.v, 1);
+  PF.vue = 'convertir';
+  rendrePerfs();
+  var el = $('cv-charges');
+  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 70));
+}
+
+/* ------------------------------------------------------------------ Feuille du bas (qualité, record, profil, coach) */
+function pfHaut(titre) {
+  return '<div class="cal-haut"><strong id="pf-titre">' + esc(titre) + '</strong><button type="button" class="rond" data-fermer="1" aria-label="Fermer">✕</button></div>';
+}
+function pfOuvrir(html) {
+  $('pf-feuille').innerHTML = html;
+  $('pf-feuille').scrollTop = 0;
+  if ($('pf-voile').hidden) { $('pf-voile').hidden = false; ouvrirCouche('pf'); }
+}
+/** Appelée par le retour arrière (surRetour) : feuille fermée, bilan enregistré tout de suite. */
+function pfApresFermeture() {
+  $('pf-voile').hidden = true;
+  var coach = PF.fv && PF.fv.t === 'c';
+  PF.fv = null;
+  PF.msg = '';
+  if (PF.aSauver) pfSauver();
+  if (coach) { if (etat.onglet === 'coach') rendreCoach(); return; }
+  if (etat.onglet === 'perfs') rendrePerfs();
+}
+function pfRafraichirFeuille() {
+  if (!PF.fv || $('pf-voile').hidden) return;
+  var defil = $('pf-feuille').scrollTop;
+  if (PF.fv.t === 'q' && PF.d) $('pf-feuille').innerHTML = pfHtmlQualite(PF.fv.c);
+  else if (PF.fv.t === 'c') $('pf-feuille').innerHTML = pfHtmlCoach(PF.fv.id, PF.fv.c);
+  else return;
+  $('pf-feuille').scrollTop = defil;
+}
+
+var pfBranche = false;
+function pfBrancher() {
+  if (pfBranche) return;
+  pfBranche = true;
+  $('pf-voile').addEventListener('click', function (e) { if (e.target === this) fermerCouche(); });
+  $('pf-feuille').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-fermer')) { fermerCouche(); return; }
+    if (b.hasAttribute('data-ais')) { var it5 = b.closest('[data-it5]'); if (it5) pfTaperAisance(it5.getAttribute('data-it5'), Number(b.getAttribute('data-ais'))); return; }
+    if (b.hasAttribute('data-voir')) { PF.vue = 'records'; PF.ouvert = b.getAttribute('data-voir'); PF.fam = Math.max(0, pfFamilles(PF.d.cat).indexOf(pfFam(PF.d.cat, pfIt(PF.d.cat, PF.ouvert)))); fermerCouche(); window.scrollTo(0, 0); return; }
+    if (b.hasAttribute('data-nouveau')) { pfFeuilleRecord(b.getAttribute('data-nouveau')); return; }
+    if (b.hasAttribute('data-sexe')) { pfChoisirSexe(b); return; }
+    if (b.hasAttribute('data-profil-ok')) { pfEnregistrerProfil(); return; }
+    if (b.hasAttribute('data-cnote')) { var v = b.getAttribute('data-cnote'); pfNoteCoach(PF.fv.id, PF.fv.c, v === '' ? null : Number(v)); }
+  });
+  $('vue-perfs').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || !PF.d && !b.hasAttribute('data-cvm') && !b.hasAttribute('data-cvb')) return;
+    if (b.hasAttribute('data-q')) { pfFeuilleQualite(b.getAttribute('data-q')); return; }
+    if (b.hasAttribute('data-cible')) { var a = PF.d.ath = PF.d.ath || {}; a.cible = b.getAttribute('data-cible'); rendrePerfs(); pfPlanifier(); return; }
+    if (b.hasAttribute('data-profil')) { PF.fv = { t: 'profil' }; pfOuvrir(pfHaut('Ton profil') + pfFormProfil(false)); return; }
+    if (b.hasAttribute('data-sexe')) { pfChoisirSexe(b); return; }
+    if (b.hasAttribute('data-profil-ok')) { pfEnregistrerProfil(); return; }
+    if (b.hasAttribute('data-fam')) { PF.fam = Number(b.getAttribute('data-fam')); PF.ouvert = ''; PF.suppr = ''; rendrePerfs(); return; }
+    if (b.hasAttribute('data-ouvrir')) { var c = b.getAttribute('data-ouvrir'); PF.ouvert = PF.ouvert === c ? '' : c; PF.suppr = ''; rendrePerfs(); return; }
+    if (b.hasAttribute('data-nouveau')) { pfFeuilleRecord(b.getAttribute('data-nouveau')); return; }
+    if (b.hasAttribute('data-suppr')) { PF.suppr = b.getAttribute('data-suppr'); rendrePerfs(); return; }
+    if (b.hasAttribute('data-suppr-ok')) { pfSupprimer(b.getAttribute('data-suppr-ok')); return; }
+    if (b.hasAttribute('data-charges')) { pfCharges(b.getAttribute('data-charges')); return; }
+    if (b.hasAttribute('data-ranger')) { pfRanger(b.getAttribute('data-ranger')); return; }
+    if (b.hasAttribute('data-cvm')) { CV.mode = b.getAttribute('data-cvm'); CV.course = ''; rendrePerfs(); $('cv-c').focus(); return; }
+    if (b.hasAttribute('data-cvb')) { var nb = Number(b.getAttribute('data-cvb')), base = pfLireAllure(CV.ergo); CV.ergo = base > 0 ? pfTemps(base * nb / CV.ergoBase) : ''; CV.ergoBase = nb; rendrePerfs(); return; }
+    if (b.hasAttribute('data-cvvc')) { CV.mode = 'kmh'; CV.course = pfFr(Number(b.getAttribute('data-cvvc')), 2); rendrePerfs(); return; }
+    if (b.hasAttribute('data-cve')) { CV.ergo = pfTemps(Number(b.getAttribute('data-cve'))); rendrePerfs(); }
+  });
+}
+function pfChoisirSexe(b) {
+  Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  var err = $('pf-profil-err');
+  if (err) err.textContent = '';
+}
+
+/* ------------------------------------------------------------------ Onglet Coach : spectre et records de l'athlète */
+function pfDonneesCoach(id) {
+  var P = COACH.d && COACH.d.perfs;
+  if (!P) return null;
+  var a = P.ath[id] || {};
+  return { cat: P.cat, rec: a.rec || [], ath: a.ath || null, coach: a.coach || null };
+}
+function pfFicheCoach(id) {
+  var P = COACH.d && COACH.d.perfs;
+  if (P && P.ouverts && P.ouverts.indexOf(id) === -1) return ''; // Perfs pas encore ouvert pour cet athlète
+  var d = pfDonneesCoach(id);
+  if (!d) return '';
+  if (!d.rec.length && !d.ath && !d.coach) return '<h3>Spectre</h3><p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>';
+  var notes = pfNotes(d), cible = pfCible(d), prof = d.ath || {};
+  var h = '<h3>Spectre</h3><div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
+  h += '<p class="note" style="margin-top:0">Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
+    (prof.pdc ? ', ' + pfFr(prof.pdc, 1) + ' kg' : ', poids de corps non indiqué') : 'profil non indiqué') + (prof.maj ? ' · bilan du ' + ddmm(prof.maj) : '') + '.</p>';
+  d.cat.familles.forEach(function (f) {
+    var qs = d.cat.qualites.filter(function (q) { return q.fam === f; });
+    h += '<div class="tete-groupe">' + esc(f) + '</div>';
+    qs.forEach(function (q) { h += pfLigneQualite(q, notes[q.c], 'data-cq'); });
+  });
+  h += '<p class="note" style="margin-top:8px">Touche une qualité pour fixer sa note : l\'athlète la voit comme « fixée par le coach ».</p>';
+  var lignes = '';
+  pfFamilles(d.cat).forEach(function (f) {
+    var its = d.cat.items.filter(function (it) { return it.t === 'm' && pfFam(d.cat, it) === f && pfMeilleur(d, it); });
+    if (!its.length) return;
+    lignes += '<div class="tete-groupe">' + esc(f) + '</div><ul class="liste">' + its.map(function (it) {
+      var b = pfMeilleur(d, it), n = pfNoteValeur(it, b.v, prof);
+      return '<li class="lig"><div class="g"><div class="t">' + esc(pfLib(it)) + '</div><div class="s">' + esc(jourAnnee(b.j)) + (b.det ? ' · ' + esc(b.det) : '') + '</div></div>' +
+        '<div class="d">' + esc(pfAff(it, b.v)) + (n !== null ? '<small>' + pfFr(n, 1) + '/10</small>' : '') + '</div></li>';
+    }).join('') + '</ul>';
+  });
+  if (lignes) h += '<h3>Meilleurs records</h3>' + lignes;
+  return h;
+}
+function pfFeuilleCoach(id, qc) { PF.fv = { t: 'c', id: id, c: qc }; PF.msg = ''; pfOuvrir(pfHtmlCoach(id, qc)); }
+function pfHtmlCoach(id, qc) {
+  var d = pfDonneesCoach(id), q = pfQ(d.cat, qc), x = pfNotes(d)[qc], cur = d.coach && d.coach.notes && typeof d.coach.notes[qc] === 'number' ? d.coach.notes[qc] : null;
+  var a = COACH.d.athletes.filter(function (z) { return z.id === id; })[0], prof = d.ath || {};
+  var h = pfHaut(q.nom) + '<p class="note" style="margin:0 0 8px">' + esc(a ? a.nom : id) + ' · calcul : ' + (x.calc === null ? 'pas encore de note' : pfFr(x.calc, 1) + ' (' + PF_SRC[x.srcCalc] + ')') + '</p>';
+  h += '<ul class="liste">' + pfItems(d.cat, qc).map(function (it) {
+    var b = it.t === 'm' ? pfMeilleur(d, it) : null, ais = pfAis(d, it.c), n = b ? pfNoteValeur(it, b.v, prof) : null;
+    var droite = b ? esc(pfAff(it, b.v)) + (n !== null ? '<small>' + pfFr(n, 1) + '/10</small>' : '') : ais ? ais + '/5<small>' + esc((it.t === 'm' ? d.cat.aisance : d.cat.accord)[ais - 1]) + '</small>' : '–';
+    return '<li class="lig"><div class="g"><div class="t">' + esc(it.t === 'm' ? pfLib(it) : it.nom) + '</div></div><div class="d">' + droite + '</div></li>';
+  }).join('') + '</ul>';
+  h += '<div class="etiquette" style="margin-top:14px">Note fixée par le coach</div><div class="pf-11">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
+    return '<button type="button" data-cnote="' + n + '" class="' + (cur === n ? 'on' : '') + '" aria-pressed="' + (cur === n) + '">' + n + '</button>';
+  }).join('') + '</div>';
+  if (cur !== null) h += '<button type="button" class="secondaire" data-cnote="">Revenir au calcul</button>';
+  h += '<p class="note pf-etat" id="pf-etat" aria-live="polite">' + esc(PF.msg) + '</p>';
+  return h;
+}
+function pfNoteCoach(id, qc, n) {
+  var P = COACH.d && COACH.d.perfs;
+  if (!P || PF.envoi) return;
+  var a = P.ath[id] = P.ath[id] || { rec: [] }, notes = {};
+  var avant = a.coach && a.coach.notes ? a.coach.notes : {};
+  Object.keys(avant).forEach(function (k) { notes[k] = avant[k]; });
+  if (n === null) delete notes[qc]; else notes[qc] = n;
+  PF.envoi = true;
+  pfEtat('Enregistrement…');
+  api({ action: 'coachSpectre', cle: CTX.cle, code: COACH.code, id: id, notes: notes }).then(function (r) {
+    PF.envoi = false;
+    a.coach = r.coach;
+    PF.msg = 'Enregistré ✓';
+    pfRafraichirFeuille();
+  }, function (e) {
+    PF.envoi = false;
+    pfEtat(messageErreur(e));
+  });
+}
+</script>
+<script>
+/* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach). */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
 var DEMO = window.INDAR_DEMO || null;
 var CTX = null, LIEN = null, ctxQuand = Date.now();
@@ -744,8 +1721,8 @@ function ddmm(cle) { return cle.slice(8, 10) + '/' + cle.slice(5, 7); }
 function lundiDe(n) { return n - ((n + 3) % 7); }
 
 /* ------------------------------------------------------------------ Vues et onglets */
-var VUES = ['vue-chargement', 'vue-erreur', 'vue-connexion', 'vue-qui', 'vue-saisie', 'vue-merci', 'vue-stats', 'vue-historique', 'vue-coach', 'vue-bilan'];
-var TITRES = { seance: 'Ma séance', stats: 'Mes stats', historique: 'Historique', coach: 'Coach' };
+var VUES = ['vue-chargement', 'vue-erreur', 'vue-connexion', 'vue-qui', 'vue-saisie', 'vue-merci', 'vue-stats', 'vue-historique', 'vue-perfs', 'vue-coach', 'vue-bilan'];
+var TITRES = { seance: 'Ma séance', stats: 'Mes stats', historique: 'Historique', perfs: 'Mes perfs', coach: 'Coach' };
 
 function montrer(vue) {
   VUES.forEach(function (v) { $(v).hidden = v !== vue; });
@@ -763,11 +1740,13 @@ function allerOnglet(o) {
   if (o === 'seance') { montrer(etat.merci ? 'vue-merci' : 'vue-saisie'); majInstaller(); return; }
   if (o === 'stats') { rendreStats(); montrer('vue-stats'); assurerStats(); return; }
   if (o === 'historique') { rendreHistorique(); montrer('vue-historique'); assurerStats(); return; }
+  if (o === 'perfs') { rendrePerfs(); montrer('vue-perfs'); assurerPerfs(); assurerStats(); return; }
   if (o === 'coach') { rendreCoach(); montrer('vue-coach'); assurerCoach(); }
 }
 function rendreOngletCourant() {
   if (etat.onglet === 'stats') rendreStats();
   else if (etat.onglet === 'historique') rendreHistorique();
+  else if (etat.onglet === 'perfs') { if (!PF.d) assurerPerfs(); rendrePerfs(); }
 }
 function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); }
 
@@ -786,6 +1765,7 @@ function surRetour() {
   if (!COUCHES.length) return;
   var nom = COUCHES.pop().nom;
   if (nom === 'cal') $('cal-voile').hidden = true;
+  if (nom === 'pf') pfApresFermeture();
   if (nom === 'numero') $('num-voile').hidden = true;
   if (nom === 'monbilan') { navVisible(true); allerOnglet('seance'); }
   if (nom === 'bilan') { COACH.bilan = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.bDefil || 0); } }
@@ -860,6 +1840,15 @@ function appliquerContexte(c) {
     majOnglets();
     if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
   }
+  // Onglet Perfs ouvert ou fermé par le coach depuis la dernière ouverture de l'appli
+  var avant = perfsOuvertes();
+  if (CTX.mode === 'perso') CTX.perfs = !!c.perfs;
+  else if (c.athletes) CTX.athletes.forEach(function (x) { var n = c.athletes.filter(function (y) { return y.id === x.id; })[0]; x.perfs = !!(n && n.perfs); });
+  if (etat.id && perfsOuvertes() !== avant) {
+    majOnglets();
+    if (etat.onglet === 'perfs' && !perfsOuvertes()) allerOnglet('seance');
+    else if (etat.onglet === 'historique') rendreHistorique();
+  }
 }
 
 function ajouterAutreLien() {
@@ -880,6 +1869,8 @@ function init() {
   }
   construirePaves();
   brancher();
+  pfBrancher();
+  majSuggestions();
   initInstaller();
   if (CTX.mode === 'perso') {
     etat.id = CTX.athlete.id;
@@ -912,6 +1903,7 @@ function choisir(a) {
   etat.codeErreur = '';
   etat.stats = null;
   etat.statsDemande++;
+  pfOublier();
   memo('indar_' + CTX.cle, a.id);
   entrer(true);
 }
@@ -927,7 +1919,11 @@ function entrer(groupe) {
   if (DEMO && DEMO.depart) { COACH.code = '000000'; COACH.vue = DEMO.depart; allerOnglet('coach'); return; }
   if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
 }
-function majOnglets() { $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach; }
+function majOnglets() {
+  $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach;
+  $('onglets').querySelector('[data-o="perfs"]').hidden = !perfsOuvertes();
+  majSuggestions();
+}
 
 /* ------------------------------------------------------------------ Saisie */
 function construirePaves() {
@@ -980,7 +1976,7 @@ function brancher() {
   $('jour-autre').addEventListener('click', ouvrirCalendrier);
   $('pr-on').addEventListener('change', function () { $('pr').hidden = !this.checked; });
   $('changer').addEventListener('click', function () {
-    memo('indar_' + CTX.cle, ''); etat.id = null; etat.code = null; etat.stats = null; etat.statsDemande++;
+    memo('indar_' + CTX.cle, ''); etat.id = null; etat.code = null; etat.stats = null; etat.statsDemande++; pfOublier();
     navVisible(false); majInstaller(); montrer('vue-qui');
   });
   $('envoyer').addEventListener('click', envoyer);
@@ -1028,6 +2024,7 @@ function envoyer() {
 
 function merci(r) {
   etat.merci = true;
+  if ($('pr-on').checked) PF.perime = true; // le PR est peut-être devenu un record : Perfs relu à la prochaine ouverture
   var auj = cleParis(), j = r.jour || etat.date || auj, ecart = nj(auj) - nj(j);
   $('merci-titre').textContent = 'Merci ' + r.prenom + ' !';
   $('merci-quand').textContent = 'Charge de ta séance ' + (ecart <= 0 ? 'du jour' : ecart === 1 ? 'd\'hier' : 'du ' + jourCourt(j));
@@ -1130,7 +2127,7 @@ function recevoirStats(c) {
 }
 
 function formCode() {
-  return '<p class="note">Pour voir tes stats et ton historique, entre ton code à 4 chiffres.</p>' +
+  return '<p class="note">Pour voir tes stats' + (perfsOuvertes() ? ', ton historique et tes perfs' : ' et ton historique') + ', entre ton code à 4 chiffres.</p>' +
     '<input type="tel" class="code-groupe" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code">' +
     '<button type="button" class="principal code-groupe-ok">Voir mes stats</button>' +
     (etat.codeErreur ? '<p class="erreur">' + esc(etat.codeErreur) + '</p>' : '');
@@ -1213,10 +2210,13 @@ function rendreHistorique() {
   var c = etat.stats;
   if (!c) { attenteOuErreur(el, 'Chargement de ton historique…', etat.statsErreur, function () { assurerStats(true); }); return; }
   var j = c.journal || [];
-  var h = segments([['seances', 'Séances'], ['records', 'Records']], etat.histo);
-  h += etat.histo === 'seances' ? listeJournal(j) : listeRecords(j);
-  el.innerHTML = h;
-  brancherSegments(el, function (v) { etat.histo = v; rendreHistorique(); });
+  if (perfsOuvertes()) el.innerHTML = listeJournal(j) + '<p class="note" style="margin-top:14px">Tes records sont dans l\'onglet Perfs.</p>';
+  else { // Perfs pas encore ouvert pour cet athlète : l'historique d'avant, avec ses records
+    var h = segments([['seances', 'Séances'], ['records', 'Records']], etat.histo);
+    h += etat.histo === 'seances' ? listeJournal(j) : listeRecords(j);
+    el.innerHTML = h;
+    brancherSegments(el, function (v) { etat.histo = v; rendreHistorique(); });
+  }
   var plus = el.querySelector('[data-plus]');
   if (plus) plus.onclick = function () { etat.semaines += 8; rendreHistorique(); };
 }
@@ -1385,7 +2385,9 @@ function ficheCoach(el, a) {
   h += '<h3>Dernières séances</h3>' + (ses.length ? '<ul class="liste">' + ses.slice(0, 8).map(ligneSeance(false)).join('') + '</ul>' +
     (ses.length > 8 ? '<button type="button" class="secondaire" id="fiche-toutes">Toutes ses séances (' + ses.length + ')</button>' : '') : '<p class="vide">Aucune séance.</p>');
   h += '<h3>Records</h3>' + (prs.length ? '<ul class="liste">' + prs.slice(0, 10).map(lignePR(false)).join('') + '</ul>' : '<p class="vide">Aucun record déclaré.</p>');
+  h += pfFicheCoach(a.id);
   el.innerHTML = h;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-cq]'), function (b) { b.onclick = function () { pfFeuilleCoach(a.id, b.getAttribute('data-cq')); }; });
   grapheInteractif($('fiche-graphe'), a.periodes[p.cle], COACH.d.reglages.formeMax, 'Pas encore assez de séances sur la période pour la courbe.');
   $('fiche-retour').onclick = fermerCouche;
   Array.prototype.forEach.call(el.querySelectorAll('.climats button'), function (b) {
@@ -1961,6 +2963,7 @@ $('lien-ok').addEventListener('click', function () {
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible' || !CTX || !etat.id) return;
   if (CTX.mode === 'perso' && Date.now() - etat.statsQuand > 10 * 60000) assurerStats(true);
+  if (etat.onglet === 'perfs' && PF.d && Date.now() - PF.quand > 10 * 60000 && !PF.aSauver && !PF.enCours) assurerPerfs(true);
   if (etat.onglet === 'coach') assurerCoach();
   if (!DEMO && CTX.mode === 'perso' && Date.now() - ctxQuand > 30 * 60000) {
     ctxQuand = Date.now();
