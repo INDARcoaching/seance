@@ -309,6 +309,23 @@
   .pf-tvide { text-align: center !important; color: var(--pale); }
   .pf-alerte { margin: 0 0 10px; }
 
+  /* v4.1 : rappel du spectre (6 mois), 1RM estimé, zones de la VC, étiquette Spectre des bilans */
+  .onglets button.rappel .pastille { position: relative; }
+  .onglets button.rappel .pastille::after { content: ""; position: absolute; top: 0; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #c2410c; border: 2px solid #fff; }
+  .pf-rappel { background: #fff7ed; border: 1px solid #f5d0a9; }
+  .pf-rappel .etiquette { color: #9a3412; }
+  .pf-rappel-n { margin: 0 0 4px; font-size: 14.5px; line-height: 1.5; }
+  .pf-rappel-g { font-size: 12.5px; font-weight: 700; color: var(--mut); margin: 10px 0 4px; }
+  .pf-rappel-l { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pf-rappel-l button { border: 1px solid #f5d0a9; background: #fff; border-radius: 8px; min-height: 36px; padding: 0 10px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .pf-rappel-coach { margin-top: 0; color: #9a3412; }
+  .b-al.b-spectre { color: #22436B; background: #e6edf5; }
+  .b-spectre-bloc small { color: var(--mut); font-weight: 400; }
+  .pf-deux { display: flex; gap: 8px; }
+  .pf-deux input { flex: 1; min-width: 0; }
+  .pf-est { font-size: 15px; margin: 10px 0 0; min-height: 1.2em; }
+  .pf-mode button small { font-weight: 400; font-size: 11.5px; display: block; line-height: 1.1; }
+  .pf-zones td:nth-child(2), .pf-zones td:nth-child(3) { white-space: nowrap; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -770,7 +787,13 @@ function carteAnalyse(a, cle, mx, coach) {
  */
 var PF = { d: null, charge: false, erreur: '', demande: 0, quand: 0, perime: false, vue: 'spectre', fam: 0, ouvert: '', suppr: '',
   fv: null, aSauver: false, enCours: false, minuteur: 0, msg: '', envoi: false };
-var CV = { mode: 'kmh', course: '', coursePerso: '110', ergo: '', ergoBase: 500, ergoPerso: '110', rm: '', rmItem: '', rmPerso: '' };
+var CV = { mode: 'kmh', course: '', coursePerso: '110', ergo: '', ergoBase: 500, ergoPerso: '110', rm: '', rmItem: '', rmPerso: '',
+  zvc: '', zniv: '', estC: '', estR: '' };
+/** 1RM estimé : table NSCA (% du 1RM que l'on soulève pour 1 à 10 répétitions). */
+var PF_NSCA = [100, 95, 93, 90, 87, 85, 83, 80, 77, 75];
+/** Zones de course en % de la vitesse critique, comme l'onglet « Tests & Zones » (Z2/Z3 selon le niveau d'endurance). */
+var PF_ZONES = [['Z1', 'Récupération'], ['Z2', 'Endurance'], ['Z3', 'Tempo'], ['Z4', 'Seuil'], ['Z5', 'VO2max'], ['Z6', 'Sprint']];
+var PF_NIVEAUX = [['Bas', 58, 'moins de 1 h'], ['Moyen', 65, '1 à 4 h'], ['Haut', 72, 'plus de 4 h']];
 var PF_PCTS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
 var PF_SRC = { m: 'mesuré', a: 'ressenti', ma: 'mesuré + ressenti', c: 'fixée par le coach' };
 var PF_MOI = '#22436B', PF_CIBLE = '#7A8494';
@@ -821,9 +844,12 @@ function pfAff(it, v) {
   if (it.u === 'reps') return v + (v > 1 ? ' reps' : ' rep');
   if (it.u === 'm') return pfFr(v, 1) + ' m';
   if (it.u === 's') return pfTemps(v);
+  if (it.u === 'allure') return pfAllure(v) + ' /km';
   if (it.u === 'kmh') return pfFr(v, 1) + ' km/h';
   return pfFr(v, 2);
 }
+/** Allure à la seconde près, comme « VC (min/km) » et les zones de « Tests & Zones » : 285,0 s → « 4:45 ». */
+function pfAllure(sec) { var t = Math.round(sec), m = Math.floor(t / 60); return m + ':' + ('0' + (t % 60)).slice(-2); }
 function pfLib(it) { return it.nom + (it.fmt && !/^tests?\b/i.test(it.fmt) ? ' · ' + it.fmt : ''); }
 function pfDateCourte(j) { return j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(2, 4); }
 function pfNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -864,7 +890,7 @@ function pfPalier(it, v, prof) {
   if (t <= 2) x = a[0] - (2 - t) * (a[1] - a[0]) / 2;
   else { var i = Math.min(3, Math.floor((t - 2) / 2)); x = a[i] + (a[i + 1] - a[i]) * (t - (2 + 2 * i)) / 2; }
   if (it.pdc) x *= prof.pdc;
-  var pas = { kg: 0.5, kga: 0.5, reps: 1, m: 1, s: 0.1, kmh: 0.1 }[it.u] || 0.1;
+  var pas = { kg: 0.5, kga: 0.5, reps: 1, m: 1, s: 0.1, allure: 1, kmh: 0.1 }[it.u] || 0.1;
   x = it.s < 0 ? Math.floor(x / pas + 1e-6) * pas : Math.ceil(x / pas - 1e-6) * pas;
   return { n: t, v: Math.max(0, Math.round(x * 10) / 10) };
 }
@@ -964,9 +990,14 @@ function assurerPerfs(force) {
 /** Réponse du classeur. Le bilan en cours de modification (aisance pas encore enregistrée) reste celui du téléphone. */
 function pfRecevoir(d, complet) {
   var garde = PF.d && (PF.aSauver || PF.enCours) ? PF.d.ath : null;
-  if (complet || !PF.d) PF.d = { cat: d.cat, rec: d.rec || [], ath: d.ath || null, coach: d.coach || null };
-  else { PF.d.cat = d.cat || PF.d.cat; PF.d.rec = d.rec || PF.d.rec; if (!garde) { PF.d.ath = d.ath || null; PF.d.coach = d.coach || null; } }
+  if (complet || !PF.d) PF.d = { cat: d.cat, rec: d.rec || [], ath: d.ath || null, coach: d.coach || null, rappel: d.rappel || null };
+  else {
+    PF.d.cat = d.cat || PF.d.cat; PF.d.rec = d.rec || PF.d.rec;
+    if (d.rappel) PF.d.rappel = d.rappel;
+    if (!garde) { PF.d.ath = d.ath || null; PF.d.coach = d.coach || null; }
+  }
   if (garde) PF.d.ath = garde;
+  pfMajPoint();
   PF.quand = Date.now();
   if (PF.d.cat) {
     memo('indar_mvts', JSON.stringify(PF.d.cat.items.filter(function (it) { return it.t === 'm'; }).map(function (it) {
@@ -984,6 +1015,17 @@ function perfsOuvertes() {
   var a = (CTX.athletes || []).filter(function (x) { return x.id === etat.id; })[0];
   return !!(a && a.perfs);
 }
+/** Rappel du spectre en cours (tous les 6 mois) : d'après les données de l'onglet, sinon d'après le contexte de l'appli. */
+function pfRappelDu() {
+  if (!perfsOuvertes()) return false;
+  if (PF.d && PF.d.rappel) return !!PF.d.rappel.du;
+  return CTX.mode === 'perso' && !!CTX.perfsRappel;
+}
+/** Point sur l'onglet Perfs tant qu'un rappel du spectre est en cours. */
+function pfMajPoint() {
+  var b = $('onglets') && $('onglets').querySelector('[data-o="perfs"]');
+  if (b) b.classList.toggle('rappel', pfRappelDu());
+}
 /** Mouvements proposés dans le champ PR de la séance (reconnus par le classeur), seulement quand Perfs est ouvert. */
 function majSuggestions() {
   var l = [], ouvert = perfsOuvertes(), inp = $('pr-mouv');
@@ -994,6 +1036,7 @@ function majSuggestions() {
   if (ouvert) { try { l = JSON.parse(memo('indar_mvts') || '[]') || []; } catch (e) { l = []; } }
   var dl = $('pr-liste');
   if (dl) dl.innerHTML = l.map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('');
+  pfMajPoint();
 }
 
 /* ------------------------------------------------------------------ Vue */
@@ -1025,7 +1068,7 @@ function pfCible(d) { return (d.ath && d.cat.cibles[d.ath.cible]) ? d.ath.cible 
 function pfVueSpectre() {
   var d = PF.d, cat = d.cat, prof = d.ath || {}, notes = pfNotes(d), cible = pfCible(d);
   var notees = cat.qualites.filter(function (q) { return notes[q.c].n !== null; });
-  var h = '';
+  var h = pfCarteRappel(d);
   if (!prof.sexe) h += '<div class="carte pf-profil">' + pfFormProfil(true) + '</div>';
   h += '<div class="pf-radar">' + pfRadar(cat, notes, cible) + '</div>';
   h += '<div class="pf-leg"><span><i style="background:' + PF_MOI + '"></i>Mon profil</span><span><i class="pt"></i>Profil cible</span></div>';
@@ -1038,7 +1081,7 @@ function pfVueSpectre() {
     var prios = ecarts.filter(function (x) { return x.c - x.n > 0.05; }).sort(function (a, b) { return (b.c - b.n) - (a.c - a.n); }).slice(0, 3);
     var forts = ecarts.filter(function (x) { return x.n - x.c >= -0.05; }).sort(function (a, b) { return (b.n - b.c) - (a.n - a.c); }).slice(0, 3);
     h += '<h3>Priorités de développement</h3>' + (prios.length ? prios.map(function (x, i) { return pfEcart(x, String(i + 1), false); }).join('')
-      : '<p class="vide">Aucun écart : ton profil couvre la cible. Passe sur le profil « Compétiteur Rx » ou vise l\'homogénéité à 8+.</p>');
+      : '<p class="vide">Aucun écart : ton profil couvre la cible. ' + (cible === 'inter' ? 'Passe sur le profil « Compétiteur Rx ».' : cible === 'rx' ? 'Passe sur le profil « Élite ».' : 'Vise l\'homogénéité à 9+.') + '</p>');
     h += '<h3>Points forts à entretenir</h3>' + (forts.length ? forts.map(function (x) { return pfEcart(x, '✓', true); }).join('')
       : '<p class="vide">Pas encore de qualité au niveau de la cible : c\'est le but du travail à venir.</p>');
   }
@@ -1051,6 +1094,27 @@ function pfVueSpectre() {
   if (prof.sexe) h += '<p class="note pf-prof">Barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') + (prof.pdc ? ' · ' + pfFr(prof.pdc, 1) + ' kg' : ' · poids de corps non indiqué') +
     ' · <button type="button" class="lien" data-profil="1">Modifier</button></p>';
   return h;
+}
+/** Carte du rappel des 6 mois : ce qu'il reste à noter, à mesurer et à retester ; touche une donnée pour ouvrir sa qualité. */
+function pfCarteRappel(d) {
+  var r = d.rappel;
+  if (!r || !r.du) return '';
+  var cat = d.cat, tot = r.sans.length + r.ressenti.length + r.vieux.length;
+  var h = '<div class="carte pf-rappel"><div class="etiquette">' + (r.depuis ? 'Mets ton spectre à jour' : 'Complète ton spectre') + '</div>' +
+    '<p class="note" style="margin:0 0 6px">' + (r.depuis ? 'Dernière mise à jour le ' + ddmm(r.depuis) + '/' + r.depuis.slice(0, 4) + ', il y a plus de 6 mois. ' :
+      'Il n\'est pas encore rempli. ') + 'Un record ou une note enregistrée remet le compteur à zéro pour 6 mois.</p>' +
+    '<p class="pf-rappel-n">' + [[r.sans.length, 'sans note'], [r.ressenti.length, 'au ressenti, à mesurer'], [r.vieux.length, 'à retester']].filter(function (x) { return x[0]; })
+      .map(function (x) { return '<b>' + x[0] + '</b> ' + x[1]; }).join(' · ') + '</p>';
+  if (PF.rappelVoir) {
+    [['sans', 'Sans note'], ['ressenti', 'Notées au ressenti : à mesurer'], ['vieux', 'À retester']].forEach(function (g) {
+      if (!r[g[0]].length) return;
+      h += '<div class="pf-rappel-g">' + g[1] + '</div><div class="pf-rappel-l">' + r[g[0]].map(function (c) {
+        var it = pfIt(cat, c);
+        return it ? '<button type="button" data-q="' + it.q + '">' + esc(it.t === 'p' ? pfQ(cat, it.q).court.replace('|', ' ') + ' · phrase' : pfLib(it)) + '</button>' : '';
+      }).join('') + '</div>';
+    });
+  }
+  return h + '<button type="button" class="lien" data-rappel-voir="1">' + (PF.rappelVoir ? 'Masquer la liste' : 'Voir la liste (' + tot + ')') + '</button></div>';
 }
 function pfEcart(x, rang, fort) {
   var e = Math.round((x.n - x.c) * 10) / 10;
@@ -1138,6 +1202,7 @@ function pfSauver() {
   api(pfReq('spectre', { d: { sexe: a.sexe || '', pdc: a.pdc || '', cible: a.cible || '', ais: a.ais || {} } })).then(function (r) {
     PF.enCours = false;
     if (PF.d && PF.d.ath && r && r.ath) PF.d.ath.maj = r.ath.maj;
+    if (PF.d && r && r.rappel) { PF.d.rappel = r.rappel; pfMajPoint(); }
     pfEtat(PF.aSauver ? '' : 'Enregistré ✓');
     if (PF.aSauver) pfSauver();
     else if (etat.onglet === 'perfs' && !PF.fv) rendrePerfs();
@@ -1318,7 +1383,10 @@ function pfChamps(pre) {
   var h;
   if (it.c === 'vc') {
     h = champ('pf-t1', 'Test 1200 m (min:s)', '', 'ex. 4:37', '') + champ('pf-t3', 'Test 3600 m (min:s)', '', 'ex. 16:41', '') +
-      '<p class="note">Ou ta VC, si tu la connais déjà :</p>' + champ('pf-v', 'Vitesse critique (km/h)', 'decimal', 'ex. 12,4', v !== null ? pfFr(v, 2) : '');
+      '<p class="note">Ou ta VC, si tu la connais déjà :</p>' + (it.u === 'allure' ? champ('pf-v', 'Vitesse critique (min/km)', '', 'ex. 4:50', v !== null ? pfAllure(v) : '')
+      : champ('pf-v', 'Vitesse critique (km/h)', 'decimal', 'ex. 12,4', v !== null ? pfFr(v, 2) : ''));
+  } else if (it.u === 'allure') {
+    h = champ('pf-v', 'Allure (min/km)', '', ex ? 'ex. ' + pfAllure(ex) : 'ex. 4:50', v !== null ? pfAllure(v) : '');
   } else if (it.u === 's') {
     h = champ('pf-v', 'Temps (min:s)', '', ex ? 'ex. ' + pfTemps(ex) : 'ex. 7:12,4', v !== null ? pfTemps(v) : '');
   } else {
@@ -1339,13 +1407,14 @@ function pfLireRecord(it) {
       if (!isFinite(t1) || !isFinite(t3)) return { err: 'Écris les deux temps en min:s, par ex. 4:37 et 16:41.' };
       if (!(t3 > 3 * t1)) return { err: 'Vérifie tes temps : le 3600 m doit être couru moins vite que le 1200 m.' };
       var vc = 2400 / (t3 - t1);
-      return { v: Math.round(vc * 360) / 100, t1200: t1, t3600: t3, w: Math.round(1200 - vc * t1) };
+      return { v: it.u === 'allure' ? Math.round((t3 - t1) / 2.4 * 10) / 10 : Math.round(vc * 360) / 100, t1200: t1, t3600: t3, w: Math.round(1200 - vc * t1) };
     }
   }
   var t = $('pf-v').value.trim();
   if (!t) return { vide: true };
-  var v = it.u === 's' ? pfLireTemps(t) : pfLireNombre(t);
-  if (!isFinite(v)) return { err: it.u === 's' ? 'Écris le temps en min:s, par ex. 1:35 ou 7:12,4.' : 'Écris un nombre (ex. 82,5).' };
+  var v = it.u === 's' ? pfLireTemps(t) : it.u === 'allure' ? pfLireAllure(t) : pfLireNombre(t);
+  if (!isFinite(v)) return { err: it.u === 's' ? 'Écris le temps en min:s, par ex. 1:35 ou 7:12,4.' : it.u === 'allure' ? 'Écris l\'allure en min:s, par ex. 4:50.' : 'Écris un nombre (ex. 82,5).' };
+  if (it.u === 'allure' && !(v >= 120 && v <= 900)) return { err: 'Une allure entre 2:00 et 15:00 par km.' };
   if (it.u === 'reps' && v !== Math.round(v)) return { err: 'Un nombre entier de répétitions.' };
   return { v: v };
 }
@@ -1361,7 +1430,8 @@ function pfApercu() {
     if (PF.d.coach && PF.d.coach.notes && typeof PF.d.coach.notes[q.c] === 'number') suite = ' ' + q.nom + ' : note fixée par ton coach.';
     else suite = ' ' + q.nom + ' : ' + (avant === null ? '' : pfFr(avant, 1) + ' → ') + pfFr(apres, 1) + '.';
   } else if (n !== null) suite = ' Ton meilleur reste ' + pfAff(it, b.v) + '.';
-  el.textContent = (it.c === 'vc' && r.t1200 ? 'VC ' + pfFr(r.v, 1) + ' km/h (' + pfMinSec(3600 / r.v) + ' /km) · W\' ' + r.w + ' m. ' : '') +
+  el.textContent = (it.c === 'vc' && r.t1200 ? 'VC ' + (it.u === 'allure' ? pfAllure(r.v) + ' /km (' + pfFr(3600 / r.v, 1) + ' km/h)' : pfFr(r.v, 1) + ' km/h (' + pfMinSec(3600 / r.v) + ' /km)') +
+    ' · W\' ' + r.w + ' m. ' : '') +
     (n !== null ? 'Ce record vaut ' + pfFr(n, 1) + '/10.' + suite : (prof.sexe ? '' : 'Indique ton profil (onglet Spectre) pour avoir la note.'));
 }
 function pfEnvoyerRecord() {
@@ -1412,17 +1482,27 @@ function pfMesRecords() { return PF.d ? PF.d : null; }
 function pfVueConvertir() {
   var d = pfMesRecords(), h = '';
   // Course : km/h ↔ min/km, % de la vitesse (onglets « Calculateur % allure » et « V2 »)
-  var vc = d ? pfMeilleur(d, pfIt(d.cat, 'vc') || { c: 'vc', s: 1 }) : null;
+  var itVc = d ? pfIt(d.cat, 'vc') : null, vc = itVc ? pfMeilleur(d, itVc) : null, vcS = vc ? (itVc.u === 'allure' ? vc.v : 3600 / vc.v) : null;
   h += '<div class="carte pf-cv"><div class="etiquette"><span>Course</span><span class="valeur">vitesse ↔ allure</span></div>' +
     '<div class="chips pf-mode">' + [['kmh', 'Vitesse (km/h)'], ['allure', 'Allure (min/km)']].map(function (x) {
       return '<button type="button" data-cvm="' + x[0] + '" class="' + (CV.mode === x[0] ? 'on' : '') + '" aria-pressed="' + (CV.mode === x[0]) + '">' + x[1] + '</button>';
     }).join('') + '</div>' +
     '<input type="text" id="cv-c" inputmode="decimal" autocomplete="off" aria-label="' + (CV.mode === 'kmh' ? 'Vitesse en km/h' : 'Allure en min/km') + '" placeholder="' +
     (CV.mode === 'kmh' ? 'Vitesse, ex. 12,5' : 'Allure, ex. 4:48 ou 4,48') + '" value="' + esc(CV.course) + '">' +
-    (vc ? '<div class="chips pf-racc"><button type="button" data-cvvc="' + vc.v + '">Ma VC · ' + pfFr(vc.v, 1) + ' km/h</button></div>' : '') +
+    (vcS ? '<div class="chips pf-racc"><button type="button" data-cvvc="' + vcS + '">Ma VC · ' + pfAllure(vcS) + ' /km</button></div>' : '') +
     pfPerso('cv-cp', CV.coursePerso) +
     '<table class="pf-tab pf-cvt"><thead><tr><th>%</th><th>km/h</th><th>min/km</th></tr></thead><tbody id="cv-ct"></tbody></table>' +
     '<p class="note">% de la vitesse : à 90 %, tu cours 10 % moins vite.</p></div>';
+  // Zones de course depuis la VC (onglet « Tests & Zones »)
+  var niv = CV.zniv || memo('indar_zniv') || 'Moyen';
+  h += '<div class="carte pf-cv" id="cv-zones"><div class="etiquette"><span>Zones</span><span class="valeur">depuis ta VC</span></div>' +
+    '<input type="text" id="cv-z" inputmode="decimal" autocomplete="off" aria-label="Vitesse critique en min/km" placeholder="VC en min/km, ex. 4:45" value="' + esc(CV.zvc || (vcS && !CV.zvc ? pfAllure(vcS) : '')) + '">' +
+    (vcS ? '<div class="chips pf-racc"><button type="button" data-cvz="' + vcS + '">Ma VC · ' + pfAllure(vcS) + ' /km</button></div>' : '') +
+    '<div class="etiquette pf-lab">Endurance fondamentale par semaine (3 derniers mois)</div><div class="chips pf-mode">' + PF_NIVEAUX.map(function (x) {
+      return '<button type="button" data-cvn="' + x[0] + '" class="' + (niv === x[0] ? 'on' : '') + '" aria-pressed="' + (niv === x[0]) + '">' + x[0] + ' <small>' + x[2] + '</small></button>';
+    }).join('') + '</div>' +
+    '<table class="pf-tab pf-cvt pf-zones"><thead><tr><th>Zone</th><th>min/km</th><th>km/h</th></tr></thead><tbody id="cv-zt"></tbody></table>' +
+    '<p class="note">Limites en % de la VC : 50, ' + PF_NIVEAUX.map(function (x) { return x[1]; }).join(' / ') + ' (Z2/Z3 selon ton niveau), 90, 105 et 150 %.</p></div>';
   // Ergo : allure au 500 m ou au 1000 m (onglet « Calculateur % ergo »)
   var raccE = '';
   if (d) [['row500', 500], ['row2k', 2000], ['row5k', 5000]].forEach(function (x) {
@@ -1444,6 +1524,13 @@ function pfVueConvertir() {
     var b = pfMeilleur(d, it);
     if (b) opts += '<option value="' + it.c + '"' + (CV.rmItem === it.c ? ' selected' : '') + '>' + esc(pfLib(it)) + ' · ' + esc(pfAff(it, b.v)) + '</option>';
   });
+  // 1RM estimé depuis une série (table NSCA)
+  h += '<div class="carte pf-cv" id="cv-est"><div class="etiquette"><span>1RM estimé</span><span class="valeur">depuis une série</span></div>' +
+    '<div class="pf-deux"><input type="text" id="cv-ec" inputmode="decimal" autocomplete="off" aria-label="Charge de la série en kg" placeholder="Charge (kg)" value="' + esc(CV.estC) + '">' +
+    '<input type="text" id="cv-er" inputmode="numeric" autocomplete="off" aria-label="Répétitions faites" placeholder="Reps (1 à 10)" value="' + esc(CV.estR) + '"></div>' +
+    '<p class="pf-est" id="cv-eres" aria-live="polite"></p>' +
+    '<table class="pf-tab pf-cvt"><thead><tr><th>Reps</th><th>% du 1RM</th><th>Charge</th></tr></thead><tbody id="cv-ert"></tbody></table>' +
+    '<p class="note">Table NSCA : 1RM = charge ÷ % des reps faites. Fiable jusqu\'à 10 reps, sur une série faite à fond.</p></div>';
   h += '<div class="carte pf-cv" id="cv-charges"><div class="etiquette"><span>Charges</span><span class="valeur">% de ton 1RM</span></div>' +
     (opts ? '<select id="cv-ri" aria-label="Record"><option value="">Un de mes records…</option>' + opts + '</select>' : '') +
     '<input type="text" id="cv-r" inputmode="decimal" autocomplete="off" aria-label="1RM en kg" placeholder="1RM en kg, ex. 100" value="' + esc(CV.rm) + '">' +
@@ -1486,8 +1573,39 @@ function pfMajCharges() {
     return '<tr class="' + (x.perso ? 'perso' : x.p === 100 ? 'ref' : '') + '"><td>' + pfFr(x.p, 1) + ' %</td><td>' + pfFr(Math.round(base * x.p / 100 * 2) / 2, 1) + ' kg</td></tr>';
   }).join('');
 }
+/** Zones Z1 à Z6 : allure = VC ÷ % de la limite, à la seconde près ; vitesse au dixième (comme « Tests & Zones »). */
+function pfMajZones() {
+  CV.zvc = $('cv-z').value;
+  var vc = pfLireAllure(CV.zvc), niv = CV.zniv || memo('indar_zniv') || 'Moyen';
+  if (!(vc >= 120 && vc <= 900)) { pfVideTab('cv-zt', 3, CV.zvc ? 'Allure non reconnue (ex. 4:45).' : 'Tape ta VC ou touche « Ma VC ».'); return; }
+  var z23 = PF_NIVEAUX.filter(function (x) { return x[0] === niv; })[0][1], lim = [50, z23, 90, 105, 150], kmh = 3600 / vc;
+  var al = function (p) { return pfAllure(vc / (p / 100)); }, vi = function (p) { return (Math.round(kmh * p / 10) / 10).toFixed(1).replace('.', ','); };
+  $('cv-zt').innerHTML = PF_ZONES.map(function (z, i) {
+    var bas = i ? lim[i - 1] : null, haut = i < 5 ? lim[i] : null;
+    var a = bas === null ? '> ' + al(haut) : haut === null ? '< ' + al(bas) : al(bas) + ' – ' + al(haut);
+    var v = bas === null ? '< ' + vi(haut) : haut === null ? '> ' + vi(bas) : vi(bas) + ' – ' + vi(haut);
+    return '<tr><td><b>' + z[0] + '</b> ' + z[1] + '</td><td>' + a + '</td><td>' + v + '</td></tr>';
+  }).join('');
+}
+/** 1RM estimé : charge ÷ % NSCA des reps faites, au demi-kilo ; puis la charge possible pour 1 à 10 reps. */
+function pfMajEstime() {
+  CV.estC = $('cv-ec').value; CV.estR = $('cv-er').value;
+  var c = pfLireNombre(CV.estC), r = pfLireNombre(CV.estR), res = $('cv-eres');
+  if (!(c > 0 && c <= 500) || !(r >= 1 && r <= 10 && r === Math.round(r))) {
+    res.innerHTML = '';
+    pfVideTab('cv-ert', 3, CV.estC || CV.estR ? (c > 0 ? 'De 1 à 10 répétitions.' : 'Charge non reconnue.') : 'Tape la charge et les reps d\'une série faite à fond.');
+    return;
+  }
+  var rm = Math.round(c / (PF_NSCA[r - 1] / 100) * 2) / 2;
+  res.innerHTML = '1RM estimé : <b>' + pfFr(rm, 1) + ' kg</b> <button type="button" class="lien" data-cvrm="' + rm + '">Voir les %</button>';
+  $('cv-ert').innerHTML = PF_NSCA.map(function (p, i) {
+    return '<tr class="' + (i + 1 === r ? 'ref' : '') + '"><td>' + (i + 1) + '</td><td>' + p + ' %</td><td>' + pfFr(Math.round(rm * p / 100 * 2) / 2, 1) + ' kg</td></tr>';
+  }).join('');
+}
 function pfBrancherConvertir() {
   $('cv-c').oninput = pfMajCourse; $('cv-cp').oninput = pfMajCourse;
+  $('cv-z').oninput = pfMajZones;
+  $('cv-ec').oninput = pfMajEstime; $('cv-er').oninput = pfMajEstime;
   $('cv-e').oninput = pfMajErgo; $('cv-ep').oninput = pfMajErgo;
   $('cv-r').oninput = function () { CV.rmItem = ''; if ($('cv-ri')) $('cv-ri').value = ''; pfMajCharges(); };
   $('cv-rp').oninput = pfMajCharges;
@@ -1497,7 +1615,7 @@ function pfBrancherConvertir() {
     if (b) { $('cv-r').value = pfFr(b.v, 1); }
     pfMajCharges();
   };
-  pfMajCourse(); pfMajErgo(); pfMajCharges();
+  pfMajCourse(); pfMajZones(); pfMajErgo(); pfMajEstime(); pfMajCharges();
 }
 function pfCharges(c) {
   var it = pfIt(PF.d.cat, c), b = it ? pfMeilleur(PF.d, it) : null;
@@ -1556,7 +1674,9 @@ function pfBrancher() {
   });
   $('vue-perfs').addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (!b || !PF.d && !b.hasAttribute('data-cvm') && !b.hasAttribute('data-cvb')) return;
+    if (!b) return;
+    // Sans les données du classeur, seuls les convertisseurs répondent (lien de groupe sans code).
+    if (!PF.d && !Array.prototype.some.call(b.attributes, function (x) { return /^data-cv/.test(x.name); })) return;
     if (b.hasAttribute('data-q')) { pfFeuilleQualite(b.getAttribute('data-q')); return; }
     if (b.hasAttribute('data-cible')) { var a = PF.d.ath = PF.d.ath || {}; a.cible = b.getAttribute('data-cible'); rendrePerfs(); pfPlanifier(); return; }
     if (b.hasAttribute('data-profil')) { PF.fv = { t: 'profil' }; pfOuvrir(pfHaut('Ton profil') + pfFormProfil(false)); return; }
@@ -1571,7 +1691,16 @@ function pfBrancher() {
     if (b.hasAttribute('data-ranger')) { pfRanger(b.getAttribute('data-ranger')); return; }
     if (b.hasAttribute('data-cvm')) { CV.mode = b.getAttribute('data-cvm'); CV.course = ''; rendrePerfs(); $('cv-c').focus(); return; }
     if (b.hasAttribute('data-cvb')) { var nb = Number(b.getAttribute('data-cvb')), base = pfLireAllure(CV.ergo); CV.ergo = base > 0 ? pfTemps(base * nb / CV.ergoBase) : ''; CV.ergoBase = nb; rendrePerfs(); return; }
-    if (b.hasAttribute('data-cvvc')) { CV.mode = 'kmh'; CV.course = pfFr(Number(b.getAttribute('data-cvvc')), 2); rendrePerfs(); return; }
+    if (b.hasAttribute('data-cvvc')) { CV.mode = 'allure'; CV.course = pfAllure(Number(b.getAttribute('data-cvvc'))); rendrePerfs(); return; }
+    if (b.hasAttribute('data-cvz')) { CV.zvc = pfAllure(Number(b.getAttribute('data-cvz'))); $('cv-z').value = CV.zvc; pfMajZones(); return; }
+    if (b.hasAttribute('data-cvn')) {
+      CV.zniv = b.getAttribute('data-cvn'); memo('indar_zniv', CV.zniv);
+      Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      pfMajZones(); return;
+    }
+    if (b.hasAttribute('data-cvrm')) { CV.rmItem = ''; CV.rm = pfFr(Number(b.getAttribute('data-cvrm')), 1); $('cv-r').value = CV.rm; if ($('cv-ri')) $('cv-ri').value = ''; pfMajCharges();
+      var ch = $('cv-charges'); if (ch) window.scrollTo(0, Math.max(0, ch.getBoundingClientRect().top + window.scrollY - 70)); return; }
+    if (b.hasAttribute('data-rappel-voir')) { PF.rappelVoir = !PF.rappelVoir; rendrePerfs(); return; }
     if (b.hasAttribute('data-cve')) { CV.ergo = pfTemps(Number(b.getAttribute('data-cve'))); rendrePerfs(); }
   });
 }
@@ -1588,14 +1717,42 @@ function pfDonneesCoach(id) {
   var a = P.ath[id] || {};
   return { cat: P.cat, rec: a.rec || [], ath: a.ath || null, coach: a.coach || null };
 }
+/** Rappel des 6 mois d'un athlète, vu du coach (onglet Coach). */
+function pfRappelCoach(id) {
+  var P = COACH.d && COACH.d.perfs;
+  return P && P.rappels ? P.rappels[id] || null : null;
+}
+function pfRappelTexte(r) {
+  return [[r.sans.length, 'sans note'], [r.ressenti.length, 'au ressenti, à mesurer'], [r.vieux.length, 'à retester']].filter(function (x) { return x[0]; })
+    .map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ');
+}
+/** Étiquette « Spectre » dans Coach › Bilans : rappel en cours, sur la semaine en cours seulement. */
+function pfSpectreDu(id, sem) { var r = pfRappelCoach(id); return !!(r && r.du && sem === semaineBilan()); }
+function pfPuceSpectre(id, sem) { return pfSpectreDu(id, sem) ? '<span class="b-al b-spectre">Spectre</span>' : ''; }
+function pfBlocSpectreBilan(b) {
+  if (!pfSpectreDu(b.ath, b.sem)) return '';
+  var r = pfRappelCoach(b.ath);
+  return '<button type="button" class="b-charge b-spectre-bloc" id="b-spectre"><span><b>Spectre à mettre à jour</b> · ' +
+    (r.depuis ? 'pas touché depuis le ' + ddmm(r.depuis) + '/' + r.depuis.slice(2, 4) : 'jamais rempli') + '<br><small>' + esc(pfRappelTexte(r)) + '</small></span><span class="chev">›</span></button>';
+}
+/** Rappel dans le bilan de la semaine de l'athlète (questionnaire). */
+function pfRappelBilan() {
+  if (!(CTX && CTX.mode === 'perso' && CTX.perfsRappel && perfsOuvertes())) return '';
+  var r = CTX.perfsRappel, l = [[r.sans, 'sans note'], [r.ressenti, 'au ressenti, à mesurer'], [r.vieux, 'à retester']].filter(function (x) { return x[0]; })
+    .map(function (x) { return x[0] + ' ' + x[1]; }).join(', ');
+  return '<div class="carte pf-rappel b-rappel"><div class="etiquette">Rappel : ton spectre</div><p class="note" style="margin:0">' +
+    (r.depuis ? 'Pas mis à jour depuis plus de 6 mois' : 'Pas encore rempli') + ' (' + esc(l) + '). Après ce bilan, prends 5 minutes dans l\'onglet Perfs.</p></div>';
+}
 function pfFicheCoach(id) {
   var P = COACH.d && COACH.d.perfs;
   if (P && P.ouverts && P.ouverts.indexOf(id) === -1) return ''; // Perfs pas encore ouvert pour cet athlète
   var d = pfDonneesCoach(id);
   if (!d) return '';
-  if (!d.rec.length && !d.ath && !d.coach) return '<h3>Spectre</h3><p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>';
+  var rp = pfRappelCoach(id), ligneRappel = !rp ? '' : rp.du ? '<p class="note pf-rappel-coach"><b>Rappel en cours</b> · ' + esc(pfRappelTexte(rp)) + '.</p>'
+    : '<p class="note">Prochain rappel du spectre : le ' + ddmm(rp.prochain) + '/' + rp.prochain.slice(0, 4) + '.</p>';
+  if (!d.rec.length && !d.ath && !d.coach) return '<h3>Spectre</h3><p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>' + ligneRappel;
   var notes = pfNotes(d), cible = pfCible(d), prof = d.ath || {};
-  var h = '<h3>Spectre</h3><div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
+  var h = '<h3>Spectre</h3>' + ligneRappel + '<div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
   h += '<p class="note" style="margin-top:0">Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
     (prof.pdc ? ', ' + pfFr(prof.pdc, 1) + ' kg' : ', poids de corps non indiqué') : 'profil non indiqué') + (prof.maj ? ' · bilan du ' + ddmm(prof.maj) : '') + '.</p>';
   d.cat.familles.forEach(function (f) {
@@ -1842,7 +1999,7 @@ function appliquerContexte(c) {
   }
   // Onglet Perfs ouvert ou fermé par le coach depuis la dernière ouverture de l'appli
   var avant = perfsOuvertes();
-  if (CTX.mode === 'perso') CTX.perfs = !!c.perfs;
+  if (CTX.mode === 'perso') { CTX.perfs = !!c.perfs; CTX.perfsRappel = c.perfsRappel || null; pfMajPoint(); }
   else if (c.athletes) CTX.athletes.forEach(function (x) { var n = c.athletes.filter(function (y) { return y.id === x.id; })[0]; x.perfs = !!(n && n.perfs); });
   if (etat.id && perfsOuvertes() !== avant) {
     majOnglets();
@@ -2538,7 +2695,8 @@ function coachBilans() {
   h += groupeBilans('À répondre', t.faire) + groupeBilans(t.faits.length && t.faits.every(function (x) { return x.b.arch; }) ? 'Archivé' : 'Répondu', t.faits);
   if (t.manque.length) {
     h += '<div class="tete-groupe">Pas encore reçu<span>' + t.manque.length + '</span></div><ul class="liste">' + t.manque.map(function (s) {
-      return '<li class="lig"><div class="g"><div class="t">' + esc(s.nom) + '</div></div>' + boutonWa(s, 'Relancer', 'b-mini') + '</li>';
+      return '<li class="lig"><div class="g"><div class="t">' + esc(s.nom) + '</div>' + (pfSpectreDu(s.id, sem) ? '<div class="b-als">' + pfPuceSpectre(s.id, sem) + '</div>' : '') +
+        '</div>' + boutonWa(s, 'Relancer', 'b-mini') + '</li>';
     }).join('') + '</ul>';
   }
   return h;
@@ -2549,7 +2707,8 @@ function groupeBilans(titre, liste) {
   return '<div class="tete-groupe">' + titre + '<span>' + liste.length + '</span></div>' + liste.map(function (x) {
     var b = x.b;
     return '<button type="button" class="b-lig" data-b="' + esc(b.id) + '"><span class="g"><span class="t">' + esc(b.nom) + '</span>' +
-      (x.al.length ? '<span class="b-als">' + puces(x.al.slice(0, 2)) + (x.al.length > 2 ? '<span class="b-al">+' + (x.al.length - 2) + '</span>' : '') + '</span>' : '') + '</span>' +
+      ((x.al.length || pfSpectreDu(b.ath, b.sem)) ? '<span class="b-als">' + puces(x.al.slice(0, 2)) + (x.al.length > 2 ? '<span class="b-al">+' + (x.al.length - 2) + '</span>' : '') +
+        pfPuceSpectre(b.ath, b.sem) + '</span>' : '') + '</span>' +
       B_NOTES.map(function (n) { return '<span class="b-n ' + niveauNote(n[0], b[n[0]]) + '" aria-label="' + n[2] + ' ' + b[n[0]] + ' sur 10">' + nf(b[n[0]]) + '</span>'; }).join('') + '</button>';
   }).join('');
 }
@@ -2593,6 +2752,7 @@ function ficheBilan(el, b) {
   if (al.length) h += '<div class="b-als" style="margin-top:8px">' + puces(al) + '</div>';
   h += '<div class="b-notes">' + B_NOTES.map(function (n) { return ligneNote(b, n); }).join('') + '<p class="an-pied">Barres : ses 8 dernières semaines. RPE élevé = semaine dure ; ailleurs, plus c\'est haut, mieux c\'est.</p></div>';
   h += chargeSemaine(b);
+  h += pfBlocSpectreBilan(b); // rappel du spectre (6 mois)
   B_TEXTES.forEach(function (q) {
     var t = String(b[q[0]] || '').trim();
     if (!t || B_RIEN.test(t)) { vides.push(q[1].toLowerCase()); return; }
@@ -2610,6 +2770,11 @@ function ficheBilan(el, b) {
   el.innerHTML = h;
   $('b-retour').onclick = fermerCouche;
   $('b-rep').onclick = function () { marquerRepondu(b, !b.rep); };
+  if ($('b-spectre')) $('b-spectre').onclick = function () {
+    if (!COACH.d.athletes.some(function (x) { return x.id === b.ath; })) return;
+    COACH.fiche = b.ath; ouvrirCouche('fiche'); rendreCoach(); var sp = document.querySelector('#vue-coach .pf-radar');
+    if (sp) window.scrollTo(0, Math.max(0, sp.getBoundingClientRect().top + window.scrollY - 120)); else window.scrollTo(0, 0);
+  };
   if ($('b-charge')) $('b-charge').onclick = function () {
     if (!COACH.d.athletes.some(function (x) { return x.id === b.ath; })) return;
     COACH.fiche = b.ath; ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0);
@@ -2735,6 +2900,7 @@ function dessinerBilan() {
   el.innerHTML = '<button type="button" class="retour" id="bil-retour">‹ Retour</button>' +
     '<p class="sous" style="margin:0 0 4px"><b>Semaine du ' + semaineTxt(CTX.bilan.sem) + '</b></p>' +
     '<p class="note" style="margin:0">' + (ses.length ? 'Déjà noté par toi : ' + pl(ses.length, 'séance') + ', ' + nf(ua) + ' UA.' : 'Aucune séance notée cette semaine.') + '</p>' +
+    pfRappelBilan() +
     BIL_NOTES.map(function (n) {
       var b = '';
       for (var i = 1; i <= 10; i++) b += '<button type="button" data-n="' + n[0] + '" data-v="' + i + '" aria-pressed="false">' + i + '</button>';
