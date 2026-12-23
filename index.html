@@ -332,6 +332,19 @@
   .pf-rts td, .pf-rts th { text-align: right; }
   .pf-rts td:first-child, .pf-rts th:first-child { text-align: left; }
   #cv-erpe { margin-bottom: 2px; }
+  /* v4.3 : plusieurs spectres par athlète, vue Coach › Spectres */
+  .segments.cinq { gap: 2px; padding: 3px; }
+  .segments.cinq button { font-size: 12.5px; padding: 0 1px; letter-spacing: -.1px; }
+  .pf-msp, .pf-spf { margin: 0 0 10px; }
+  .pf-vsp { margin: 6px 0 2px; }
+  .pf-vsp button { min-height: 32px; font-size: 13.5px; }
+  .pf-cs { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-bottom: 1px solid #ecebe5; background: none; padding: 8px 2px; cursor: pointer; color: inherit; font: inherit; }
+  .pf-cs-r { flex: 0 0 72px; line-height: 0; }
+  .pf-cs .g { flex: 1; min-width: 0; }
+  .pf-cs .t { display: block; font-size: 15.5px; font-weight: 700; }
+  .pf-cs .t .b-al { vertical-align: 2px; margin-left: 4px; }
+  .pf-cs .s { display: block; font-size: 12.5px; color: var(--mut); line-height: 1.35; margin-top: 1px; }
+  .pf-cs .s b { color: var(--txt); }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -788,12 +801,13 @@ function carteAnalyse(a, cle, mx, coach) {
 <script>
 /*
  * Onglet Perfs : spectre (qualités notées de 0 à 10), records par famille, convertisseurs.
- * Trois spectres : CrossFit (14 qualités), HYROX (14) et Hybrid (8, pour tout le monde). Le coach choisit celui de chaque athlète.
+ * Trois spectres : CrossFit (14 qualités), HYROX (14) et Hybrid (8, pour tout le monde). Le coach choisit ceux de chaque athlète
+ * (un ou plusieurs) ; l'athlète passe de l'un à l'autre. L'onglet Coach a une vue Spectres de tous les athlètes.
  * Le classeur garde les chiffres bruts (records, aisance, phrases, notes du coach) ; les notes se calculent ici,
  * avec le barème envoyé par le classeur (onglet « Spectre : barème »).
  */
 var PF = { d: null, charge: false, erreur: '', demande: 0, quand: 0, perime: false, vue: 'spectre', fam: 0, ouvert: '', suppr: '',
-  fv: null, aSauver: false, enCours: false, minuteur: 0, msg: '', envoi: false };
+  fv: null, aSauver: false, enCours: false, minuteur: 0, msg: '', envoi: false, sp: '', vueC: {} };
 var CV = { mode: 'kmh', course: '', coursePerso: '110', ergo: '', ergoBase: 500, ergoPerso: '110', rm: '', rmItem: '', rmPerso: '',
   zvc: '', zniv: '', estC: '', estR: '', estP: '10' };
 /** 1RM estimé : table RTS (Mike Tuchscherer), % du 1RM selon les reps faites (lignes, 1 à 12) et le RPE de la série (colonnes). */
@@ -1036,10 +1050,12 @@ function assurerPerfs(force) {
 /** Réponse du classeur. Le bilan en cours de modification (aisance pas encore enregistrée) reste celui du téléphone. */
 function pfRecevoir(d, complet) {
   var garde = PF.d && (PF.aSauver || PF.enCours) ? PF.d.ath : null;
-  var sp = d.spectre || (PF.d && PF.d.spectre) || 'crossfit', cat = d.cat ? pfVue(d.cat, sp) : null;
-  if (complet || !PF.d) PF.d = { cat: cat, spectre: sp, rec: d.rec || [], ath: d.ath || null, coach: d.coach || null, rappel: d.rappel || null };
+  var liste = pfListe(d.spectres || d.spectre || (PF.d && PF.d.spectres)), sp = liste.indexOf(PF.sp) !== -1 ? PF.sp : liste[0];
+  var brut = d.cat || (PF.d && PF.d.catBrut) || null, cat = brut ? pfVue(brut, sp) : null;
+  PF.sp = sp;
+  if (complet || !PF.d) PF.d = { cat: cat, catBrut: brut, spectre: sp, spectres: liste, rec: d.rec || [], ath: d.ath || null, coach: d.coach || null, rappel: d.rappel || null };
   else {
-    PF.d.cat = cat || PF.d.cat; PF.d.spectre = sp; PF.d.rec = d.rec || PF.d.rec;
+    PF.d.cat = cat || PF.d.cat; PF.d.catBrut = brut; PF.d.spectre = sp; PF.d.spectres = liste; PF.d.rec = d.rec || PF.d.rec;
     if (d.rappel) PF.d.rappel = d.rappel;
     if (!garde) { PF.d.ath = d.ath || null; PF.d.coach = d.coach || null; }
   }
@@ -1054,6 +1070,24 @@ function pfRecevoir(d, complet) {
   }
   if (etat.onglet === 'perfs') rendrePerfs();
   pfRafraichirFeuille();
+}
+/** Liste de spectres : ['crossfit'], ['crossfit', 'hyrox']… (un texte seul : classeur d'avant). */
+function pfListe(x) { return typeof x === 'string' && x ? [x] : x && x.length ? x.slice() : ['crossfit']; }
+/** L'athlète passe à un autre de ses spectres (Spectre et Records). */
+function pfVoirSpectre(k, sansRendu) {
+  if (!PF.d || !PF.d.catBrut || PF.d.spectres.indexOf(k) === -1) return;
+  PF.sp = PF.d.spectre = k;
+  PF.d.cat = pfVue(PF.d.catBrut, k);
+  PF.fam = 0; PF.ouvert = ''; PF.suppr = '';
+  if (!sansRendu) rendrePerfs();
+}
+/** Choix du spectre affiché, quand l'athlète en a plusieurs. */
+function pfChoixVue(d) {
+  if (!d.spectres || d.spectres.length < 2 || !d.catBrut || !d.catBrut.spectres) return '';
+  return '<div class="chips pf-msp" role="group" aria-label="Spectre affiché">' + d.spectres.map(function (k) {
+    return '<button type="button" data-psp="' + k + '" class="' + (k === d.spectre ? 'on' : '') + '" aria-pressed="' + (k === d.spectre) + '">' +
+      esc(d.catBrut.spectres[k] ? d.catBrut.spectres[k].nom : k) + '</button>';
+  }).join('') + '</div>';
 }
 /** Onglet Perfs ouvert pour l'athlète de l'appli ? Le coach choisit qui (Paramètres › Perfs : athlètes). */
 function perfsOuvertes() {
@@ -1110,12 +1144,17 @@ function rendrePerfs() {
 function pfChoisirVue(v) { PF.vue = v; rendrePerfs(); window.scrollTo(0, 0); if (v !== 'convertir') assurerPerfs(); }
 
 /* ------------------------------------------------------------------ Spectre */
-function pfCible(d) { return (d.ath && d.cat.cibles[d.ath.cible]) ? d.ath.cible : (d.cat.defaut && d.cat.cibles[d.cat.defaut] ? d.cat.defaut : Object.keys(d.cat.cibles)[0]); }
+function pfCible(d) {
+  var a = d.ath || {}, cat = d.cat, ok = function (k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(cat.cibles, k); };
+  if (cat.spectre && a.cibles && ok(a.cibles[cat.spectre])) return a.cibles[cat.spectre];
+  if ((!cat.spectre || !d.spectres || cat.spectre === d.spectres[0]) && ok(a.cible)) return a.cible; // cible du spectre principal (avant le 23/12 au soir)
+  return ok(cat.defaut) ? cat.defaut : Object.keys(cat.cibles)[0];
+}
 
 function pfVueSpectre() {
   var d = PF.d, cat = d.cat, prof = d.ath || {}, notes = pfNotes(d), cible = pfCible(d);
   var notees = cat.qualites.filter(function (q) { return notes[q.c].n !== null; });
-  var h = pfCarteRappel(d);
+  var h = pfChoixVue(d) + pfCarteRappel(d);
   if (!prof.sexe) h += '<div class="carte pf-profil">' + pfFormProfil(true) + '</div>';
   h += '<div class="pf-radar">' + pfRadar(cat, notes, cible) + '</div>';
   h += '<div class="pf-leg"><span><i style="background:' + PF_MOI + '"></i>Mon profil</span><span><i class="pt"></i>Profil cible</span></div>';
@@ -1155,11 +1194,17 @@ function pfCarteRappel(d) {
     '<p class="pf-rappel-n">' + [[r.sans.length, 'sans note'], [r.ressenti.length, 'au ressenti, à mesurer'], [r.vieux.length, 'à retester']].filter(function (x) { return x[0]; })
       .map(function (x) { return '<b>' + x[0] + '</b> ' + x[1]; }).join(' · ') + '</p>';
   if (PF.rappelVoir) {
+    // Une donnée qui n'est pas dans le spectre affiché s'ouvre dans un autre de ses spectres (plusieurs spectres).
+    var vues = [cat].concat((d.spectres || []).filter(function (k) { return k !== d.spectre && d.catBrut; }).map(function (k) { return pfVue(d.catBrut, k); }));
     [['sans', 'Sans note'], ['ressenti', 'Notées au ressenti : à mesurer'], ['vieux', 'À retester']].forEach(function (g) {
       if (!r[g[0]].length) return;
       h += '<div class="pf-rappel-g">' + g[1] + '</div><div class="pf-rappel-l">' + r[g[0]].map(function (c) {
-        var it = pfItVue(cat, c);
-        return it ? '<button type="button" data-q="' + it.q + '">' + esc(it.t === 'p' ? pfQ(cat, it.q).court.replace('|', ' ') + ' · phrase' : pfLib(it)) + '</button>' : '';
+        var v = null, it = null;
+        vues.some(function (x) { it = pfItVue(x, c); v = x; return !!it; });
+        if (!it) return '';
+        var autre = v !== cat;
+        return '<button type="button" data-q="' + it.q + '"' + (autre ? ' data-qsp="' + v.spectre + '"' : '') + '>' +
+          esc((it.t === 'p' ? pfQ(v, it.q).court.replace('|', ' ') + ' · phrase' : pfLib(it)) + (autre ? ' · ' + v.nomSpectre : '')) + '</button>';
       }).join('') + '</div>';
     });
   }
@@ -1248,7 +1293,7 @@ function pfSauver() {
   PF.enCours = true;
   pfEtat('Enregistrement…');
   var a = PF.d.ath || {};
-  api(pfReq('spectre', { d: { sexe: a.sexe || '', pdc: a.pdc || '', cible: a.cible || '', ais: a.ais || {} } })).then(function (r) {
+  api(pfReq('spectre', { d: { sexe: a.sexe || '', pdc: a.pdc || '', cible: a.cible || '', cibles: a.cibles || {}, ais: a.ais || {} } })).then(function (r) {
     PF.enCours = false;
     if (PF.d && PF.d.ath && r && r.ath) PF.d.ath.maj = r.ath.maj;
     if (PF.d && r && r.rappel) { PF.d.rappel = r.rappel; pfMajPoint(); }
@@ -1304,7 +1349,7 @@ function pfVueRecords() {
   var d = PF.d, cat = d.cat, notes = pfNotes(d), autres = pfAutres(d), fams = pfFamilles(cat).concat(autres.length ? ['Autres'] : []);
   if (PF.fam >= fams.length) PF.fam = 0;
   var f = fams[PF.fam], horsSpectre = autres.length && PF.fam === fams.length - 1;
-  var h = '<div class="chips pf-fams">' + fams.map(function (x, i) {
+  var h = pfChoixVue(d) + '<div class="chips pf-fams">' + fams.map(function (x, i) {
     return '<button type="button" data-fam="' + i + '" class="' + (i === PF.fam ? 'on' : '') + '" aria-pressed="' + (i === PF.fam) + '">' + esc(x) + '</button>';
   }).join('') + '</div>';
   h += '<div class="pf-pills">' + cat.qualites.filter(function (q) { return q.fam === f; }).map(function (q) {
@@ -1588,15 +1633,14 @@ function pfVueConvertir() {
     if (b) opts += '<option value="' + it.c + '"' + (CV.rmItem === it.c ? ' selected' : '') + '>' + esc(pfLib(it)) + ' · ' + esc(pfAff(it, b.v)) + '</option>';
   });
   // 1RM estimé depuis une série (table RTS : reps × RPE)
-  h += '<div class="carte pf-cv" id="cv-est"><div class="etiquette"><span>1RM estimé</span><span class="valeur">table RTS</span></div>' +
+  h += '<div class="carte pf-cv" id="cv-est"><div class="etiquette"><span>1RM estimé</span><span class="valeur">depuis une série</span></div>' +
     '<div class="pf-deux"><input type="text" id="cv-ec" inputmode="decimal" autocomplete="off" aria-label="Charge de la série en kg" placeholder="Charge (kg)" value="' + esc(CV.estC) + '">' +
     '<input type="text" id="cv-er" inputmode="numeric" autocomplete="off" aria-label="Répétitions faites" placeholder="Reps (1 à 12)" value="' + esc(CV.estR) + '"></div>' +
     '<label class="etiquette pf-lab" for="cv-erpe">RPE de la série</label><select id="cv-erpe">' + PF_RPE.map(function (r, i) {
       return '<option value="' + r + '"' + (String(r) === String(CV.estP) ? ' selected' : '') + '>RPE ' + pfFr(r, 1) + ' · ' + esc(PF_RPE_TXT[i]) + '</option>';
     }).join('') + '</select>' +
     '<p class="pf-est" id="cv-eres" aria-live="polite"></p>' +
-    '<table class="pf-tab pf-cvt pf-rts"><thead><tr><th>Reps</th><th>RPE 10</th><th>RPE 9</th><th>RPE 8</th></tr></thead><tbody id="cv-ert"></tbody></table>' +
-    '<p class="note">Table RTS (Mike Tuchscherer) : 1RM = charge ÷ % de la table pour tes reps et ton RPE. RPE 10 : plus aucune rep possible, RPE 9 : encore 1, RPE 8 : encore 2. Charges au demi-kilo.</p></div>';
+    '<table class="pf-tab pf-cvt pf-rts"><thead><tr><th>Reps</th><th>RPE 10</th><th>RPE 9</th><th>RPE 8</th></tr></thead><tbody id="cv-ert"></tbody></table></div>';
   h += '<div class="carte pf-cv" id="cv-charges"><div class="etiquette"><span>Charges</span><span class="valeur">% de ton 1RM</span></div>' +
     (opts ? '<select id="cv-ri" aria-label="Record"><option value="">Un de mes records…</option>' + opts + '</select>' : '') +
     '<input type="text" id="cv-r" inputmode="decimal" autocomplete="off" aria-label="1RM en kg" placeholder="1RM en kg, ex. 100" value="' + esc(CV.rm) + '">' +
@@ -1746,8 +1790,21 @@ function pfBrancher() {
     if (!b) return;
     // Sans les données du classeur, seuls les convertisseurs répondent (lien de groupe sans code).
     if (!PF.d && !Array.prototype.some.call(b.attributes, function (x) { return /^data-cv/.test(x.name); })) return;
-    if (b.hasAttribute('data-q')) { pfFeuilleQualite(b.getAttribute('data-q')); return; }
-    if (b.hasAttribute('data-cible')) { var a = PF.d.ath = PF.d.ath || {}; a.cible = b.getAttribute('data-cible'); rendrePerfs(); pfPlanifier(); return; }
+    if (b.hasAttribute('data-q')) {
+      var qsp = b.getAttribute('data-qsp');
+      if (qsp && qsp !== PF.d.spectre) pfVoirSpectre(qsp, true); // donnée du rappel dans un autre de ses spectres
+      pfFeuilleQualite(b.getAttribute('data-q'));
+      if (qsp) rendrePerfs();
+      return;
+    }
+    if (b.hasAttribute('data-cible')) {
+      var a = PF.d.ath = PF.d.ath || {}, kc = b.getAttribute('data-cible');
+      a.cibles = a.cibles || {};
+      a.cibles[PF.d.spectre] = kc;
+      if (PF.d.spectre === PF.d.spectres[0]) a.cible = kc;
+      rendrePerfs(); pfPlanifier(); return;
+    }
+    if (b.hasAttribute('data-psp')) { pfVoirSpectre(b.getAttribute('data-psp')); return; }
     if (b.hasAttribute('data-profil')) { PF.fv = { t: 'profil' }; pfOuvrir(pfHaut('Ton profil') + pfFormProfil(false)); return; }
     if (b.hasAttribute('data-sexe')) { pfChoisirSexe(b); return; }
     if (b.hasAttribute('data-profil-ok')) { pfEnregistrerProfil(); return; }
@@ -1780,46 +1837,145 @@ function pfChoisirSexe(b) {
 }
 
 /* ------------------------------------------------------------------ Onglet Coach : spectre et records de l'athlète */
-function pfSpectreAth(id) {
+/** Spectres d'un athlète vus du coach (liste) et spectre affiché dans sa fiche. */
+function pfSpectresAth(id) {
   var P = COACH.d && COACH.d.perfs;
-  return (P && P.spectres && P.spectres[id]) || 'crossfit';
+  return pfListe(P && P.spectres ? P.spectres[id] : null);
 }
-function pfDonneesCoach(id) {
+function pfSpCoach(id) {
+  var l = pfSpectresAth(id), v = PF.vueC[id];
+  return v && l.indexOf(v) !== -1 ? v : l[0];
+}
+function pfDonneesCoach(id, sp) {
   var P = COACH.d && COACH.d.perfs;
   if (!P) return null;
-  var a = P.ath[id] || {}, sp = pfSpectreAth(id);
-  return { cat: pfVue(P.cat, sp), spectre: sp, rec: a.rec || [], ath: a.ath || null, coach: a.coach || null };
+  var a = P.ath[id] || {};
+  sp = sp || pfSpCoach(id);
+  return { cat: pfVue(P.cat, sp), spectre: sp, spectres: pfSpectresAth(id), rec: a.rec || [], ath: a.ath || null, coach: a.coach || null };
 }
-/** Choix du spectre de l'athlète (CrossFit, HYROX, Hybrid), en haut de son bloc Spectre. */
+function pfNomsSpectres(l) {
+  var P = COACH.d && COACH.d.perfs, S = P && P.cat && P.cat.spectres;
+  return l.map(function (k) { return S && S[k] ? S[k].nom : k; }).join(' · ');
+}
+/** Spectres auxquels l'athlète a accès : un bouton par spectre, à cocher ou décocher (au moins un). */
 function pfChoixSpectre(id) {
   var P = COACH.d && COACH.d.perfs;
   if (!P || !P.cat || !P.cat.spectres) return '';
-  var sp = pfSpectreAth(id);
-  return '<div class="chips pf-spectres" role="group" aria-label="Spectre de l\'athlète">' + Object.keys(P.cat.spectres).map(function (k) {
-    return '<button type="button" data-cspectre="' + k + '" class="' + (k === sp ? 'on' : '') + '" aria-pressed="' + (k === sp) + '">' + esc(P.cat.spectres[k].nom) + '</button>';
-  }).join('') + '</div><p class="note" id="pf-sp-etat" aria-live="polite" style="margin-top:0">' +
-    esc(PF.spMsg || 'Le spectre que l\'athlète voit dans son onglet Perfs. Ses records et ses notes restent gardés si tu en changes.') + '</p>';
+  var l = pfSpectresAth(id);
+  return '<div class="etiquette pf-lab">Ses spectres</div><div class="chips pf-spectres" role="group" aria-label="Spectres auxquels l\'athlète a accès">' +
+    Object.keys(P.cat.spectres).map(function (k) {
+      var on = l.indexOf(k) !== -1;
+      return '<button type="button" data-cspectre="' + k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(P.cat.spectres[k].nom) + '</button>';
+    }).join('') + '</div><p class="note" id="pf-sp-etat" aria-live="polite" style="margin-top:0">' +
+    esc(PF.spMsg || 'Touche pour donner ou retirer un spectre. Ses records et ses notes restent gardés.') + '</p>';
+}
+/** Spectre affiché, quand l'athlète en a plusieurs. */
+function pfChoixVueCoach(id) {
+  var P = COACH.d && COACH.d.perfs, l = pfSpectresAth(id), sp = pfSpCoach(id);
+  if (!P || !P.cat || !P.cat.spectres || l.length < 2) return '';
+  return '<div class="segments pf-vsp">' + l.map(function (k) {
+    return '<button type="button" data-cvue="' + k + '" class="' + (k === sp ? 'on' : '') + '">' + esc(P.cat.spectres[k].nom) + '</button>';
+  }).join('') + '</div>';
 }
 function pfChoisirSpectre(id, k, apres) {
   var P = COACH.d && COACH.d.perfs;
-  if (!P || PF.envoi || pfSpectreAth(id) === k) return;
+  if (!P || PF.envoi) return;
+  var l = pfSpectresAth(id).slice(), i = l.indexOf(k), x = $('pf-sp-etat');
+  if (i !== -1 && l.length === 1) { if (x) x.textContent = 'Il faut au moins un spectre : coche l\'autre avant de retirer celui-ci.'; return; }
+  if (i === -1) l.push(k); else l.splice(i, 1);
   PF.envoi = true;
-  var el = $('pf-sp-etat');
-  if (el) el.textContent = 'Enregistrement…';
-  api({ action: 'coachChoixSpectre', cle: CTX.cle, code: COACH.code, id: id, spectre: k }).then(function (r) {
+  if (x) x.textContent = 'Enregistrement…';
+  api({ action: 'coachChoixSpectre', cle: CTX.cle, code: COACH.code, id: id, spectres: l, spectre: l[0] }).then(function (r) {
     PF.envoi = false;
     P.spectres = P.spectres || {};
-    P.spectres[id] = r.spectre;
+    P.spectres[id] = pfListe(r.spectres || r.spectre);
     if (r.rappel && P.rappels) P.rappels[id] = r.rappel;
+    if (i === -1) PF.vueC[id] = k; // spectre ajouté : affiché tout de suite
     PF.perime = true; // l'onglet Perfs du coach (s'il s'agit de lui) se recharge
-    PF.spMsg = 'Spectre ' + P.cat.spectres[r.spectre].nom + ' enregistré ✓';
+    PF.spMsg = 'Enregistré ✓ : ' + pfNomsSpectres(P.spectres[id]) + '.';
     apres();
     PF.spMsg = '';
   }, function (e) {
     PF.envoi = false;
-    var x = $('pf-sp-etat');
-    if (x) x.textContent = messageErreur(e);
+    var y = $('pf-sp-etat');
+    if (y) y.textContent = messageErreur(e);
   });
+}
+/** Boutons du bloc Spectre d'une fiche (qualités, spectres de l'athlète, spectre affiché). */
+function pfBrancherFicheCoach(el, a, redessiner) {
+  Array.prototype.forEach.call(el.querySelectorAll('[data-cq]'), function (b) { b.onclick = function () { pfFeuilleCoach(a.id, b.getAttribute('data-cq')); }; });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-cspectre]'), function (b) {
+    b.onclick = function () { pfChoisirSpectre(a.id, b.getAttribute('data-cspectre'), redessiner); };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-cvue]'), function (b) {
+    b.onclick = function () { PF.vueC[a.id] = b.getAttribute('data-cvue'); redessiner(); };
+  });
+}
+/** Page Spectre d'un athlète (onglet Coach › Spectres) : son spectre en grand, ses notes et ses records, sans le reste de sa fiche. */
+function pfPageSpectre(el, a) {
+  var h = '<button type="button" class="retour" id="fiche-retour">‹ Spectres</button>' +
+    '<h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2>' + (a.prog ? '<p class="note" style="margin:0 0 4px">' + esc(a.prog) + '</p>' : '') +
+    pfFicheCoach(a.id, true) +
+    '<button type="button" class="secondaire" id="fiche-complete" style="margin-top:14px">Sa fiche complète (séances, charge)</button>';
+  el.innerHTML = h;
+  pfBrancherFicheCoach(el, a, function () { pfPageSpectre(el, a); });
+  $('fiche-retour').onclick = fermerCouche;
+  $('fiche-complete').onclick = function () { COACH.ficheSp = false; rendreCoach(); window.scrollTo(0, 0); };
+}
+/** Petit radar (vue d'ensemble) : grille, cible en pointillé, profil de l'athlète ; sans libellés. */
+function pfRadarMini(cat, notes, cible) {
+  var Q = cat.qualites, N = Q.length, C = 40, R = 34;
+  function pt(i, v) { var g = Math.PI * 2 * i / N - Math.PI / 2, r = R * v / 10; return [C + r * Math.cos(g), C + r * Math.sin(g)]; }
+  function poly(vals) { return vals.map(function (v, i) { var p = pt(i, v); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+  var s = '<polygon points="' + poly(Q.map(function () { return 10; })) + '" fill="#f6f5f1" stroke="#dcdad2" stroke-width="1"/>' +
+    '<polygon points="' + poly(Q.map(function () { return 5; })) + '" fill="none" stroke="#e4e2db" stroke-width="1"/>';
+  var c = cat.cibles[cible];
+  if (c) s += '<polygon points="' + poly(Q.map(function (q) { return c.n[q.c] || 0; })) + '" fill="none" stroke="' + PF_CIBLE + '" stroke-width="1.4" stroke-dasharray="3 2.5"/>';
+  if (Q.some(function (q) { return notes[q.c].n !== null; })) {
+    s += '<polygon points="' + poly(Q.map(function (q) { var n = notes[q.c].n; return n === null ? 0 : Math.max(0, Math.min(10, n)); })) +
+      '" fill="rgba(34,67,107,.28)" stroke="' + PF_MOI + '" stroke-width="1.8" stroke-linejoin="round"/>';
+  }
+  return '<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">' + s + '</svg>';
+}
+/** Carte d'un athlète dans la vue Spectres : petit radar, spectres, qualités notées, priorités, rappel. */
+function pfCarteSpectre(a, filtre) {
+  var sp = filtre || pfSpCoach(a.id), d = pfDonneesCoach(a.id, sp), cat = d.cat, notes = pfNotes(d), cible = pfCible(d), rp = pfRappelCoach(a.id);
+  var notees = cat.qualites.filter(function (q) { return notes[q.c].n !== null; });
+  var prios = notees.map(function (q) { return { q: q, e: (cat.cibles[cible].n[q.c] || 0) - notes[q.c].n }; }).filter(function (x) { return x.e > 0.05; })
+    .sort(function (x, y) { return y.e - x.e; }).slice(0, 2);
+  var l = d.spectres, noms = l.map(function (k) {
+    var nom = esc(COACH.d.perfs.cat.spectres && COACH.d.perfs.cat.spectres[k] ? COACH.d.perfs.cat.spectres[k].nom : k);
+    return l.length > 1 && k === sp ? '<b>' + nom + '</b>' : nom;
+  }).join(' · ');
+  var detail = !notees.length ? 'Rien de noté pour l\'instant' : prios.length ? 'À travailler : ' + esc(prios.map(function (x) { return x.q.nom; }).join(', '))
+    : 'Au niveau de la cible ' + esc(cat.cibles[cible].nom);
+  return '<button type="button" class="pf-cs" data-sid="' + esc(a.id) + '"><span class="pf-cs-r">' + pfRadarMini(cat, notes, cible) + '</span>' +
+    '<span class="g"><span class="t">' + esc(a.nom) + (rp && rp.du ? ' <span class="b-al b-spectre">Rappel</span>' : '') + '</span>' +
+    '<span class="s">' + noms + ' · ' + notees.length + '/' + cat.qualites.length + ' notées</span><span class="s">' + detail + '</span></span><span class="chev">›</span></button>';
+}
+/** Onglet Coach › Spectres : les spectres de tous les athlètes d'un coup d'œil. */
+function pfCoachSpectres() {
+  var P = COACH.d.perfs, S = P.cat && P.cat.spectres, tous = COACH.d.athletes.slice().sort(function (x, y) { return x.nom.localeCompare(y.nom, 'fr'); });
+  var ouverts = tous.filter(function (a) { return (P.ouverts || []).indexOf(a.id) !== -1; }), fermes = tous.filter(function (a) { return ouverts.indexOf(a) === -1; });
+  var utilises = S ? Object.keys(S).filter(function (k) { return ouverts.some(function (a) { return pfSpectresAth(a.id).indexOf(k) !== -1; }); }) : [];
+  var f = COACH.spf && utilises.indexOf(COACH.spf) !== -1 ? COACH.spf : '';
+  var liste = ouverts.filter(function (a) { return !f || pfSpectresAth(a.id).indexOf(f) !== -1; });
+  var du = function (a) { var r = pfRappelCoach(a.id); return r && r.du ? 0 : 1; };
+  liste.sort(function (x, y) { return du(x) - du(y) || x.nom.localeCompare(y.nom, 'fr'); });
+  var nRappels = ouverts.filter(function (a) { return !du(a); }).length;
+  var h = utilises.length > 1 ? '<div class="chips pf-spf" role="group" aria-label="Spectre affiché">' + [''].concat(utilises).map(function (k) {
+    return '<button type="button" data-spf="' + k + '" class="' + (k === f ? 'on' : '') + '" aria-pressed="' + (k === f) + '">' + esc(k ? S[k].nom : 'Tous') + '</button>';
+  }).join('') + '</div>' : '';
+  h += '<p class="note" style="margin:0 0 8px">' + pl(ouverts.length, 'athlète') + ' avec l\'onglet Perfs' + (nRappels ? ' · ' + nRappels + ' rappel' + (nRappels > 1 ? 's' : '') + ' en cours' : '') +
+    '. Touche un athlète pour son spectre en grand.</p>';
+  h += liste.length ? liste.map(function (a) { return pfCarteSpectre(a, f); }).join('') : '<p class="vide">Aucun athlète avec ce spectre.</p>';
+  if (fermes.length) {
+    h += '<div class="tete-groupe"><div>Perfs pas encore ouvert</div><span>' + fermes.length + '</span></div>' + fermes.map(function (a) {
+      return '<button type="button" class="ath" data-sid="' + esc(a.id) + '"><span class="g"><span class="t">' + esc(a.nom) + '</span><span class="s">' +
+        esc(pfNomsSpectres(pfSpectresAth(a.id))) + '</span></span><span class="chev">›</span></button>';
+    }).join('') + '<p class="note">Leurs spectres se choisissent déjà ; ils verront l\'onglet Perfs quand tu l\'ouvriras (Paramètres › Perfs : athlètes).</p>';
+  }
+  return h;
 }
 /** Rappel des 6 mois d'un athlète, vu du coach (onglet Coach). */
 function pfRappelCoach(id) {
@@ -1847,19 +2003,19 @@ function pfRappelBilan() {
   return '<div class="carte pf-rappel b-rappel"><div class="etiquette">Rappel : ton spectre</div><p class="note" style="margin:0">' +
     (r.depuis ? 'Pas mis à jour depuis plus de 6 mois' : 'Pas encore rempli') + ' (' + esc(l) + '). Après ce bilan, prends 5 minutes dans l\'onglet Perfs.</p></div>';
 }
-function pfFicheCoach(id) {
-  var P = COACH.d && COACH.d.perfs, choix = pfChoixSpectre(id);
-  if (P && P.ouverts && P.ouverts.indexOf(id) === -1) { // Perfs pas encore ouvert pour cet athlète : son spectre se choisit déjà
-    return choix ? '<h3>Spectre</h3>' + choix + '<p class="note">L\'onglet Perfs n\'est pas encore ouvert pour cet athlète (Paramètres › Perfs : athlètes).</p>' : '';
+function pfFicheCoach(id, page) {
+  var P = COACH.d && COACH.d.perfs, choix = pfChoixSpectre(id), titre = page ? '' : '<h3>Spectre</h3>';
+  if (P && P.ouverts && P.ouverts.indexOf(id) === -1) { // Perfs pas encore ouvert pour cet athlète : ses spectres se choisissent déjà
+    return choix ? titre + choix + '<p class="note">L\'onglet Perfs n\'est pas encore ouvert pour cet athlète (Paramètres › Perfs : athlètes).</p>' : '';
   }
   var d = pfDonneesCoach(id);
   if (!d) return '';
   var rp = pfRappelCoach(id), ligneRappel = !rp ? '' : rp.du ? '<p class="note pf-rappel-coach"><b>Rappel en cours</b> · ' + esc(pfRappelTexte(rp)) + '.</p>'
     : '<p class="note">Prochain rappel du spectre : le ' + ddmm(rp.prochain) + '/' + rp.prochain.slice(0, 4) + '.</p>';
-  if (!d.rec.length && !d.ath && !d.coach) return '<h3>Spectre</h3>' + choix + '<p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>' + ligneRappel;
+  if (!d.rec.length && !d.ath && !d.coach) return titre + choix + '<p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>' + ligneRappel;
   var notes = pfNotes(d), cible = pfCible(d), prof = d.ath || {};
-  var h = '<h3>Spectre</h3>' + choix + ligneRappel + '<div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
-  h += '<p class="note" style="margin-top:0">Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
+  var h = titre + choix + ligneRappel + pfChoixVueCoach(id) + '<div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
+  h += '<p class="note" style="margin-top:0">' + (d.cat.nomSpectre ? 'Spectre ' + esc(d.cat.nomSpectre) + ' · ' : '') + 'Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
     (prof.pdc ? ', ' + pfFr(prof.pdc, 1) + ' kg' : ', poids de corps non indiqué') : 'profil non indiqué') + (prof.maj ? ' · bilan du ' + ddmm(prof.maj) : '') + '.</p>';
   d.cat.familles.forEach(function (f) {
     var qs = d.cat.qualites.filter(function (q) { return q.fam === f; });
@@ -2034,7 +2190,7 @@ function surRetour() {
   if (nom === 'numero') $('num-voile').hidden = true;
   if (nom === 'monbilan') { navVisible(true); allerOnglet('seance'); }
   if (nom === 'bilan') { COACH.bilan = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.bDefil || 0); } }
-  if (nom === 'fiche') { COACH.fiche = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
+  if (nom === 'fiche') { COACH.fiche = null; COACH.ficheSp = false; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
 }
 window.addEventListener('popstate', surRetour);
 
@@ -2578,16 +2734,27 @@ function rendreCoach() {
   var a = COACH.fiche ? COACH.d.athletes.filter(function (x) { return x.id === COACH.fiche; })[0] : null;
   var b = !a && COACH.bilan ? bilans().filter(function (x) { return x.id === COACH.bilan; })[0] : null;
   document.body.classList.toggle('bilan', !!b);
-  if (a) { ficheCoach(el, a); return; }
+  if (a) { if (COACH.ficheSp) pfPageSpectre(el, a); else ficheCoach(el, a); return; }
   if (b) { ficheBilan(el, b); brancherBilans(el); return; }
-  var h = segments(COACH.d.bilans ? [['athletes', 'Athlètes'], ['bilans', 'Bilans' + (aRepondre() ? ' (' + aRepondre() + ')' : '')], ['seances', 'Séances'], ['pr', 'PR']]
-    : [['athletes', 'Athlètes'], ['seances', 'Séances'], ['pr', 'PR']], COACH.vue).replace('class="segments"', 'class="segments' + (COACH.d.bilans ? ' quatre' : '') + '"');
+  if (COACH.vue === 'spectres' && !COACH.d.perfs) COACH.vue = 'athletes';
+  var segs = [['athletes', 'Athlètes']].concat(COACH.d.bilans ? [['bilans', 'Bilans' + (aRepondre() ? ' (' + aRepondre() + ')' : '')]] : [])
+    .concat(COACH.d.perfs ? [['spectres', 'Spectres']] : []).concat([['seances', 'Séances'], ['pr', 'PR']]);
+  var h = segments(segs, COACH.vue).replace('class="segments"', 'class="segments' + (segs.length >= 5 ? ' cinq' : segs.length === 4 ? ' quatre' : '') + '"');
   h += '<div class="maj"><span>Mis à jour le ' + esc(String(COACH.d.genere || '').replace(/\/\d{4}/, '')) + '</span>' +
     (COACH.charge ? '<span>Actualisation…</span>' : (COACH.erreur ? '<span class="erreur">' + esc(COACH.erreur) + '</span>' : '')) + '</div>';
-  h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'bilans' ? coachBilans() : COACH.vue === 'seances' ? coachSeances() : coachPR();
+  h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'bilans' ? coachBilans() : COACH.vue === 'spectres' ? pfCoachSpectres()
+    : COACH.vue === 'seances' ? coachSeances() : coachPR();
   el.innerHTML = h;
   brancherSegments(el, function (v) { COACH.vue = v; COACH.sem = null; rendreCoach(); window.scrollTo(0, 0); });
   brancherBilans(el);
+  Array.prototype.forEach.call(el.querySelectorAll('[data-sid]'), function (b) { // Coach › Spectres : page Spectre de l'athlète
+    b.onclick = function () {
+      var id = b.getAttribute('data-sid');
+      if (COACH.spf) PF.vueC[id] = COACH.spf;
+      COACH.defil = window.scrollY; COACH.fiche = id; COACH.ficheSp = true; ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0);
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-spf]'), function (b) { b.onclick = function () { COACH.spf = b.getAttribute('data-spf'); rendreCoach(); }; });
   Array.prototype.forEach.call(el.querySelectorAll('.ath[data-id]'), function (b) {
     b.onclick = function () { COACH.defil = window.scrollY; COACH.fiche = b.getAttribute('data-id'); ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0); };
   });
@@ -2652,10 +2819,7 @@ function ficheCoach(el, a) {
   h += '<h3>Records</h3>' + (prs.length ? '<ul class="liste">' + prs.slice(0, 10).map(lignePR(false)).join('') + '</ul>' : '<p class="vide">Aucun record déclaré.</p>');
   h += pfFicheCoach(a.id);
   el.innerHTML = h;
-  Array.prototype.forEach.call(el.querySelectorAll('[data-cq]'), function (b) { b.onclick = function () { pfFeuilleCoach(a.id, b.getAttribute('data-cq')); }; });
-  Array.prototype.forEach.call(el.querySelectorAll('[data-cspectre]'), function (b) {
-    b.onclick = function () { pfChoisirSpectre(a.id, b.getAttribute('data-cspectre'), function () { ficheCoach(el, a); }); };
-  });
+  pfBrancherFicheCoach(el, a, function () { ficheCoach(el, a); });
   grapheInteractif($('fiche-graphe'), a.periodes[p.cle], COACH.d.reglages.formeMax, 'Pas encore assez de séances sur la période pour la courbe.');
   $('fiche-retour').onclick = fermerCouche;
   Array.prototype.forEach.call(el.querySelectorAll('.climats button'), function (b) {
@@ -2883,8 +3047,7 @@ function ficheBilan(el, b) {
   $('b-rep').onclick = function () { marquerRepondu(b, !b.rep); };
   if ($('b-spectre')) $('b-spectre').onclick = function () {
     if (!COACH.d.athletes.some(function (x) { return x.id === b.ath; })) return;
-    COACH.fiche = b.ath; ouvrirCouche('fiche'); rendreCoach(); var sp = document.querySelector('#vue-coach .pf-radar');
-    if (sp) window.scrollTo(0, Math.max(0, sp.getBoundingClientRect().top + window.scrollY - 120)); else window.scrollTo(0, 0);
+    COACH.fiche = b.ath; COACH.ficheSp = true; ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0);
   };
   if ($('b-charge')) $('b-charge').onclick = function () {
     if (!COACH.d.athletes.some(function (x) { return x.id === b.ath; })) return;
