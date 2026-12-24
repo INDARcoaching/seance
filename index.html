@@ -377,6 +377,15 @@
   .ech-choix button { font-size: 14px; padding: 0 2px; }
   .secondaire.danger { color: var(--err); border-color: #f0c9c5; }
   #ech-feuille .etiquette { margin-top: 14px; }
+  .ech-carte.ferme { padding: 0; }
+  .ech-ouvrir { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 12px; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+  .ech-carte:not(.ferme) .ech-ouvrir { padding: 4px 0 6px; }
+  .ech-ti { flex: 1; font-size: 16px; font-weight: 800; }
+  .ech-nb { font-size: 13.5px; color: var(--mut); }
+  .ech-chev { width: 9px; height: 9px; border-right: 2px solid var(--pale); border-bottom: 2px solid var(--pale); transform: rotate(45deg); margin: -4px 4px 0 2px; transition: transform .15s; }
+  .ech-ouvrir[aria-expanded="true"] .ech-chev { transform: rotate(-135deg); margin-top: 4px; }
+  /* 24/12 : option « Ancien PR » dans la feuille Nouveau record */
+  .pf-ancien { margin-top: 14px; }
   .ech-nw { white-space: nowrap; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
@@ -925,6 +934,7 @@ function pfAff(it, v) {
 /** Allure à la seconde près, comme « VC (min/km) » et les zones de « Tests & Zones » : 285,0 s → « 4:45 ». */
 function pfAllure(sec) { var t = Math.round(sec), m = Math.floor(t / 60); return m + ':' + ('0' + (t % 60)).slice(-2); }
 function pfLib(it) { return it.nom + (it.fmt && !/^tests?\b/i.test(it.fmt) ? ' · ' + it.fmt : ''); }
+function pfQuand(r) { return r.src === 'Ancien PR' ? 'ancien PR' : pfDateCourte(r.j); }
 function pfDateCourte(j) { return j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(2, 4); }
 function pfNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
@@ -1294,7 +1304,7 @@ function pfHtmlQualite(qc) {
     var b = pfMeilleur(d, it), nv = b ? pfNoteValeur(it, b.v, prof) : null;
     if (b) {
       h += '<div class="pf-item"><div class="pf-item-t">' + esc(pfLib(it)) + '</div><button type="button" class="pf-rec" data-voir="' + it.c + '"><b>' + esc(pfAff(it, b.v)) +
-        '</b><span>' + pfDateCourte(b.j) + ' · ' + (nv !== null ? pfFr(nv, 1) + '/10' : 'indique ton profil pour la note') + '</span><span class="chev">›</span></button></div>';
+        '</b><span>' + pfQuand(b) + ' · ' + (nv !== null ? pfFr(nv, 1) + '/10' : 'indique ton profil pour la note') + '</span><span class="chev">›</span></button></div>';
     } else {
       if (!sansChiffre) sansChiffre = it.c;
       h += pfLigne5(it, cat.aisance, 'Pas encore de chiffre : ton aisance ?');
@@ -1411,7 +1421,7 @@ function pfVueRecords() {
 }
 function pfLigneRecord(it) {
   var d = PF.d, prof = d.ath || {}, b = pfMeilleur(d, it), n = b ? pfNoteValeur(it, b.v, prof) : null, ais = pfAis(d, it.c), ouvert = PF.ouvert === it.c;
-  var droite = b ? '<b>' + esc(pfAff(it, b.v)) + '</b><small>' + pfDateCourte(b.j) + (n !== null ? ' · ' + pfFr(n, 1) + '/10' : '') + '</small>'
+  var droite = b ? '<b>' + esc(pfAff(it, b.v)) + '</b><small>' + pfQuand(b) + (n !== null ? ' · ' + pfFr(n, 1) + '/10' : '') + '</small>'
     : '<b class="pf-rien">–</b><small>' + (ais ? 'aisance ' + ais + '/5' : 'pas encore noté') + '</small>';
   var h = '<li class="pf-lr' + (ouvert ? ' ouvert' : '') + '"><button type="button" class="pf-ligne" data-ouvrir="' + it.c + '" aria-expanded="' + ouvert + '"><span class="g"><span class="t">' +
     esc(it.nom) + '</span><span class="s">' + esc(it.fmt || '') + '</span></span><span class="d">' + droite + '</span><span class="chev">' + (ouvert ? '⌃' : '›') + '</span></button>';
@@ -1426,7 +1436,7 @@ function pfDetailRecord(it, b, n, ais) {
   }
   if (hist.length) {
     h += '<ul class="liste pf-hist">' + hist.map(function (r) {
-      return '<li class="lig"><div class="g"><div class="t">' + esc(pfAff(it, r.v)) + '</div><div class="s">' + esc(jourAnnee(r.j)) + (r.src === 'Séance' ? ' · noté avec la séance' : '') +
+      return '<li class="lig"><div class="g"><div class="t">' + esc(pfAff(it, r.v)) + '</div><div class="s">' + (r.src === 'Ancien PR' ? 'Ancien PR · noté le ' : '') + esc(jourAnnee(r.j)) + (r.src === 'Séance' ? ' · noté avec la séance' : '') +
         (r.det ? '<br>' + esc(r.det) : '') + '</div></div><div class="d">' + (PF.suppr === r.ref
           ? '<button type="button" class="lien pf-danger" data-suppr-ok="' + esc(r.ref) + '">Confirmer</button><button type="button" class="lien" data-suppr="">Annuler</button>'
           : '<button type="button" class="lien" data-suppr="' + esc(r.ref) + '">Supprimer</button>') + '</div></li>';
@@ -1516,13 +1526,17 @@ function pfFeuilleRecord(code, pre) {
         return '<option value="' + x.c + '"' + (it && x.c === it.c ? ' selected' : '') + '>' + esc(pfLib(x)) + '</option>';
       }).join('') + '</optgroup>' : '';
     }).join('') + (it && !pfItVue(cat, it.c) ? '<optgroup label="Autres"><option value="' + it.c + '" selected>' + esc(pfLib(it)) + '</option></optgroup>' : '') + '</select>';
-  h += '<label class="etiquette pf-lab" for="pf-date">Date</label><input type="date" id="pf-date" max="' + cleParis() + '" value="' + esc((pre && pre.j) || cleParis()) + '">';
+  h += '<div id="pf-zone-date"><label class="etiquette pf-lab" for="pf-date">Date</label><input type="date" id="pf-date" max="' + cleParis() + '" value="' + esc((pre && pre.j) || cleParis()) + '"></div>';
+  // Ancien PR (24/12) : un record d'avant, noté pour compléter le spectre ; pas de date, et il n'apparaît pas dans la liste des PR.
+  if (!(pre && pre.lien)) h += '<label class="bascule pf-ancien"><input type="checkbox" id="pf-ancien"> Ancien PR</label>' +
+    '<p class="note" id="pf-ancien-note" style="margin:2px 0 0">Coche si tu complètes ton spectre avec un record d\'avant : il ne s\'affichera pas comme un nouveau PR.</p>';
   h += '<div id="pf-champs"></div><p class="note" id="pf-apercu" aria-live="polite"></p>';
   h += '<button type="button" class="principal" id="pf-rec-ok">Enregistrer</button><p class="erreur" id="pf-rec-err" aria-live="polite"></p>';
   pfOuvrir(h);
   pfChamps(pre || {});
   $('pf-mvt').onchange = function () { pfChamps({}); };
   $('pf-rec-ok').onclick = pfEnvoyerRecord;
+  if ($('pf-ancien')) $('pf-ancien').onchange = function () { $('pf-zone-date').hidden = this.checked; };
 }
 function pfChamps(pre) {
   var it = pfIt(PF.d.cat, $('pf-mvt').value), el = $('pf-champs');
@@ -1593,10 +1607,11 @@ function pfEnvoyerRecord() {
   var r = pfLireRecord(it);
   if (r.vide) { err.textContent = 'Indique ta perf.'; return; }
   if (r.err) { err.textContent = r.err; return; }
-  var j = $('pf-date').value;
+  var ancien = !!($('pf-ancien') && $('pf-ancien').checked), j = ancien ? cleParis() : $('pf-date').value;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || j > cleParis()) { err.textContent = 'Choisis une date passée (ou aujourd\'hui).'; return; }
   if (PF.envoi) return;
   var pre = (PF.fv && PF.fv.pre) || {}, envoi = { c: it.c, j: j };
+  if (ancien) envoi.ancien = true;
   if (r.t1200) { envoi.t1200 = r.t1200; envoi.t3600 = r.t3600; } else envoi.v = r.v;
   if (pre.lien) envoi.lien = pre.lien;
   PF.envoi = true;
@@ -2108,7 +2123,7 @@ function pfFicheCoach(id, page) {
     if (!its.length) return;
     lignes += '<div class="tete-groupe">' + esc(titre) + '</div><ul class="liste">' + its.map(function (it) {
       var b = pfMeilleur(d, it), n = pfNoteValeur(it, b.v, prof);
-      return '<li class="lig"><div class="g"><div class="t">' + esc(pfLib(it)) + '</div><div class="s">' + esc(jourAnnee(b.j)) + (b.det ? ' · ' + esc(b.det) : '') + '</div></div>' +
+      return '<li class="lig"><div class="g"><div class="t">' + esc(pfLib(it)) + '</div><div class="s">' + (b.src === 'Ancien PR' ? 'Ancien PR' : esc(jourAnnee(b.j))) + (b.det ? ' · ' + esc(b.det) : '') + '</div></div>' +
         '<div class="d">' + esc(pfAff(it, b.v)) + (n !== null ? '<small>' + pfFr(n, 1) + '/10</small>' : '') + '</div></li>';
     }).join('') + '</ul>';
   };
@@ -2164,7 +2179,7 @@ function pfNoteCoach(id, qc, n) {
  * de tous ses athlètes (carte en haut de Coach › Athlètes, puis page Échéances). Chaque changement est reporté par le
  * classeur dans le fichier « Planning échéances ».
  */
-var ECH = { f: null, envoi: false, toutes: false, an: '', msg: '', cache: null, confirmer: false };
+var ECH = { f: null, envoi: false, toutes: false, an: '', msg: '', cache: null, confirmer: false, ouvert: false };
 var ECH_IMP = { principal: 'Objectif principal', secondaire: 'Secondaire' };
 var ECH_TYPES = { competition: 'Compétition', test: 'Test', autre: 'Autre' };
 
@@ -2198,15 +2213,21 @@ function echLigne(e, avecNom) {
 }
 
 /* ------------------------------------------------------------------ Côté athlète : Mes stats et bilan */
+/* Mes stats : carte repliée (le titre seul) ; on la touche pour voir ses échéances et en ajouter. */
 function echCarteStats() {
   if (!echOuvertes()) return '';
   var l = echAvenir(CTX.echeances), vues = ECH.toutes ? l : l.slice(0, 3);
-  return '<div class="ech-carte" id="ech-carte"><div class="ech-tete"><h3>Mes échéances</h3><button type="button" class="lien" data-ech-ajout="">+ Ajouter</button></div>' +
+  var tete = '<button type="button" class="ech-ouvrir" data-ech-ouvrir="1" aria-expanded="' + ECH.ouvert + '"><span class="ech-ti">Mes échéances</span>' +
+    '<span class="ech-nb">' + (l.length ? l.length + ' à venir' : 'aucune') + '</span><span class="ech-chev" aria-hidden="true"></span></button>';
+  if (!ECH.ouvert) return '<div class="ech-carte ferme" id="ech-carte">' + tete + '</div>';
+  return '<div class="ech-carte" id="ech-carte">' + tete +
     (ECH.msg ? '<p class="ech-ok" role="status">' + esc(ECH.msg) + '</p>' : '') +
     (l.length ? '<ul class="ech-liste">' + vues.map(function (e) { return echLigne(e, false); }).join('') + '</ul>' +
       (l.length > 3 ? '<button type="button" class="lien" data-ech-plus="1">' + (ECH.toutes ? 'Voir moins' : 'Voir les ' + l.length) + '</button>' : '')
-      : '<p class="note" style="margin:4px 0 0">Ajoute tes compétitions et tests à venir : ton coach les voit dans son calendrier.</p>') + '</div>';
+      : '<p class="note" style="margin:4px 0 0">Ajoute tes compétitions et tests à venir : ton coach les voit dans son calendrier.</p>') +
+    '<button type="button" class="secondaire" data-ech-ajout="" style="margin-top:8px">+ Ajouter une échéance</button></div>';
 }
+function echRedessinerCarte() { var c = $('ech-carte'); if (c) c.outerHTML = echCarteStats(); else rendreStats(); }
 function echBlocBilan() {
   if (!echOuvertes()) return '';
   var l = echAvenir(CTX.echeances).slice(0, 3);
@@ -2399,7 +2420,8 @@ document.addEventListener('click', function (ev) {
     if (e) { ECH.msg = ''; echOuvrir(e, etat.onglet === 'coach' ? e.id || COACH.fiche : ''); }
     return;
   }
-  if (b.hasAttribute('data-ech-plus')) { ECH.toutes = !ECH.toutes; rendreStats(); return; }
+  if (b.hasAttribute('data-ech-plus')) { ECH.toutes = !ECH.toutes; echRedessinerCarte(); return; }
+  if (b.hasAttribute('data-ech-ouvrir')) { ECH.ouvert = !ECH.ouvert; if (!ECH.ouvert) ECH.msg = ''; echRedessinerCarte(); return; }
   if (b.hasAttribute('data-ech-annee')) { ECH.msg = ''; COACH.defil = window.scrollY; COACH.echAnnee = true; ouvrirCouche('echeances'); rendreCoach(); window.scrollTo(0, 0); return; }
   if (b.hasAttribute('data-ech-an')) { ECH.an = b.getAttribute('data-ech-an'); rendreCoach(); }
 });
