@@ -345,6 +345,10 @@
   .pf-cs .t .b-al { vertical-align: 2px; margin-left: 4px; }
   .pf-cs .s { display: block; font-size: 12.5px; color: var(--mut); line-height: 1.35; margin-top: 1px; }
   .pf-cs .s b { color: var(--txt); }
+  /* v4.4 : accès rapide aux fiches (Ouvrir la fiche de…, Suivi | Spectre) */
+  .pf-aller { margin: 0 0 10px; }
+  .pf-fvue { margin: 8px 0 10px; }
+  .pf-point { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c2410c; margin-left: 5px; vertical-align: 2px; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -1146,6 +1150,7 @@ function pfChoisirVue(v) { PF.vue = v; rendrePerfs(); window.scrollTo(0, 0); if 
 /* ------------------------------------------------------------------ Spectre */
 function pfCible(d) {
   var a = d.ath || {}, cat = d.cat, ok = function (k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(cat.cibles, k); };
+  if (!Object.keys(cat.cibles || {}).length) return ''; // spectre sans niveau (Hybrid)
   if (cat.spectre && a.cibles && ok(a.cibles[cat.spectre])) return a.cibles[cat.spectre];
   if ((!cat.spectre || !d.spectres || cat.spectre === d.spectres[0]) && ok(a.cible)) return a.cible; // cible du spectre principal (avant le 23/12 au soir)
   return ok(cat.defaut) ? cat.defaut : Object.keys(cat.cibles)[0];
@@ -1157,13 +1162,19 @@ function pfVueSpectre() {
   var h = pfChoixVue(d) + pfCarteRappel(d);
   if (!prof.sexe) h += '<div class="carte pf-profil">' + pfFormProfil(true) + '</div>';
   h += '<div class="pf-radar">' + pfRadar(cat, notes, cible) + '</div>';
-  h += '<div class="pf-leg"><span><i style="background:' + PF_MOI + '"></i>Mon profil</span><span><i class="pt"></i>Profil cible</span></div>';
-  h += '<div class="chips pf-cibles">' + Object.keys(cat.cibles).map(function (k) {
+  h += '<div class="pf-leg"><span><i style="background:' + PF_MOI + '"></i>Mon profil</span>' + (cible ? '<span><i class="pt"></i>Profil cible</span>' : '') + '</div>';
+  if (cible) h += '<div class="chips pf-cibles">' + Object.keys(cat.cibles).map(function (k) {
     return '<button type="button" data-cible="' + k + '" class="' + (k === cible ? 'on' : '') + '" aria-pressed="' + (k === cible) + '">' + esc(cat.cibles[k].nom) + '</button>';
   }).join('') + '</div>';
   h += '<p class="note">' + (cat.nomSpectre ? 'Spectre ' + esc(cat.nomSpectre) + ' · ' : '') + notees.length + ' qualités notées sur ' + cat.qualites.length +
     '. Touche une qualité pour la compléter : records, aisance ou phrases.</p>';
-  if (notees.length) {
+  if (notees.length && !cible) { // spectre sans niveau : ses qualités les plus basses, puis les plus hautes
+    var tri = notees.map(function (q) { return { q: q, n: notes[q.c].n, c: null }; }).sort(function (a, b) { return a.n - b.n; });
+    var nb = Math.min(3, Math.floor(tri.length / 2)), bas = tri.slice(0, nb), hauts = tri.slice(nb).reverse().slice(0, 3);
+    h += '<h3>Priorités de développement</h3>' + (bas.length ? bas.map(function (x, i) { return pfEcart(x, String(i + 1), false); }).join('')
+      : '<p class="vide">Note au moins deux qualités pour voir tes priorités.</p>');
+    h += '<h3>Points forts à entretenir</h3>' + hauts.map(function (x) { return pfEcart(x, '✓', true); }).join('');
+  } else if (notees.length) {
     var noms = Object.keys(cat.cibles), iC = noms.indexOf(cible), suivante = iC >= 0 && iC < noms.length - 1 ? cat.cibles[noms[iC + 1]].nom : '';
     var ecarts = notees.map(function (q) { return { q: q, n: notes[q.c].n, c: cat.cibles[cible].n[q.c] }; });
     var prios = ecarts.filter(function (x) { return x.c - x.n > 0.05; }).sort(function (a, b) { return (b.c - b.n) - (a.c - a.n); }).slice(0, 3);
@@ -1211,9 +1222,10 @@ function pfCarteRappel(d) {
   return h + '<button type="button" class="lien" data-rappel-voir="1">' + (PF.rappelVoir ? 'Masquer la liste' : 'Voir la liste (' + tot + ')') + '</button></div>';
 }
 function pfEcart(x, rang, fort) {
-  var e = Math.round((x.n - x.c) * 10) / 10;
+  var sansCible = typeof x.c !== 'number', e = sansCible ? 0 : Math.round((x.n - x.c) * 10) / 10;
   return '<button type="button" class="pf-prio' + (fort ? ' fort' : '') + '" data-q="' + x.q.c + '"><span class="r">' + rang + '</span><span>' + esc(x.q.nom) +
-    ' <small>toi : ' + pfFr(x.n, 1) + ' · cible : ' + x.c + '</small></span><b>' + (e === 0 ? '=' : (e > 0 ? '+' : '−') + pfFr(Math.abs(e), 1)) + '</b></button>';
+    (sansCible ? '' : ' <small>toi : ' + pfFr(x.n, 1) + ' · cible : ' + x.c + '</small>') + '</span><b>' +
+    (sansCible ? pfFr(x.n, 1) : e === 0 ? '=' : (e > 0 ? '+' : '−') + pfFr(Math.abs(e), 1)) + '</b></button>';
 }
 function pfLigneQualite(q, x, attr) {
   var detail;
@@ -1911,16 +1923,51 @@ function pfBrancherFicheCoach(el, a, redessiner) {
     b.onclick = function () { PF.vueC[a.id] = b.getAttribute('data-cvue'); redessiner(); };
   });
 }
-/** Page Spectre d'un athlète (onglet Coach › Spectres) : son spectre en grand, ses notes et ses records, sans le reste de sa fiche. */
+/** Page Spectre d'un athlète : son spectre en grand, ses notes et ses records (onglet « Spectre » de sa fiche). */
 function pfPageSpectre(el, a) {
-  var h = '<button type="button" class="retour" id="fiche-retour">‹ Spectres</button>' +
-    '<h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2>' + (a.prog ? '<p class="note" style="margin:0 0 4px">' + esc(a.prog) + '</p>' : '') +
-    pfFicheCoach(a.id, true) +
-    '<button type="button" class="secondaire" id="fiche-complete" style="margin-top:14px">Sa fiche complète (séances, charge)</button>';
+  var h = pfTeteFiche(a, 'spectre') + (a.prog ? '<p class="note" style="margin:0 0 4px">' + esc(a.prog) + '</p>' : '') + pfFicheCoach(a.id, true);
   el.innerHTML = h;
   pfBrancherFicheCoach(el, a, function () { pfPageSpectre(el, a); });
+  pfBrancherTeteFiche(el);
+}
+/* v4.4 : accès rapide aux fiches. Haut de chaque fiche : retour, nom, et [Suivi | Spectre] pour passer de l'un à l'autre d'un toucher. */
+function pfTeteFiche(a, vue) {
+  var retour = COACH.bilan ? 'Bilan' : ({ spectres: 'Spectres', bilans: 'Bilans', seances: 'Séances', pr: 'PR' })[COACH.vue] || 'Tous les athlètes';
+  var h = '<button type="button" class="retour" id="fiche-retour">‹ ' + esc(retour) + '</button><h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2>';
+  if (!(COACH.d && COACH.d.perfs)) return h;
+  var rp = pfRappelCoach(a.id);
+  return h + '<div class="segments pf-fvue" role="group" aria-label="Fiche de ' + esc(a.nom) + '">' + [['suivi', 'Suivi'], ['spectre', 'Spectre']].map(function (x) {
+    var on = x[0] === vue;
+    return '<button type="button" data-fvue="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + esc(x[1]) +
+      (x[0] === 'spectre' && rp && rp.du ? '<span class="pf-point" aria-label="rappel en cours"></span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+function pfBrancherTeteFiche(el) {
   $('fiche-retour').onclick = fermerCouche;
-  $('fiche-complete').onclick = function () { COACH.ficheSp = false; rendreCoach(); window.scrollTo(0, 0); };
+  Array.prototype.forEach.call(el.querySelectorAll('[data-fvue]'), function (b) {
+    b.onclick = function () {
+      var sp = b.getAttribute('data-fvue') === 'spectre';
+      if (sp === !!COACH.ficheSp) return;
+      COACH.ficheSp = sp; rendreCoach(); window.scrollTo(0, 0);
+    };
+  });
+}
+/** « Ouvrir la fiche de… » : tous les athlètes par ordre alphabétique, en haut des vues Athlètes et Spectres. */
+function coachAller() {
+  var tous = COACH.d.athletes.slice().sort(function (x, y) { return x.nom.localeCompare(y.nom, 'fr'); });
+  return '<div class="filtre pf-aller"><select id="coach-aller" aria-label="Ouvrir la fiche d\'un athlète"><option value="">' +
+    (COACH.vue === 'spectres' ? 'Voir le spectre de…' : 'Ouvrir la fiche de…') + '</option>' + tous.map(function (a) {
+    return '<option value="' + esc(a.id) + '">' + esc(a.nom) + '</option>';
+  }).join('') + '</select></div>';
+}
+function brancherAller() {
+  var s = $('coach-aller');
+  if (!s) return;
+  s.onchange = function () {
+    if (!s.value) return;
+    COACH.defil = window.scrollY; COACH.fiche = s.value; COACH.ficheSp = COACH.vue === 'spectres';
+    ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0);
+  };
 }
 /** Petit radar (vue d'ensemble) : grille, cible en pointillé, profil de l'athlète ; sans libellés. */
 function pfRadarMini(cat, notes, cible) {
@@ -1941,14 +1988,15 @@ function pfRadarMini(cat, notes, cible) {
 function pfCarteSpectre(a, filtre) {
   var sp = filtre || pfSpCoach(a.id), d = pfDonneesCoach(a.id, sp), cat = d.cat, notes = pfNotes(d), cible = pfCible(d), rp = pfRappelCoach(a.id);
   var notees = cat.qualites.filter(function (q) { return notes[q.c].n !== null; });
-  var prios = notees.map(function (q) { return { q: q, e: (cat.cibles[cible].n[q.c] || 0) - notes[q.c].n }; }).filter(function (x) { return x.e > 0.05; })
-    .sort(function (x, y) { return y.e - x.e; }).slice(0, 2);
+  var prios = cible ? notees.map(function (q) { return { q: q, e: (cat.cibles[cible].n[q.c] || 0) - notes[q.c].n }; }).filter(function (x) { return x.e > 0.05; })
+    .sort(function (x, y) { return y.e - x.e; }).slice(0, 2)
+    : notees.map(function (q) { return { q: q, e: -notes[q.c].n }; }).sort(function (x, y) { return y.e - x.e; }).slice(0, notees.length >= 2 ? 2 : 0); // sans niveau : les plus basses
   var l = d.spectres, noms = l.map(function (k) {
     var nom = esc(COACH.d.perfs.cat.spectres && COACH.d.perfs.cat.spectres[k] ? COACH.d.perfs.cat.spectres[k].nom : k);
     return l.length > 1 && k === sp ? '<b>' + nom + '</b>' : nom;
   }).join(' · ');
   var detail = !notees.length ? 'Rien de noté pour l\'instant' : prios.length ? 'À travailler : ' + esc(prios.map(function (x) { return x.q.nom; }).join(', '))
-    : 'Au niveau de la cible ' + esc(cat.cibles[cible].nom);
+    : cible ? 'Au niveau de la cible ' + esc(cat.cibles[cible].nom) : 'Une seule qualité notée';
   return '<button type="button" class="pf-cs" data-sid="' + esc(a.id) + '"><span class="pf-cs-r">' + pfRadarMini(cat, notes, cible) + '</span>' +
     '<span class="g"><span class="t">' + esc(a.nom) + (rp && rp.du ? ' <span class="b-al b-spectre">Rappel</span>' : '') + '</span>' +
     '<span class="s">' + noms + ' · ' + notees.length + '/' + cat.qualites.length + ' notées</span><span class="s">' + detail + '</span></span><span class="chev">›</span></button>';
@@ -2015,7 +2063,7 @@ function pfFicheCoach(id, page) {
   if (!d.rec.length && !d.ath && !d.coach) return titre + choix + '<p class="vide">Pas encore de bilan ni de record dans l\'onglet Perfs.</p>' + ligneRappel;
   var notes = pfNotes(d), cible = pfCible(d), prof = d.ath || {};
   var h = titre + choix + ligneRappel + pfChoixVueCoach(id) + '<div class="pf-radar">' + pfRadar(d.cat, notes, cible) + '</div>';
-  h += '<p class="note" style="margin-top:0">' + (d.cat.nomSpectre ? 'Spectre ' + esc(d.cat.nomSpectre) + ' · ' : '') + 'Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
+  h += '<p class="note" style="margin-top:0">' + (d.cat.nomSpectre ? 'Spectre ' + esc(d.cat.nomSpectre) + ' · ' : '') + (cible ? 'Cible : ' + esc(d.cat.cibles[cible].nom) + ' · ' : '') + (prof.sexe ? 'barème ' + (prof.sexe === 'F' ? 'femmes' : 'hommes') +
     (prof.pdc ? ', ' + pfFr(prof.pdc, 1) + ' kg' : ', poids de corps non indiqué') : 'profil non indiqué') + (prof.maj ? ' · bilan du ' + ddmm(prof.maj) : '') + '.</p>';
   d.cat.familles.forEach(function (f) {
     var qs = d.cat.qualites.filter(function (q) { return q.fam === f; });
@@ -2742,6 +2790,7 @@ function rendreCoach() {
   var h = segments(segs, COACH.vue).replace('class="segments"', 'class="segments' + (segs.length >= 5 ? ' cinq' : segs.length === 4 ? ' quatre' : '') + '"');
   h += '<div class="maj"><span>Mis à jour le ' + esc(String(COACH.d.genere || '').replace(/\/\d{4}/, '')) + '</span>' +
     (COACH.charge ? '<span>Actualisation…</span>' : (COACH.erreur ? '<span class="erreur">' + esc(COACH.erreur) + '</span>' : '')) + '</div>';
+  if (COACH.vue === 'athletes' || COACH.vue === 'spectres') h += coachAller();
   h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'bilans' ? coachBilans() : COACH.vue === 'spectres' ? pfCoachSpectres()
     : COACH.vue === 'seances' ? coachSeances() : coachPR();
   el.innerHTML = h;
@@ -2755,6 +2804,7 @@ function rendreCoach() {
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll('[data-spf]'), function (b) { b.onclick = function () { COACH.spf = b.getAttribute('data-spf'); rendreCoach(); }; });
+  brancherAller();
   Array.prototype.forEach.call(el.querySelectorAll('.ath[data-id]'), function (b) {
     b.onclick = function () { COACH.defil = window.scrollY; COACH.fiche = b.getAttribute('data-id'); ouvrirCouche('fiche'); rendreCoach(); window.scrollTo(0, 0); };
   });
@@ -2800,8 +2850,8 @@ function ligneAthlete(a) {
 
 function ficheCoach(el, a) {
   var p = G_PERIODES[COACH.periode], an = a.analyses[p.cle];
-  var h = '<button type="button" class="retour" id="fiche-retour">‹ Tous les athlètes</button>';
-  h += '<h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2><p class="note" style="margin:0">' + (a.prog ? esc(a.prog) + ' · ' : '') +
+  var h = pfTeteFiche(a, 'suivi');
+  h += '<p class="note" style="margin:0">' + (a.prog ? esc(a.prog) + ' · ' : '') +
     (a.derniere ? 'dernière séance le ' + esc(a.derniere) + ' · 7 derniers jours : ' + pl(a.n7, 'séance') + (a.n7 ? ', ' + nf(a.ua7) + ' UA' : '') : 'aucune séance notée') + '</p>';
   h += '<div class="climats">' + G_PERIODES.map(function (q, k) {
     var x = a.analyses[q.cle], z = an_climat(x.climat);
@@ -2817,11 +2867,9 @@ function ficheCoach(el, a) {
   h += '<h3>Dernières séances</h3>' + (ses.length ? '<ul class="liste">' + ses.slice(0, 8).map(ligneSeance(false)).join('') + '</ul>' +
     (ses.length > 8 ? '<button type="button" class="secondaire" id="fiche-toutes">Toutes ses séances (' + ses.length + ')</button>' : '') : '<p class="vide">Aucune séance.</p>');
   h += '<h3>Records</h3>' + (prs.length ? '<ul class="liste">' + prs.slice(0, 10).map(lignePR(false)).join('') + '</ul>' : '<p class="vide">Aucun record déclaré.</p>');
-  h += pfFicheCoach(a.id);
   el.innerHTML = h;
-  pfBrancherFicheCoach(el, a, function () { ficheCoach(el, a); });
   grapheInteractif($('fiche-graphe'), a.periodes[p.cle], COACH.d.reglages.formeMax, 'Pas encore assez de séances sur la période pour la courbe.');
-  $('fiche-retour').onclick = fermerCouche;
+  pfBrancherTeteFiche(el);
   Array.prototype.forEach.call(el.querySelectorAll('.climats button'), function (b) {
     b.onclick = function () { COACH.periode = Number(b.getAttribute('data-k')); ficheCoach(el, a); };
   });
