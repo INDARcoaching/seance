@@ -349,6 +349,35 @@
   .pf-aller { margin: 0 0 10px; }
   .pf-fvue { margin: 8px 0 10px; }
   .pf-point { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c2410c; margin-left: 5px; vertical-align: 2px; }
+  /* v4.5 : échéances (Mes stats, bilan, fiche et page Échéances du coach) */
+  .ech-carte { border: 1px solid var(--bord); border-radius: 14px; padding: 8px 12px; margin: 0 0 14px; background: #fff; }
+  .ech-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ech-tete h3 { margin: 6px 0 2px; }
+  .ech-liste { list-style: none; margin: 2px 0 0; padding: 0; }
+  .ech-l { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-bottom: 1px solid #ecebe5; background: none; padding: 9px 2px; cursor: pointer; color: inherit; font: inherit; }
+  .ech-liste li:last-child .ech-l { border-bottom: 0; }
+  div.ech-l { cursor: default; }
+  .ech-l.ech-passee { opacity: .62; }
+  .ech-j { flex: none; min-width: 64px; text-align: center; font-size: 13px; font-weight: 800; border-radius: 8px; padding: 7px 4px; background: var(--doux); color: var(--txt); }
+  .ech-j.ech-obj { background: var(--acc); color: #fff; }
+  .ech-j.ech-encours { background: #c2410c; color: #fff; }
+  .ech-j.ech-passee { background: #fff; color: var(--pale); border: 1px solid var(--bord); }
+  .ech-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ech-t b { font-size: 15px; line-height: 1.3; }
+  .ech-s { font-size: 13px; color: var(--mut); line-height: 1.35; }
+  .ech-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .ech-b { font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 1px 7px; background: var(--doux); color: var(--mut); }
+  .ech-b.ech-bp { background: #fde2cf; color: #8a3a0a; }
+  .ech-l .fl, .ech-resume .fl { color: var(--pale); font-size: 20px; flex: none; }
+  .ech-resume { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--bord); border-radius: 14px; background: #fff; padding: 11px 12px; margin: 0 0 12px; cursor: pointer; font: inherit; color: inherit; }
+  .ech-ok { margin: 6px 0 2px; font-size: 14px; font-weight: 700; color: #17733f; }
+  .ech-report { margin-top: 10px; }
+  .ech-report.erreur { color: var(--err); }
+  .ech-choix { margin: 6px 0 4px; }
+  .ech-choix button { font-size: 14px; padding: 0 2px; }
+  .secondaire.danger { color: var(--err); border-color: #f0c9c5; }
+  #ech-feuille .etiquette { margin-top: 14px; }
+  .ech-nw { white-space: nowrap; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -463,6 +492,10 @@
 
 <div class="voile" id="pf-voile" hidden>
   <div class="feuille haute" id="pf-feuille" role="dialog" aria-modal="true" aria-labelledby="pf-titre"></div>
+</div>
+
+<div class="voile" id="ech-voile" hidden>
+  <div class="feuille haute" id="ech-feuille" role="dialog" aria-modal="true" aria-labelledby="ech-titre"></div>
 </div>
 
 <div class="voile" id="cal-voile" hidden>
@@ -2124,6 +2157,258 @@ function pfNoteCoach(id, qc, n) {
 }
 </script>
 <script>
+/*
+ * Échéances (v4.5) : compétitions, tests et objectifs de chaque athlète.
+ * L'athlète les note dans Mes stats et dans son bilan de la semaine, si Paramètres › Échéances : athlètes le permet
+ * (le classeur envoie alors CTX.echeances). Le coach les gère depuis la fiche de l'athlète et voit celles de l'année
+ * de tous ses athlètes (carte en haut de Coach › Athlètes, puis page Échéances). Chaque changement est reporté par le
+ * classeur dans le fichier « Planning échéances ».
+ */
+var ECH = { f: null, envoi: false, toutes: false, an: '', msg: '', cache: null, confirmer: false };
+var ECH_IMP = { principal: 'Objectif principal', secondaire: 'Secondaire' };
+var ECH_TYPES = { competition: 'Compétition', test: 'Test', autre: 'Autre' };
+
+function echOuvertes() { return !!(CTX && CTX.mode === 'perso' && CTX.echeances); }
+function echAvenir(l) { return (l || []).filter(function (e) { return echDans(e).etat !== 'passee'; }); }
+
+/** Où en est l'échéance : J-n avant, « Aujourd'hui » ou « En cours » pendant, « Passée » après. */
+function echDans(e) {
+  var auj = nj(cleParis()), d = nj(e.debut), f = e.fin ? nj(e.fin) : d;
+  if (auj < d) return { n: d - auj, txt: d - auj === 1 ? 'Demain' : 'J-' + (d - auj), etat: 'avenir' };
+  if (auj <= f) return { n: 0, txt: auj === d ? 'Aujourd\'hui' : 'En cours', etat: 'encours' };
+  return { n: auj - f, txt: 'Passée', etat: 'passee' };
+}
+function echDates(e) {
+  var annee = function (c) { return c.slice(0, 4) !== cleParis().slice(0, 4) ? ' ' + c.slice(0, 4) : ''; };
+  if (!e.fin) return majuscule(jourCourt(e.debut)) + annee(e.debut);
+  var a = new Date(nj(e.debut) * 86400000), b = new Date(nj(e.fin) * 86400000);
+  if (a.getUTCMonth() === b.getUTCMonth()) return a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MOIS_C[b.getUTCMonth()] + annee(e.fin);
+  return a.getUTCDate() + ' ' + MOIS_C[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MOIS_C[b.getUTCMonth()] + annee(e.fin);
+}
+function echLigne(e, avecNom) {
+  var d = echDans(e);
+  var corps = '<span class="ech-j ech-' + d.etat + (e.imp === 'principal' && d.etat !== 'passee' ? ' ech-obj' : '') + '">' + esc(d.txt) + '</span>' +
+    '<span class="ech-t"><b>' + (avecNom ? esc(e.nom) + ' · ' : '') + esc(e.evt) + '</b>' +
+    '<span class="ech-s">' + esc([echDates(e), e.lieu].filter(Boolean).join(' · ')) + '</span>' +
+    (e.imp === 'principal' || e.type !== 'competition' ? '<span class="ech-badges">' + (e.imp === 'principal' ? '<span class="ech-b ech-bp">Objectif principal</span>' : '') +
+      (e.type !== 'competition' ? '<span class="ech-b">' + esc(ECH_TYPES[e.type] || '') + '</span>' : '') + '</span>' : '') + '</span>';
+  // Une ligne écrite à la main dans le classeur, sans ID, se lit mais ne se modifie pas dans l'appli.
+  return '<li>' + (e.ref ? '<button type="button" class="ech-l' + (d.etat === 'passee' ? ' ech-passee' : '') + '" data-ech="' + esc(e.ref) + '">' + corps + '<span class="fl">›</span></button>'
+    : '<div class="ech-l' + (d.etat === 'passee' ? ' ech-passee' : '') + '">' + corps + '</div>') + '</li>';
+}
+
+/* ------------------------------------------------------------------ Côté athlète : Mes stats et bilan */
+function echCarteStats() {
+  if (!echOuvertes()) return '';
+  var l = echAvenir(CTX.echeances), vues = ECH.toutes ? l : l.slice(0, 3);
+  return '<div class="ech-carte" id="ech-carte"><div class="ech-tete"><h3>Mes échéances</h3><button type="button" class="lien" data-ech-ajout="">+ Ajouter</button></div>' +
+    (ECH.msg ? '<p class="ech-ok" role="status">' + esc(ECH.msg) + '</p>' : '') +
+    (l.length ? '<ul class="ech-liste">' + vues.map(function (e) { return echLigne(e, false); }).join('') + '</ul>' +
+      (l.length > 3 ? '<button type="button" class="lien" data-ech-plus="1">' + (ECH.toutes ? 'Voir moins' : 'Voir les ' + l.length) + '</button>' : '')
+      : '<p class="note" style="margin:4px 0 0">Ajoute tes compétitions et tests à venir : ton coach les voit dans son calendrier.</p>') + '</div>';
+}
+function echBlocBilan() {
+  if (!echOuvertes()) return '';
+  var l = echAvenir(CTX.echeances).slice(0, 3);
+  return '<div class="bloc" id="bil-ech"><div class="etiquette">Tes échéances à venir</div>' +
+    (ECH.msg ? '<p class="ech-ok" role="status">' + esc(ECH.msg) + '</p>' : '') +
+    (l.length ? '<ul class="ech-liste">' + l.map(function (e) { return echLigne(e, false); }).join('') + '</ul>' : '<p class="note" style="margin:2px 0 8px">Aucune pour l\'instant.</p>') +
+    '<button type="button" class="secondaire" data-ech-ajout="">+ Ajouter une échéance</button></div>';
+}
+
+/* ------------------------------------------------------------------ Côté coach : fiche, carte et page de l'année */
+function echDuCoach() { return (COACH.d && COACH.d.echeances) || null; }
+function echBlocFiche(id) {
+  var tout = echDuCoach();
+  if (!tout) return '';
+  var l = tout.filter(function (e) { return e.id === id; }), avenir = echAvenir(l), passees = l.filter(function (e) { return echDans(e).etat === 'passee'; });
+  return '<div class="ech-tete"><h3>Échéances</h3><button type="button" class="lien" data-ech-ajout="' + esc(id) + '">+ Ajouter</button></div>' +
+    (ECH.msg ? '<p class="ech-ok" role="status">' + esc(ECH.msg) + '</p>' : '') +
+    (avenir.length ? '<ul class="ech-liste">' + avenir.map(function (e) { return echLigne(e, false); }).join('') + '</ul>' : '<p class="vide">Aucune échéance à venir.</p>') +
+    (passees.length ? '<p class="note" style="margin-top:4px">Passées cette année : ' + passees.map(function (e) { return esc(e.evt) + ' (' + esc(ddmm(e.debut)) + ')'; }).join(', ') + '.</p>' : '');
+}
+function echCarteCoach() {
+  var tout = echDuCoach();
+  if (!tout) return '';
+  var l = echAvenir(tout), proches = l.filter(function (e) { return echDans(e).n <= 30; }), p = l[0];
+  return '<button type="button" class="ech-resume" data-ech-annee="1"><span class="ech-t"><b>Échéances de tes athlètes</b><span class="ech-s">' +
+    (p ? 'Prochaine : ' + esc(p.nom) + ' · ' + esc(p.evt) + ' <span class="ech-nw">(' + esc(echDans(p).txt) + ')</span>' + (proches.length > 1 ? ' · ' + proches.length + ' dans les 30 jours' : '')
+      : 'Aucune échéance à venir') + '</span></span><span class="fl">›</span></button>';
+}
+function echPageAnnee(el) {
+  var tout = echDuCoach() || [], annees = {}, auj = cleParis();
+  annees[auj.slice(0, 4)] = true;
+  tout.forEach(function (e) { annees[e.debut.slice(0, 4)] = true; });
+  var liste = Object.keys(annees).sort();
+  if (!ECH.an || !annees[ECH.an]) ECH.an = auj.slice(0, 4);
+  var l = tout.filter(function (e) { return e.debut.slice(0, 4) === ECH.an; });
+  var r = COACH.d.echeancesReport;
+  var h = '<button type="button" class="retour" id="ech-retour">‹ Tous les athlètes</button><h2 style="margin:4px 0 2px">Échéances</h2>' +
+    '<p class="note" style="margin:0 0 10px">Toutes les échéances de tes athlètes, ajoutées par eux ou par toi. Touche une échéance pour la modifier.</p>';
+  if (liste.length > 1) h += '<div class="segments">' + liste.map(function (a) {
+    return '<button type="button" data-ech-an="' + a + '" class="' + (a === ECH.an ? 'on' : '') + '">' + a + '</button>';
+  }).join('') + '</div>';
+  h += '<button type="button" class="principal" data-ech-ajout="" style="margin-top:0">+ Ajouter une échéance</button>';
+  if (ECH.msg) h += '<p class="ech-ok" role="status">' + esc(ECH.msg) + '</p>';
+  if (r) h += '<p class="note ech-report' + (r.ok ? '' : ' erreur') + '">' + esc(r.msg) + (r.quand ? ' (' + esc(ddmm(r.quand.slice(0, 10)) + ' à ' + r.quand.slice(11, 16).replace(':', ' h ')) + ')' : '') + '</p>';
+  if (!l.length) h += '<p class="vide">Aucune échéance en ' + ECH.an + '.</p>';
+  var mois = -1;
+  l.forEach(function (e) {
+    var m = Number(e.debut.slice(5, 7)) - 1;
+    if (m !== mois) {
+      if (mois !== -1) h += '</ul>';
+      mois = m;
+      var n = l.filter(function (x) { return Number(x.debut.slice(5, 7)) - 1 === m; }).length;
+      h += '<div class="tete-groupe"><div>' + esc(majuscule(MOIS_L[m])) + '</div><span>' + n + '</span></div><ul class="ech-liste">';
+    }
+    h += echLigne(e, true);
+  });
+  if (l.length) h += '</ul>';
+  el.innerHTML = h;
+  $('ech-retour').onclick = fermerCouche;
+}
+
+/* ------------------------------------------------------------------ Feuille du bas : ajouter, modifier, supprimer */
+function echOuvrir(e, idAth) {
+  var coach = etat.onglet === 'coach';
+  ECH.f = { e: e, coach: coach, id: idAth || (e && e.id) || '', imp: e ? e.imp : 'secondaire', type: e ? e.type : 'competition' };
+  ECH.confirmer = false;
+  var auj = cleParis(), min = cj(nj(auj) - 366), max = cj(nj(auj) + 3 * 366);
+  var choix = function (nom, dico, val) {
+    return '<div class="segments ech-choix" role="group">' + Object.keys(dico).map(function (k) {
+      return '<button type="button" data-' + nom + '="' + k + '" class="' + (k === val ? 'on' : '') + '" aria-pressed="' + (k === val) + '">' + esc(dico[k]) + '</button>';
+    }).join('') + '</div>';
+  };
+  var h = '<div class="cal-haut"><strong id="ech-titre">' + (e ? 'Modifier l\'échéance' : 'Nouvelle échéance') + '</strong>' +
+    '<button type="button" class="rond" data-fermer="1" aria-label="Fermer">✕</button></div>';
+  if (coach && !idAth && !e) {
+    var tous = COACH.d.athletes.slice().sort(function (x, y) { return x.nom.localeCompare(y.nom, 'fr'); });
+    h += '<label class="etiquette" for="ech-ath">Athlète</label><select id="ech-ath"><option value="">Choisis l\'athlète…</option>' +
+      tous.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nom) + '</option>'; }).join('') + '</select>';
+  } else if (coach) {
+    var a = COACH.d.athletes.filter(function (x) { return x.id === ECH.f.id; })[0];
+    h += '<p class="note" style="margin:0 0 4px">' + esc(a ? a.nom : (e && e.nom) || '') + (e && e.par === 'athlete' ? ' · ajoutée par l\'athlète' : '') + '</p>';
+  }
+  h += '<label class="etiquette" for="ech-evt">Événement</label><input type="text" id="ech-evt" maxlength="80" autocomplete="off" placeholder="HYROX Nantes, CrossFit Open, 10 km…" value="' + esc(e ? e.evt : '') + '">' +
+    '<label class="etiquette" for="ech-debut">Date</label><input type="date" id="ech-debut" min="' + min + '" max="' + max + '" value="' + esc(e ? e.debut : '') + '">' +
+    '<label class="bascule" style="margin-top:10px"><input type="checkbox" id="ech-plusieurs"' + (e && e.fin ? ' checked' : '') + '> Sur plusieurs jours</label>' +
+    '<div id="ech-zone-fin"' + (e && e.fin ? '' : ' hidden') + '><label class="etiquette" for="ech-fin">Dernier jour</label><input type="date" id="ech-fin" min="' + min + '" max="' + max + '" value="' + esc(e && e.fin ? e.fin : '') + '"></div>' +
+    '<div class="etiquette">Importance</div>' + choix('eimp', ECH_IMP, ECH.f.imp) +
+    '<div class="etiquette">Type</div>' + choix('etype', ECH_TYPES, ECH.f.type) +
+    '<label class="etiquette" for="ech-lieu">Lieu (facultatif)</label><input type="text" id="ech-lieu" maxlength="60" autocomplete="off" placeholder="Ville ou salle" value="' + esc(e ? e.lieu : '') + '">' +
+    '<p class="erreur" id="ech-err" role="alert" hidden></p>' +
+    '<button type="button" class="principal" id="ech-ok">Enregistrer</button>' +
+    (e ? '<button type="button" class="secondaire danger" id="ech-suppr">Supprimer l\'échéance</button>' : '') +
+    '<p class="note">' + (coach ? 'Reportée dans ton fichier « Planning échéances » (colonnes M et N, ligne du jour).' : 'Ton coach la voit dans son calendrier.') + '</p>';
+  $('ech-feuille').innerHTML = h;
+  $('ech-feuille').scrollTop = 0;
+  if ($('ech-voile').hidden) { $('ech-voile').hidden = false; ouvrirCouche('ech'); }
+  $('ech-plusieurs').onchange = function () { $('ech-zone-fin').hidden = !this.checked; if (this.checked && !$('ech-fin').value) $('ech-fin').value = $('ech-debut').value; };
+  if (!e) setTimeout(function () { var c = $('ech-ath') || $('ech-evt'); if (c && !DEMO) c.focus(); }, 50);
+}
+/** Appelée par le retour arrière (surRetour) : la vue d'où vient la feuille est redessinée avec la liste à jour. */
+function echApresFermeture() {
+  $('ech-voile').hidden = true;
+  ECH.f = null;
+  if (etat.onglet === 'coach') { rendreCoach(); return; }
+  if (!$('vue-bilan').hidden) { var b = $('bil-ech'); if (b) { b.outerHTML = echBlocBilan(); } return; }
+  if (etat.onglet === 'stats') rendreStats();
+}
+function echLire() {
+  var f = ECH.f, err = function (m, champ) { afficherErreur('ech-err', m); if (champ) $(champ).focus({ preventScroll: true }); return null; };
+  var e = { evt: $('ech-evt').value.trim(), debut: $('ech-debut').value, fin: $('ech-plusieurs').checked ? $('ech-fin').value : '',
+    imp: f.imp, type: f.type, lieu: $('ech-lieu').value.trim() };
+  if (f.e) e.ref = f.e.ref;
+  if (f.coach && !f.id && $('ech-ath') && !$('ech-ath').value) return err('Choisis l\'athlète.', 'ech-ath');
+  if (!e.evt) return err('Donne un nom à l\'échéance (ex. HYROX Paris).', 'ech-evt');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.debut)) return err('Choisis la date.', 'ech-debut');
+  if (e.fin) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.fin) || e.fin < e.debut) return err('Le dernier jour doit être après le premier.', 'ech-fin');
+    if (nj(e.fin) - nj(e.debut) > 30) return err('Une échéance dure 31 jours au plus.', 'ech-fin');
+    if (e.fin === e.debut) e.fin = '';
+  }
+  return e;
+}
+function echEnvoyer(suppr) {
+  if (ECH.envoi || !ECH.f) return;
+  var f = ECH.f, e = suppr ? null : echLire();
+  if (!suppr && !e) return;
+  var req = f.coach ? { action: 'coachEcheance', cle: CTX.cle, code: COACH.code, id: f.id || ($('ech-ath') && $('ech-ath').value) } : { action: 'echeance', cle: CTX.cle };
+  if (suppr) req.suppr = f.e.ref; else req.e = e;
+  ECH.envoi = true;
+  $('ech-err').hidden = true;
+  var bouton = suppr ? $('ech-suppr') : $('ech-ok'), texte = bouton.textContent;
+  bouton.disabled = true;
+  bouton.textContent = suppr ? 'Suppression…' : 'Enregistrement…';
+  api(req).then(function (r) {
+    ECH.envoi = false;
+    if (f.coach) { COACH.d.echeances = r.echeances; if (r.report) COACH.d.echeancesReport = r.report; echSuivreCoach(f.id || req.id); }
+    else { CTX.echeances = r.echeances; echSuivreAthlete(); }
+    ECH.msg = suppr ? 'Échéance supprimée.' : 'Échéance enregistrée.';
+    setTimeout(function () { ECH.msg = ''; }, 4000);
+    fermerCouche();
+  }, function (er) {
+    ECH.envoi = false;
+    bouton.disabled = false;
+    bouton.textContent = texte;
+    afficherErreur('ech-err', messageErreur(er));
+  });
+}
+
+/* Le coach est aussi un athlète (son lien perso) : ses deux listes restent d'accord sans recharger. */
+function echMoi() { return CTX && CTX.athlete ? CTX.athlete.id : ''; }
+function echSuivreAthlete() {
+  var id = echMoi();
+  if (!id || !COACH.d || !COACH.d.echeances) return;
+  var a = COACH.d.athletes.filter(function (x) { return x.id === id; })[0], debutAnnee = cleParis().slice(0, 4) + '-01-01';
+  COACH.d.echeances = COACH.d.echeances.filter(function (e) { return e.id !== id; }).concat(CTX.echeances.filter(function (e) {
+    return (e.fin || e.debut) >= debutAnnee;
+  }).map(function (e) { return Object.assign({ id: id, nom: a ? a.nom : '' }, e); })).sort(function (x, y) { return x.debut < y.debut ? -1 : x.debut > y.debut ? 1 : (x.evt < y.evt ? -1 : 1); });
+}
+function echSuivreCoach(id) {
+  if (!id || id !== echMoi() || !CTX.echeances) return;
+  var debutAnnee = cleParis().slice(0, 4) + '-01-01';
+  CTX.echeances = CTX.echeances.filter(function (e) { return (e.fin || e.debut) < debutAnnee; }).concat(COACH.d.echeances.filter(function (e) { return e.id === id; }).map(function (e) {
+    return { ref: e.ref, evt: e.evt, debut: e.debut, fin: e.fin, imp: e.imp, lieu: e.lieu, type: e.type, par: e.par };
+  }));
+}
+
+/* Un seul branchement pour toutes les vues (boutons dessinés à chaque rendu). */
+document.addEventListener('click', function (ev) {
+  var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if (!b) return;
+  if (b.closest('#ech-feuille')) {
+    if (b.hasAttribute('data-fermer')) { fermerCouche(); return; }
+    if (b.hasAttribute('data-eimp') || b.hasAttribute('data-etype')) {
+      var k = b.hasAttribute('data-eimp') ? 'imp' : 'type', v = b.getAttribute(k === 'imp' ? 'data-eimp' : 'data-etype');
+      ECH.f[k] = v;
+      Array.prototype.forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      return;
+    }
+    if (b.id === 'ech-ok') { echEnvoyer(false); return; }
+    if (b.id === 'ech-suppr') {
+      if (!ECH.confirmer) { ECH.confirmer = true; b.textContent = 'Touche encore pour supprimer'; return; }
+      echEnvoyer(true);
+    }
+    return;
+  }
+  if (b.hasAttribute('data-ech-ajout')) { ECH.msg = ''; echOuvrir(null, b.getAttribute('data-ech-ajout')); return; }
+  if (b.hasAttribute('data-ech')) {
+    var ref = b.getAttribute('data-ech'), l = etat.onglet === 'coach' ? echDuCoach() : (CTX && CTX.echeances);
+    var e = (l || []).filter(function (x) { return x.ref === ref; })[0];
+    if (e) { ECH.msg = ''; echOuvrir(e, etat.onglet === 'coach' ? e.id || COACH.fiche : ''); }
+    return;
+  }
+  if (b.hasAttribute('data-ech-plus')) { ECH.toutes = !ECH.toutes; rendreStats(); return; }
+  if (b.hasAttribute('data-ech-annee')) { ECH.msg = ''; COACH.defil = window.scrollY; COACH.echAnnee = true; ouvrirCouche('echeances'); rendreCoach(); window.scrollTo(0, 0); return; }
+  if (b.hasAttribute('data-ech-an')) { ECH.an = b.getAttribute('data-ech-an'); rendreCoach(); }
+});
+document.addEventListener('DOMContentLoaded', function () {
+  var v = $('ech-voile');
+  if (v) v.addEventListener('click', function (e) { if (e.target === this) fermerCouche(); });
+});
+</script>
+<script>
 /* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach). */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
 var DEMO = window.INDAR_DEMO || null;
@@ -2235,6 +2520,8 @@ function surRetour() {
   var nom = COUCHES.pop().nom;
   if (nom === 'cal') $('cal-voile').hidden = true;
   if (nom === 'pf') pfApresFermeture();
+  if (nom === 'ech') echApresFermeture();
+  if (nom === 'echeances') { COACH.echAnnee = false; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.defil || 0); } }
   if (nom === 'numero') $('num-voile').hidden = true;
   if (nom === 'monbilan') { navVisible(true); allerOnglet('seance'); }
   if (nom === 'bilan') { COACH.bilan = null; if (etat.onglet === 'coach') { rendreCoach(); window.scrollTo(0, COACH.bDefil || 0); } }
@@ -2646,11 +2933,11 @@ function rendreStats() {
   if (!c) { attenteOuErreur(el, 'Chargement de tes stats…', etat.statsErreur, function () { assurerStats(true); }); return; }
   if (!c.periodes) {
     var points = c.iC.filter(g_estVal).length;
-    el.innerHTML = points < 2 ? '<p class="vide">Tes courbes se construisent : il faut quelques semaines de saisies.</p>'
-      : svgCiseaux(c.colonnes, c.iC, c.iF, null) + legendeCiseaux();
+    el.innerHTML = echCarteStats() + (points < 2 ? '<p class="vide">Tes courbes se construisent : il faut quelques semaines de saisies.</p>'
+      : svgCiseaux(c.colonnes, c.iC, c.iF, null) + legendeCiseaux());
     return;
   }
-  el.innerHTML = '<div class="chips periodes" id="periodes"></div><div id="analyse"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
+  el.innerHTML = echCarteStats() + '<div class="chips periodes" id="periodes"></div><div id="analyse"></div><div id="graphe"></div><p class="note" id="graphe-note"></p>';
   G_PERIODES.forEach(function (p, k) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -2783,6 +3070,7 @@ function rendreCoach() {
   var b = !a && COACH.bilan ? bilans().filter(function (x) { return x.id === COACH.bilan; })[0] : null;
   document.body.classList.toggle('bilan', !!b);
   if (a) { if (COACH.ficheSp) pfPageSpectre(el, a); else ficheCoach(el, a); return; }
+  if (COACH.echAnnee && !b) { echPageAnnee(el); return; }
   if (b) { ficheBilan(el, b); brancherBilans(el); return; }
   if (COACH.vue === 'spectres' && !COACH.d.perfs) COACH.vue = 'athletes';
   var segs = [['athletes', 'Athlètes']].concat(COACH.d.bilans ? [['bilans', 'Bilans' + (aRepondre() ? ' (' + aRepondre() + ')' : '')]] : [])
@@ -2822,7 +3110,7 @@ function kpi(v, l, c) {
 
 function coachAthletes() {
   var d = COACH.d, s = d.stats;
-  var h = '<div class="kpis">' + kpi(s.repos, 'Repos', coul('repos')) + kpi(s.surveiller, 'À surveiller', coul('surveiller')) +
+  var h = echCarteCoach() + '<div class="kpis">' + kpi(s.repos, 'Repos', coul('repos')) + kpi(s.surveiller, 'À surveiller', coul('surveiller')) +
     kpi(s.absents, 'Sans séance') + kpi(s.seances7j, 'Séances 7 j') + '</div>';
   ORDRE.forEach(function (g) {
     var membres = d.athletes.filter(function (a) { return a.groupe === g; });
@@ -2862,6 +3150,7 @@ function ficheCoach(el, a) {
   h += carteAnalyse(an, p.cle, COACH.d.reglages.formeMax, true);
   h += '<p class="note" style="margin:-6px 0 10px">' + esc(FENETRES[p.cle]) + (an && an.ref && an.climat !== 'construction' ? ' comparés à ses ' + an.ref + ' semaines d\'avant' : '') + '.</p>';
   h += '<div id="fiche-graphe"></div>';
+  h += echBlocFiche(a.id);
   var ses = COACH.d.seances.filter(function (s) { return s.id === a.id; });
   var prs = COACH.d.prs.filter(function (s) { return s.id === a.id; });
   h += '<h3>Dernières séances</h3>' + (ses.length ? '<ul class="liste">' + ses.slice(0, 8).map(ligneSeance(false)).join('') + '</ul>' +
@@ -3234,6 +3523,7 @@ function dessinerBilan() {
     zone('vic', 'Ta victoire de la semaine', 'Une progression, une charge, un mouvement…') +
     zone('dif', 'Tes difficultés', 'Un mouvement, une douleur, la fatigue…') +
     zone('rem', 'Ta semaine d\'entraînement', 'Ce que tu as fait, changé ou sauté') +
+    echBlocBilan() +
     '<div class="bloc"><label class="bascule"><input type="checkbox" id="bil-compet"> En compétition la semaine prochaine</label><div id="bil-zone-comp" hidden>' +
     zone('comp', 'Tes créneaux et ta récupération', 'Quand peux-tu t\'entraîner ? Comment est ton état de forme ?') + '</div></div>' +
     zone('aut', 'Autre chose à me dire ? (facultatif)', '') +
