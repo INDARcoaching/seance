@@ -387,6 +387,26 @@
   /* 24/12 : option « Ancien PR » dans la feuille Nouveau record */
   .pf-ancien { margin-top: 14px; }
   .ech-nw { white-space: nowrap; }
+  /* v4.6 : appli simplifiée (Paramètres › Interface simplifiée : athlètes) : séance sur un seul écran, historique dans Mes stats */
+  body.simple main { padding-top: 12px; }
+  body.simple .sous:empty { margin: 0 0 8px; }
+  body.simple #vue-saisie .bloc { margin: 10px 0; }
+  body.simple #vue-saisie .qui + .bloc { margin-top: 4px; }
+  body.simple #vue-saisie .qui + .bloc > .etiquette { display: none; }
+  body.simple #vue-saisie .etiquette { margin-bottom: 6px; }
+  body.simple #vue-saisie .pave, body.simple #vue-saisie .chips { gap: 5px; }
+  body.simple #vue-saisie .pave button, body.simple #vue-saisie .chips button { min-height: 42px; }
+  body.simple #duree { display: grid; grid-template-columns: repeat(4, 1fr); }
+  body.simple #duree button { padding: 0 2px; }
+  body.simple #duree-autre { margin-top: 6px; padding: 9px 12px; }
+  body.simple #vue-saisie .principal { min-height: 50px; margin-top: 2px; }
+  body.simple .carte-bilan { padding: 10px 12px; margin-bottom: 8px; }
+  body.simple .carte-bilan strong { font-size: 15.5px; }
+  body.simple .carte-bilan span { font-size: 13px; }
+  body.simple .carte-bilan button { min-height: 40px; padding: 0 14px; }
+  #merci-plus { margin-top: 14px; }
+  #merci-plus:empty { display: none; }
+  .simple-vues { margin-bottom: 12px; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -467,6 +487,7 @@
       <div class="chiffre" id="merci-ua"></div>
       <div class="note" id="merci-detail"></div>
     </div>
+    <div id="merci-plus"></div>
     <div id="merci-analyse"></div>
     <button type="button" class="principal" id="merci-stats">Voir mes stats</button>
     <button type="button" class="secondaire" id="nouvelle">Saisir une autre séance</button>
@@ -2431,7 +2452,53 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script>
-/* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach). */
+/* Appli simplifiée (24/12) : Paramètres › Interface simplifiée : athlètes (« coach » par défaut = le coach seul).
+ * - Séance sur un seul écran : sans « Salut … ! » (lien perso), boutons plus serrés ; la demande de notifications et le
+ *   bandeau d'installation passent après l'envoi (écran Merci).
+ * - L'historique devient une vue de Mes stats (Courbes | Historique, + Records si Perfs n'est pas ouvert) : l'athlète
+ *   n'a plus que 2 onglets, Séance et Mes stats.
+ * - Bilan de la semaine : « Ta semaine d'entraînement » est facultatif (victoire et difficultés restent demandées).
+ * Les autres athlètes gardent l'appli d'avant. */
+function simpleOuvert() {
+  if (!CTX || CTX.erreur || !etat.id) return false;
+  if (CTX.mode === 'perso') return !!CTX.simple;
+  var a = (CTX.athletes || []).filter(function (x) { return x.id === etat.id; })[0];
+  return !!(a && a.simple);
+}
+
+function majSimple() {
+  var oui = simpleOuvert();
+  document.body.classList.toggle('simple', oui);
+  $('bonjour').parentNode.hidden = oui && CTX.mode === 'perso'; // lien de groupe : le prénom et « Pas toi ? » restent
+  $('onglets').querySelector('[data-o="historique"]').hidden = oui;
+  // Cartes « Activer le rappel » et « Installer » : sur l'écran Merci (appli simplifiée), sinon en haut de l'onglet Séance
+  var bas = $('merci-plus'), ref = $('vue-chargement');
+  if (oui) { bas.appendChild($('carte-notifs')); bas.appendChild($('installer')); }
+  else { ref.parentNode.insertBefore($('carte-notifs'), ref); ref.parentNode.insertBefore($('installer'), ref); }
+}
+
+/* Choix Courbes | Historique (| Records) en haut de Mes stats et de l'historique. */
+function simpleSegments(actif) {
+  var l = [['courbes', 'Courbes'], ['seances', 'Historique']];
+  if (!perfsOuvertes()) l.push(['records', 'Records']); // Perfs ouvert : les records sont dans l'onglet Perfs
+  return segments(l, actif).replace('class="segments"', 'class="segments simple-vues"');
+}
+function simpleTete(el, actif) {
+  if (!simpleOuvert() || (CTX.mode === 'groupe' && !etat.code)) return;
+  el.insertAdjacentHTML('afterbegin', simpleSegments(actif));
+  Array.prototype.forEach.call(el.firstChild.querySelectorAll('[data-seg]'), function (b) {
+    b.onclick = function () {
+      var v = b.getAttribute('data-seg');
+      if (v === 'courbes') { if (etat.onglet !== 'stats') allerOnglet('stats'); return; }
+      etat.histo = v;
+      if (etat.onglet === 'historique') rendreHistorique(); else allerOnglet('historique');
+    };
+  });
+}
+</script>
+<script>
+/* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach).
+ * Appli simplifiée (src/simple.js) : l'historique est une vue de Mes stats. */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
 var DEMO = window.INDAR_DEMO || null;
 var CTX = null, LIEN = null, ctxQuand = Date.now();
@@ -2509,8 +2576,10 @@ function navVisible(oui) { $('onglets').hidden = !oui; document.body.classList.t
 function allerOnglet(o) {
   if (o !== 'coach') document.body.classList.remove('bilan');
   etat.onglet = o;
-  Array.prototype.forEach.call($('onglets').children, function (b) { b.classList.toggle('on', b.getAttribute('data-o') === o); });
-  $('titre').textContent = TITRES[o];
+  var vu = o === 'historique' && simpleOuvert() ? 'stats' : o; // appli simplifiée : l'historique est une vue de Mes stats
+  if (o === 'stats' || o === 'historique') etat.statsVue = o;
+  Array.prototype.forEach.call($('onglets').children, function (b) { b.classList.toggle('on', b.getAttribute('data-o') === vu); });
+  $('titre').textContent = TITRES[vu];
   majActualiser();
   majInstaller();
   if (o === 'seance') { montrer(etat.merci ? 'vue-merci' : 'vue-saisie'); majInstaller(); return; }
@@ -2627,6 +2696,14 @@ function appliquerContexte(c) {
     if (etat.onglet === 'perfs' && !perfsOuvertes()) allerOnglet('seance');
     else if (etat.onglet === 'historique') rendreHistorique();
   }
+  // Appli simplifiée ouverte ou fermée par le coach depuis la dernière ouverture (Paramètres › Interface simplifiée : athlètes)
+  var avantS = simpleOuvert();
+  if (CTX.mode === 'perso') CTX.simple = !!c.simple;
+  else if (c.athletes) CTX.athletes.forEach(function (x) { var n = c.athletes.filter(function (y) { return y.id === x.id; })[0]; x.simple = !!(n && n.simple); });
+  if (etat.id && simpleOuvert() !== avantS) {
+    majOnglets();
+    if (etat.onglet === 'stats' || etat.onglet === 'historique') allerOnglet(etat.onglet); else majInstaller();
+  }
 }
 
 function ajouterAutreLien() {
@@ -2700,6 +2777,7 @@ function entrer(groupe) {
 function majOnglets() {
   $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach;
   $('onglets').querySelector('[data-o="perfs"]').hidden = !perfsOuvertes();
+  majSimple();
   majSuggestions();
 }
 
@@ -2765,6 +2843,8 @@ function brancher() {
     if (!b) return;
     var o = b.getAttribute('data-o');
     if (o === 'seance' && etat.onglet === 'seance' && etat.merci) { reinitialiser(); etat.merci = false; }
+    // appli simplifiée : l'onglet Mes stats rouvre la dernière vue choisie (Courbes ou Historique)
+    if (o === 'stats' && simpleOuvert() && etat.onglet !== 'stats' && etat.onglet !== 'historique' && etat.statsVue === 'historique') o = 'historique';
     if (o === 'coach' && etat.onglet === 'coach' && (COACH.fiche || COACH.bilan)) { fermerCouche(); return; }
     allerOnglet(o);
   });
@@ -2948,7 +3028,8 @@ var VIDES_PERIODES = {
   annee: 'La courbe apparaît quand tu as des séances sur 2 mois.'
 };
 
-function rendreStats() {
+function rendreStats() { rendreStats0(); simpleTete($('vue-stats'), 'courbes'); }
+function rendreStats0() {
   var el = $('vue-stats');
   if (CTX.mode === 'groupe' && !etat.code) { el.innerHTML = formCode(); brancherCode(el); return; }
   var c = etat.stats;
@@ -2982,13 +3063,15 @@ function montrerPeriode(c, k) {
   $('graphe-note').textContent = NOTES_PERIODES[p.cle] + (d.points >= 2 ? ' 100 = ta moyenne sur la période. Touche le graphique pour voir le détail.' : '');
 }
 
-function rendreHistorique() {
+function rendreHistorique() { rendreHistorique0(); simpleTete($('vue-historique'), perfsOuvertes() ? 'seances' : etat.histo); }
+function rendreHistorique0() {
   var el = $('vue-historique');
   if (CTX.mode === 'groupe' && !etat.code) { el.innerHTML = formCode(); brancherCode(el); return; }
   var c = etat.stats;
   if (!c) { attenteOuErreur(el, 'Chargement de ton historique…', etat.statsErreur, function () { assurerStats(true); }); return; }
   var j = c.journal || [];
   if (perfsOuvertes()) el.innerHTML = listeJournal(j) + '<p class="note" style="margin-top:14px">Tes records sont dans l\'onglet Perfs.</p>';
+  else if (simpleOuvert()) el.innerHTML = etat.histo === 'records' ? listeRecords(j) : listeJournal(j); // Courbes | Historique | Records en tête
   else { // Perfs pas encore ouvert pour cet athlète : l'historique d'avant, avec ses records
     var h = segments([['seances', 'Séances'], ['records', 'Records']], etat.histo);
     h += etat.histo === 'seances' ? listeJournal(j) : listeRecords(j);
@@ -3503,6 +3586,7 @@ function majCarteBilan() {
   el.className = 'carte-bilan' + (b.fait ? ' fait' : '');
   el.innerHTML = '<div><strong>' + (b.fait ? '✓ Bilan envoyé' : 'Ton bilan de la semaine') + '</strong><span>Semaine du ' + semaineTxt(b.sem) +
     (b.fait ? ' Ton coach l\'a reçu.' : ' · 2 minutes, avant lundi 9 h') + '</span></div><button type="button">' + (b.fait ? 'Modifier' : 'Remplir') + '</button>';
+  if (simpleOuvert()) el.querySelector('span').textContent = b.fait ? 'Ton coach l\'a reçu.' : '2 minutes, avant lundi 9 h'; // appli simplifiée : sur une ligne
   el.querySelector('button').onclick = ouvrirBilan;
 }
 
@@ -3544,7 +3628,7 @@ function dessinerBilan() {
     '<p class="note astuce">Astuce : touche le micro de ton clavier pour dicter tes réponses.</p>' +
     zone('vic', 'Ta victoire de la semaine', 'Une progression, une charge, un mouvement…') +
     zone('dif', 'Tes difficultés', 'Un mouvement, une douleur, la fatigue…') +
-    zone('rem', 'Ta semaine d\'entraînement', 'Ce que tu as fait, changé ou sauté') +
+    zone('rem', 'Ta semaine d\'entraînement' + (simpleOuvert() ? ' (facultatif)' : ''), 'Ce que tu as fait, changé ou sauté') +
     echBlocBilan() +
     '<div class="bloc"><label class="bascule"><input type="checkbox" id="bil-compet"> En compétition la semaine prochaine</label><div id="bil-zone-comp" hidden>' +
     zone('comp', 'Tes créneaux et ta récupération', 'Quand peux-tu t\'entraîner ? Comment est ton état de forme ?') + '</div></div>' +
@@ -3585,7 +3669,7 @@ function garderBilan() { memo(cleBrouillon(), JSON.stringify(lireBilan())); }
 
 function envoyerBilan() {
   var r = lireBilan(), manque = BIL_NOTES.filter(function (n) { return !r[n[0]]; })[0], err = $('bil-err');
-  var vide = !manque && ['vic', 'dif', 'rem'].filter(function (k) { return !r[k]; })[0];
+  var vide = !manque && (simpleOuvert() ? ['vic', 'dif'] : ['vic', 'dif', 'rem']).filter(function (k) { return !r[k]; })[0];
   err.hidden = true;
   if (manque || vide) {
     var cible = manque ? $('vue-bilan').querySelector('[data-n="' + manque[0] + '"]') : $('bil-' + vide);
@@ -3647,7 +3731,7 @@ function majNotifs() {
     if (etat.onglet === 'stats') el = bas;
     if (etat.onglet === 'seance') { el = haut; if (NOTIF.abo) bouton = ''; }
   } else if (el === bas ? etat.onglet !== 'stats' : etat.onglet !== 'seance') return;
-  if (el === haut && (etat.merci || !$('vue-bilan').hidden)) return;
+  if (el === haut && ((simpleOuvert() ? !etat.merci : etat.merci) || !$('vue-bilan').hidden)) return; // appli simplifiée : écran Merci
   if (el === haut && etat.onglet !== 'seance' || el === bas && etat.onglet !== 'stats') return;
   el.hidden = false;
   el.innerHTML = '<span aria-live="polite">' + esc(txt) + '</span>' + (bouton ? '<button type="button"' + (NOTIF.occupe ? ' disabled' : '') + '>' + (NOTIF.occupe ? '…' : bouton) + '</button>' : '');
@@ -3737,7 +3821,7 @@ function initInstaller() {
 function majInstaller() {
   var plusTard = Number(memo('indar_installer_plus_tard') || 0) > Date.now() - 30 * 86400000;
   $('installer').hidden = !(INSTALL.possible && !plusTard && !estAppli() && CTX && CTX.mode === 'perso' &&
-    etat.id && etat.onglet === 'seance' && !etat.merci && $('vue-bilan').hidden && !(CTX.bilan && !CTX.bilan.fait));
+    etat.id && etat.onglet === 'seance' && (simpleOuvert() ? etat.merci : !etat.merci) && $('vue-bilan').hidden && !(CTX.bilan && !CTX.bilan.fait));
   majCarteBilan();
   majNotifs();
 }
