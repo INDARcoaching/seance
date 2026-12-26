@@ -48,7 +48,7 @@
   .chips button svg { vertical-align: -3px; margin-right: 6px; }
   .noms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .noms button { font-size: 16px; padding: 8px; }
-  input[type=text], input[type=number], input[type=tel], input[type=password], input[type=url], select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; background: #fff; color: var(--txt); }
+  input[type=text], input[type=number], input[type=tel], input[type=password], input[type=url], input[type=email], select { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; background: #fff; color: var(--txt); }
   select { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234d4c47' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .bascule { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
   .bascule input { width: 22px; height: 22px; margin: 0; }
@@ -464,6 +464,9 @@
   .gc-st { font-size: 15px; margin: 10px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--bord); }
   body.gc .voile { align-items: center; padding: 24px; }
   body.gc .feuille { border-radius: 18px; max-height: calc(100vh - 48px); overflow-y: auto; }
+  /* v4.8 : écran « Bienvenue » (lien par mail) */
+  .bv-t { font-size: 16px; margin: 22px 0 2px; }
+  .bv-ok { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #e9f5ee; color: #17592f; font-size: 15px; line-height: 1.45; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -495,9 +498,17 @@
 
   <section id="vue-connexion" hidden>
     <h2>Bienvenue</h2>
-    <p class="note">Ouvre l'appli avec ton lien perso (reçu par mail ou par message), ou colle-le ici :</p>
+    <p class="note">Pour ouvrir ton appli sur ce téléphone, il te faut ton lien perso, une seule fois.</p>
+    <h3 class="bv-t">Tu n'as pas ton lien sous la main ?</h3>
+    <label class="note" for="lien-mail">Tape ton adresse e-mail, ton lien t'arrive par mail.</label>
+    <input type="email" id="lien-mail" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email" maxlength="120" placeholder="prenom.nom@gmail.com">
+    <button type="button" class="principal" id="lien-mail-ok">Recevoir mon lien par mail</button>
+    <p class="bv-ok" id="lien-mail-info" role="status" hidden></p>
+    <p class="erreur" id="err-mail" hidden></p>
+    <h3 class="bv-t">Tu as ton lien ?</h3>
+    <label class="note" for="lien-colle">Ouvre-le, ou colle-le ici :</label>
     <input type="url" id="lien-colle" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://indarcoaching.github.io/seance/?a=…">
-    <button type="button" class="principal" id="lien-ok">Ouvrir</button>
+    <button type="button" class="secondaire" id="lien-ok">Ouvrir</button>
     <p class="erreur" id="err-lien" hidden></p>
   </section>
 
@@ -4238,6 +4249,27 @@ function majInstaller() {
   majCarteBilan();
   majNotifs();
 }
+
+/* ------------------------------------------------------------------ Lien par mail (appli ouverte sans lien, v4.8) */
+/* Le lien part seulement à l'adresse notée par le coach (onglet Athlètes) ; la réponse est la même pour toute adresse. */
+function demanderLienMail() {
+  var m = $('lien-mail').value.trim(), b = $('lien-mail-ok');
+  $('err-mail').hidden = true;
+  if (m.length > 120 || !/^[^\s@,;<>"'()]+@[^\s@,;<>"'()]+\.[A-Za-z]{2,}$/.test(m)) {
+    afficherErreur('err-mail', 'Tape ton adresse e-mail complète, par exemple prenom.nom@gmail.com.');
+    $('lien-mail').focus();
+    return;
+  }
+  b.disabled = true; b.textContent = 'Envoi…';
+  api({ action: 'lienParMail', email: m }).then(function () {
+    $('lien-mail-info').textContent = 'Si ' + m + ' est l\'adresse que ton coach a notée, ton lien arrive dans quelques minutes. '
+      + 'Regarde aussi dans les spams, puis ouvre le lien sur ce téléphone. Rien reçu dans 10 minutes ? Demande ton lien à ton coach.';
+    $('lien-mail-info').hidden = false;
+  }, function (e) { afficherErreur('err-mail', e); }).then(function () { b.disabled = false; b.textContent = 'Recevoir mon lien par mail'; });
+}
+$('lien-mail-ok').addEventListener('click', demanderLienMail);
+$('lien-mail').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); demanderLienMail(); } });
+$('lien-mail').addEventListener('input', function () { $('lien-mail-info').hidden = true; });
 
 /* ------------------------------------------------------------------ Lien collé (appli ouverte sans lien) */
 $('lien-ok').addEventListener('click', function () {
