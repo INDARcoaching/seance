@@ -410,6 +410,60 @@
   /* v4.7 : ouverture rapide (onglet Coach gardé sur le téléphone, mis à jour en arrière-plan : la flèche tourne) */
   #actualiser.tourne svg { animation: tourne 1s linear infinite; }
   @keyframes tourne { to { transform: rotate(360deg); } }
+  /* v4.8 : grand écran (ordinateur, lien perso du coach) : menu à gauche, onglet Coach en colonnes (src/grand.js) */
+  body.gc { --gc-nav: 208px; padding-left: var(--gc-nav); }
+  body.gc .onglets { display: none; }
+  body.gc.nav main { padding-bottom: 40px; }
+  body.gc .entete .marque { display: none; }
+  #gc-menu { position: fixed; z-index: 5; top: var(--gc-haut, 0px); bottom: 0; left: 0; width: var(--gc-nav); display: flex; flex-direction: column;
+    background: var(--doux); border-right: 1px solid var(--bord); padding: 20px 12px 14px; overflow-y: auto; }
+  #gc-menu .marque { padding: 2px 10px 14px; }
+  .gc-i { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 38px; margin: 1px 0; padding: 0 10px;
+    border: 0; border-radius: 9px; background: none; color: var(--mut); font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+  .gc-i:hover { color: var(--txt); background: rgba(255, 255, 255, .6); }
+  .gc-i.on { background: #fff; color: var(--txt); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .gc-i .pf-point { margin-left: auto; }
+  .gc-n { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--acc); color: #fff; font-size: 12.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .gc-groupe { margin: 18px 10px 6px; font-size: 12.5px; font-weight: 700; color: var(--pale); }
+  .gc-bas { margin-top: auto; padding: 14px 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; line-height: 1.4; color: var(--mut); }
+  .gc-bas .erreur { font-size: 12.5px; }
+  .gc-bas #actualiser { flex: none; }
+  body.gc::after { top: var(--gc-haut, 0px); right: auto; width: var(--gc-nav); background-size: 132px auto; background-position: center calc(100% - 76px); opacity: .08; }
+  body.gc-coach main { max-width: none; padding: 0; }
+  body.gc-coach main > .entete, body.gc-coach #sous, body.gc-coach #carte-bilan, body.gc-coach #carte-notifs, body.gc-coach #installer { display: none !important; }
+  body.gc-coach #vue-coach:not(.gc-cols) { max-width: 520px; margin: 0 auto; padding: 32px 16px 40px; }
+  #vue-coach.gc-cols { display: grid; grid-template-columns: 384px minmax(0, 1fr); height: calc(100vh - var(--gc-haut, 0px)); }
+  #vue-coach.gc-cols.trois { grid-template-columns: 384px minmax(380px, 460px) minmax(0, 1fr); }
+  #vue-coach.gc-cols.seul { grid-template-columns: minmax(0, 1fr); }
+  .gc-col { min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 22px 48px; }
+  .gc-col + .gc-col { border-left: 1px solid var(--bord); }
+  .gc-in { max-width: 660px; }
+  .gc-cols.seul .gc-in { max-width: 720px; margin: 0 auto; }
+  .gc-titre, body.gc .gc-cols.seul .gc-in > h2 { font-size: 22px; margin: 0 0 14px; }
+  body.gc .gc-cols.seul .gc-in > h2 { margin-bottom: 2px; }
+  body.gc .gc-cols.seul .principal { width: auto; min-height: 46px; padding: 0 22px; font-size: 16px; }
+  .gc-liste .kpi { padding: 8px 7px 6px; }
+  .gc-liste .kpi .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc-liste .ath, .gc-liste .pf-cs, .gc-liste .b-lig, .gc-liste [data-sa] { padding-left: 10px; padding-right: 8px; }
+  .gc-liste .b-cols { padding: 0 8px 0 10px; }
+  .gc-liste [data-sa] { cursor: pointer; }
+  .gc-liste .ath:hover, .gc-liste .pf-cs:hover, .gc-liste .b-lig:hover, .gc-liste [data-sa]:hover { background: #faf9f5; }
+  .gc-liste .gc-sel, .gc-liste .gc-sel:hover { background: var(--doux); box-shadow: inset 3px 0 0 var(--acc); }
+  .gc-i:focus-visible, .gc-col button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+  body.gc #b-retour, body.gc #ech-retour { display: none; }
+  .gc-bilan { padding-bottom: 0; }
+  body.gc .gc-bilan .b-pied { position: sticky; bottom: 0; left: auto; right: auto; z-index: 2; margin: 18px -22px 0; padding: 10px 22px 14px; }
+  .gc-ft-l { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .gc-ft h2 { font-size: 22px; margin: 0 0 3px; }
+  .gc-ft .b-wa, .gc-ft .tard { flex: none; }
+  .gc-ft .note { margin: 0; }
+  .gc-ft .pf-fvue { margin: 12px 0 4px; max-width: 360px; }
+  .gc-ft-b .pf-fvue { margin: 0 0 8px; max-width: none; }
+  .gc-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 8px; }
+  .gc-st { font-size: 15px; margin: 10px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--bord); }
+  body.gc .voile { align-items: center; padding: 24px; }
+  body.gc .feuille { border-radius: 18px; max-height: calc(100vh - 48px); overflow-y: auto; }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -1997,13 +2051,14 @@ function pfBrancherFicheCoach(el, a, redessiner) {
 }
 /** Page Spectre d'un athlète : son spectre en grand, ses notes et ses records (onglet « Spectre » de sa fiche). */
 function pfPageSpectre(el, a) {
-  var h = pfTeteFiche(a, 'spectre') + (a.prog ? '<p class="note" style="margin:0 0 4px">' + esc(a.prog) + '</p>' : '') + pfFicheCoach(a.id, true);
+  var h = pfTeteFiche(a, 'spectre') + (a.prog && !gcActif() ? '<p class="note" style="margin:0 0 4px">' + esc(a.prog) + '</p>' : '') + pfFicheCoach(a.id, true);
   el.innerHTML = h;
   pfBrancherFicheCoach(el, a, function () { pfPageSpectre(el, a); });
   pfBrancherTeteFiche(el);
 }
 /* v4.4 : accès rapide aux fiches. Haut de chaque fiche : retour, nom, et [Suivi | Spectre] pour passer de l'un à l'autre d'un toucher. */
 function pfTeteFiche(a, vue) {
+  if (gcActif()) return ''; // grand écran : nom et Suivi | Spectre en tête de la colonne (src/grand.js)
   var retour = COACH.bilan ? 'Bilan' : ({ spectres: 'Spectres', bilans: 'Bilans', seances: 'Séances', pr: 'PR' })[COACH.vue] || 'Tous les athlètes';
   var h = '<button type="button" class="retour" id="fiche-retour">‹ ' + esc(retour) + '</button><h2 style="margin:4px 0 2px">' + esc(a.nom) + '</h2>';
   if (!(COACH.d && COACH.d.perfs)) return h;
@@ -2015,7 +2070,7 @@ function pfTeteFiche(a, vue) {
   }).join('') + '</div>';
 }
 function pfBrancherTeteFiche(el) {
-  $('fiche-retour').onclick = fermerCouche;
+  if ($('fiche-retour')) $('fiche-retour').onclick = fermerCouche;
   Array.prototype.forEach.call(el.querySelectorAll('[data-fvue]'), function (b) {
     b.onclick = function () {
       var sp = b.getAttribute('data-fvue') === 'spectre';
@@ -2446,6 +2501,7 @@ document.addEventListener('click', function (ev) {
   }
   if (b.hasAttribute('data-ech-plus')) { ECH.toutes = !ECH.toutes; echRedessinerCarte(); return; }
   if (b.hasAttribute('data-ech-ouvrir')) { ECH.ouvert = !ECH.ouvert; if (!ECH.ouvert) ECH.msg = ''; echRedessinerCarte(); return; }
+  if (b.hasAttribute('data-ech-annee') && gcActif()) { ECH.msg = ''; COACH.vue = 'echeances'; rendreCoach(); return; } // grand écran : vue Échéances du menu
   if (b.hasAttribute('data-ech-annee')) { ECH.msg = ''; COACH.defil = window.scrollY; COACH.echAnnee = true; ouvrirCouche('echeances'); rendreCoach(); window.scrollTo(0, 0); return; }
   if (b.hasAttribute('data-ech-an')) { ECH.an = b.getAttribute('data-ech-an'); rendreCoach(); }
 });
@@ -2533,6 +2589,7 @@ function coachOublier() { RAPIDE.coachQ = 0; rapideOublier('coachd'); }
 
 /* Données arrivées pendant que le coach regarde l'onglet : même vue, même endroit de la page ; pas pendant qu'il écrit. */
 function coachRedessiner() {
+  gcMajMenu(); // grand écran : nombre de bilans à répondre dans le menu, même depuis un autre onglet
   if (etat.onglet !== 'coach') return;
   var f = document.activeElement;
   if (f && $('vue-coach').contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
@@ -2562,6 +2619,281 @@ function statsDuTelephone() {
   return true;
 }
 function statsGarder(c) { if (statsRapides()) rapideGarder('stats', c); }
+</script>
+<script>
+/* Grand écran (v4.8, 26/12) : l'outil de travail du coach sur ordinateur.
+ * Seulement sur le lien perso du coach (onglet Coach) et dans une fenêtre d'au moins 1100 px : rien ne change sur téléphone
+ * ni pour les athlètes.
+ * - Menu à gauche à la place des onglets du bas : Séance, Mes stats, Perfs, puis les vues du coach (Athlètes, Bilans,
+ *   Spectres, Séances, PR, Échéances) ; « Mis à jour le … » et Actualiser en bas du menu.
+ * - Onglet Coach en colonnes : la liste reste à gauche, la fiche de l'athlète choisi à droite, Suivi et Spectre côte à côte
+ *   à partir de 1360 px. Bilans : liste | bilan | fiche de l'athlète du bilan (à partir de 1360 px).
+ * - Flèches ↑ ↓ : athlète ou bilan précédent / suivant de la liste. */
+var GC = { actif: false, cleL: '', cleD: '', cleF: '', voir: false };
+function gcMq(q) { try { return window.matchMedia ? window.matchMedia(q) : null; } catch (e) { return null; } }
+GC.mq = gcMq('(min-width: 1100px)');
+GC.mq2 = gcMq('(min-width: 1360px)');
+function gcTresLarge() { return !!(GC.mq2 && GC.mq2.matches); }
+function gcActif() { return GC.actif; }
+function gcPossible() {
+  return !!(GC.mq && GC.mq.matches && CTX && !CTX.erreur && CTX.coach && etat.id && !$('onglets').hidden);
+}
+
+/* Appelée quand la fenêtre change de taille, quand les onglets s'affichent ou changent, et à chaque changement d'onglet. */
+function gcMaj() {
+  var oui = gcPossible(), avant = GC.actif;
+  GC.actif = oui;
+  document.body.classList.toggle('gc', oui);
+  document.body.classList.toggle('gc-coach', oui && etat.onglet === 'coach');
+  $('gc-menu').hidden = !oui;
+  var a = $('actualiser'), bas = $('gc-bas');
+  if (oui && a.parentNode !== bas) bas.appendChild(a);
+  if (!oui && a.parentNode === bas) document.querySelector('main .entete').appendChild(a);
+  if (oui !== avant) gcBascule(oui);
+  gcMajMenu();
+}
+/* Les « couches » du téléphone (fiche, bilan ou page Échéances par-dessus la liste) n'existent pas en colonnes. */
+function gcBascule(oui) {
+  for (var i = COUCHES.length - 1; i >= 0; i--) if (/^(fiche|bilan|echeances)$/.test(COUCHES[i].nom)) COUCHES.splice(i, 1);
+  if (oui) {
+    if (COACH.echAnnee) { COACH.vue = 'echeances'; COACH.echAnnee = false; }
+  } else {
+    COACH.fiche = null; COACH.ficheSp = false; COACH.bilan = null; COACH.echAnnee = false;
+    if (COACH.vue === 'echeances') COACH.vue = 'athletes';
+    document.body.classList.remove('bilan');
+  }
+  GC.cleL = GC.cleD = GC.cleF = '';
+  if (etat.onglet === 'coach') rendreCoach();
+}
+
+/* ------------------------------------------------------------------ Menu de gauche */
+function gcMajMenu() {
+  var box = $('gc-items');
+  if (!box || !GC.actif) return;
+  var vu = etat.onglet === 'historique' && simpleOuvert() ? 'stats' : etat.onglet, h = '';
+  Array.prototype.forEach.call($('onglets').children, function (b) { // mêmes onglets que la barre du bas (Historique, Perfs selon l'athlète)
+    var o = b.getAttribute('data-o');
+    if (o === 'coach' || b.hidden) return;
+    h += gcItem('o', o, b.textContent, vu === o, b.classList.contains('rappel') ? '<span class="pf-point" aria-label="rappel en cours"></span>' : '');
+  });
+  var d = COACH.d, v = etat.onglet === 'coach' ? COACH.vue : '', n = {};
+  var l = [['athletes', 'Athlètes']];
+  if (!d || d.bilans) l.push(['bilans', 'Bilans']);
+  if (!d || d.perfs) l.push(['spectres', 'Spectres']);
+  l.push(['seances', 'Séances'], ['pr', 'PR']);
+  if (!d || d.echeances) l.push(['echeances', 'Échéances']);
+  if (d && d.bilans) n.bilans = aRepondre();
+  if (d && d.perfs) n.spectres = (d.perfs.ouverts || []).filter(function (id) { var r = pfRappelCoach(id); return r && r.du; }).length;
+  h += '<div class="gc-groupe">Coach</div>' + l.map(function (x) {
+    return gcItem('v', x[0], x[1], v === x[0], n[x[0]] ? '<span class="gc-n" aria-label="' + n[x[0]] + (x[0] === 'bilans' ? ' à répondre' : ' rappel' + (n[x[0]] > 1 ? 's' : '')) + '">' + n[x[0]] + '</span>' : '');
+  }).join('');
+  box.innerHTML = h;
+  var t = '';
+  if (etat.onglet === 'coach' && COACH.code && d) {
+    t = 'Mis à jour le ' + esc(String(d.genere || '').replace(/\/\d{4}/, '')) +
+      (COACH.charge ? '<br>Actualisation…' : COACH.erreur ? '<br><span class="erreur">' + esc(COACH.erreur) + '</span>' : '');
+  }
+  $('gc-maj').innerHTML = t;
+}
+function gcItem(t, k, nom, on, plus) {
+  return '<button type="button" class="gc-i' + (on ? ' on' : '') + '" data-gc' + t + '="' + k + '"' + (on ? ' aria-current="page"' : '') + '>' +
+    '<span>' + esc(String(nom).trim()) + '</span>' + (plus || '') + '</button>';
+}
+function gcClicMenu(e) {
+  var b = e.target.closest ? e.target.closest('button[data-gco], button[data-gcv]') : null;
+  if (!b) return;
+  if (b.hasAttribute('data-gco')) { // comme la barre du bas
+    var o = b.getAttribute('data-gco');
+    if (o === 'seance' && etat.onglet === 'seance' && etat.merci) { reinitialiser(); etat.merci = false; }
+    if (o === 'stats' && simpleOuvert() && etat.onglet !== 'stats' && etat.onglet !== 'historique' && etat.statsVue === 'historique') o = 'historique';
+    allerOnglet(o);
+    return;
+  }
+  var v = b.getAttribute('data-gcv');
+  if (v !== COACH.vue || etat.onglet !== 'coach') { COACH.sem = null; COACH.ficheSp = v === 'spectres'; }
+  COACH.vue = v;
+  if (etat.onglet !== 'coach') allerOnglet('coach'); else rendreCoach();
+}
+
+/* ------------------------------------------------------------------ Onglet Coach en colonnes */
+function gcHaut(id) { var x = $(id); return x ? x.scrollTop : 0; }
+function gcAth(id) { return id && COACH.d ? COACH.d.athletes.filter(function (x) { return x.id === id; })[0] || null : null; }
+
+/** Bilan affiché : celui choisi s'il est de la semaine affichée, sinon le premier à répondre (alertes d'abord). */
+function gcBilanChoisi() {
+  var sem = COACH.sem || semaineBilan(), b = COACH.bilan ? bilans().filter(function (x) { return x.id === COACH.bilan; })[0] : null;
+  if (b && b.sem === sem) return b;
+  var t = trierBilans(sem), x = t.faire[0] || t.tous[0];
+  COACH.bilan = x ? x.b.id : null;
+  return x ? x.b : null;
+}
+
+function gcColonnes(el) {
+  var d = COACH.d;
+  if ((COACH.vue === 'bilans' && !d.bilans) || (COACH.vue === 'spectres' && !d.perfs) || (COACH.vue === 'echeances' && !echDuCoach())) COACH.vue = 'athletes';
+  var v = COACH.vue, s = { l: gcHaut('gc-l'), d: gcHaut('gc-d'), f: gcHaut('gc-f') };
+  document.body.classList.remove('bilan');
+  var b = v === 'bilans' ? gcBilanChoisi() : null, trois = !!b && gcTresLarge(), seul = v === 'echeances';
+  el.classList.add('gc-cols');
+  el.classList.toggle('trois', trois);
+  el.classList.toggle('seul', seul);
+  el.innerHTML = '<div class="gc-col gc-liste" id="gc-l" role="region" aria-label="Liste"></div>' +
+    (v === 'bilans' ? '<div class="gc-col gc-bilan" id="gc-d" role="region" aria-label="Bilan"></div>' : '') +
+    (!seul && (v !== 'bilans' || trois) ? '<div class="gc-col gc-fiche" id="gc-f" role="region" aria-label="Fiche"></div>' : '');
+  var col = $('gc-l');
+  gcListe(col, v);
+  // Athlète de la fiche : celui du bilan, sinon celui choisi, sinon le premier de la liste
+  var a = null;
+  if (b) a = gcAth(b.ath);
+  else if (v === 'seances' || v === 'pr') {
+    var r = col.querySelector('[data-sa]');
+    a = gcAth(COACH.filtre) || gcAth(COACH.fiche) || (r ? gcAth(r.getAttribute('data-sa')) : null);
+  } else if (!seul) {
+    a = gcAth(COACH.fiche);
+    var premier = col.querySelector(v === 'spectres' ? '[data-sid]' : '.ath[data-id]');
+    if (!a && premier) a = gcAth(premier.getAttribute(v === 'spectres' ? 'data-sid' : 'data-id'));
+  }
+  if (a) COACH.fiche = a.id;
+  gcMarquer(col, v);
+  var cleL = [v, COACH.sem || '', COACH.filtre || '', COACH.spf || ''].join('|'), cleD = b ? b.id : '', cleF = a ? [v, a.id, COACH.ficheSp ? 1 : 0].join('|') : '';
+  if (v === 'bilans') {
+    var cd = $('gc-d');
+    if (b) {
+      cd.innerHTML = '<div class="gc-in" id="gc-dd"></div>';
+      ficheBilan($('gc-dd'), b);
+      brancherBilans(cd);
+      gcBrancherBilan(cd, b, trois);
+    } else cd.innerHTML = '<div class="gc-in"><p class="vide">Aucun bilan reçu pour cette semaine. Ceux qui n\'ont pas encore répondu sont dans la liste, avec le bouton Relancer.</p></div>';
+  }
+  if ($('gc-f')) gcFiche($('gc-f'), a, v !== 'bilans' && gcTresLarge(), b);
+  // Même endroit dans chaque colonne tant qu'elle montre la même chose ; en haut sinon.
+  col.scrollTop = cleL === GC.cleL ? s.l : 0;
+  if ($('gc-d')) $('gc-d').scrollTop = cleD === GC.cleD ? s.d : 0;
+  if ($('gc-f')) $('gc-f').scrollTop = cleF === GC.cleF ? s.f : 0;
+  GC.cleL = cleL; GC.cleD = cleD; GC.cleF = cleF;
+  if (GC.voir) { var x = col.querySelector('.gc-sel'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'nearest' }); GC.voir = false; }
+}
+
+var GC_TITRES = { athletes: 'Athlètes', bilans: 'Bilans', spectres: 'Spectres', seances: 'Séances', pr: 'PR' };
+function gcListe(col, v) {
+  if (v === 'echeances') { col.innerHTML = '<div class="gc-in" id="gc-ll"></div>'; echPageAnnee($('gc-ll')); return; }
+  var h = '<h2 class="gc-titre">' + GC_TITRES[v] + '</h2>';
+  if (v === 'athletes' || v === 'spectres') h += coachAller();
+  h += v === 'athletes' ? coachAthletes() : v === 'bilans' ? coachBilans() : v === 'spectres' ? pfCoachSpectres() : v === 'seances' ? coachSeances() : coachPR();
+  col.innerHTML = h;
+  brancherListeCoach(col);
+  // Choisir un athlète ou un bilan l'affiche à côté, la liste reste en place.
+  var choix = function (sel, attr, f) {
+    Array.prototype.forEach.call(col.querySelectorAll(sel), function (x) { x.onclick = function () { f(x.getAttribute(attr)); }; });
+  };
+  choix('.ath[data-id]', 'data-id', function (id) { gcChoisirAthlete(id, false); });
+  choix('[data-sid]', 'data-sid', function (id) { gcChoisirAthlete(id, true); });
+  choix('[data-sa]', 'data-sa', function (id) { gcChoisirAthlete(id, null); });
+  choix('[data-b]', 'data-b', gcChoisirBilan);
+  var s = $('coach-aller');
+  if (s) s.onchange = function () { if (s.value) gcChoisirAthlete(s.value, v === 'spectres'); };
+}
+/* Ligne de l'athlète ou du bilan affiché à côté. */
+function gcMarquer(col, v) {
+  Array.prototype.forEach.call(col.querySelectorAll('.ath[data-id], [data-sid], [data-sa], [data-b]'), function (x) {
+    var id = x.getAttribute('data-b') || x.getAttribute('data-id') || x.getAttribute('data-sid') || x.getAttribute('data-sa');
+    var on = v === 'bilans' ? x.hasAttribute('data-b') && id === COACH.bilan : id === COACH.fiche;
+    x.classList.toggle('gc-sel', on);
+    if (x.tagName === 'BUTTON') x.setAttribute('aria-current', on ? 'true' : 'false');
+  });
+}
+function gcChoisirAthlete(id, sp) {
+  if (!gcAth(id)) return;
+  COACH.fiche = id;
+  if (sp === true || sp === false) COACH.ficheSp = sp;
+  rendreCoach();
+}
+function gcChoisirBilan(id) {
+  var b = bilans().filter(function (x) { return x.id === id; })[0];
+  if (!b) return;
+  COACH.bilan = id;
+  COACH.sem = b.sem === semaineBilan() ? null : b.sem; // un bilan d'une autre semaine : la liste passe à sa semaine
+  if (gcAth(b.ath)) COACH.fiche = b.ath;
+  rendreCoach();
+}
+/* Bilan : « N séances notées » et « Spectre à mettre à jour » montrent la fiche à côté (ou la vue Athlètes si la fenêtre est étroite). */
+function gcBrancherBilan(cd, b, trois) {
+  var voir = function (sp) {
+    return function () {
+      if (!gcAth(b.ath)) return;
+      COACH.fiche = b.ath; COACH.ficheSp = sp;
+      if (!trois) COACH.vue = 'athletes';
+      rendreCoach();
+    };
+  };
+  if ($('b-charge')) $('b-charge').onclick = voir(false);
+  if ($('b-spectre')) $('b-spectre').onclick = voir(true);
+}
+
+/** Fiche d'un athlète : nom et résumé, puis Suivi et Spectre côte à côte (cote), ou l'un des deux avec le choix Suivi | Spectre. */
+function gcFiche(col, a, cote, b) {
+  if (!a) {
+    col.innerHTML = '<div class="gc-in"><p class="vide">' + (b ? 'Pas de fiche pour ce bilan : l\'e-mail du formulaire n\'est pas celui d\'un athlète de l\'onglet Athlètes.'
+      : 'Choisis un athlète dans la liste.') + '</p></div>';
+    return;
+  }
+  var perfs = !!(COACH.d && COACH.d.perfs), deux = cote && perfs, rp = perfs ? pfRappelCoach(a.id) : null;
+  // WhatsApp de l'athlète si son numéro est connu ; à côté d'un bilan, le nom et WhatsApp sont déjà dans la colonne du bilan.
+  var s = b ? null : suiviBilan(a.id), wa = s && String(s.tel || '').replace(/\D/g, '') ? boutonWa(s, 'WhatsApp', 'b-mini') : '';
+  var choix = perfs && !deux ? '<div class="segments pf-fvue" role="group" aria-label="Fiche de ' + esc(a.nom) + '">' + [['suivi', 'Suivi'], ['spectre', 'Spectre']].map(function (x) {
+    var on = (x[0] === 'spectre') === !!COACH.ficheSp;
+    return '<button type="button" data-gcfv="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] +
+      (x[0] === 'spectre' && rp && rp.du ? '<span class="pf-point" aria-label="rappel en cours"></span>' : '') + '</button>';
+  }).join('') + '</div>' : '';
+  var h = '<div class="gc-ft' + (b ? ' gc-ft-b' : '') + '">' + (b ? choix + '<p class="note">' + ficheInfo(a) + '</p>'
+    : '<div class="gc-ft-l"><h2>' + esc(a.nom) + '</h2>' + wa + '</div><p class="note">' + ficheInfo(a) + '</p>' + choix) + '</div>';
+  h += deux ? '<div class="gc-2"><section><h3 class="gc-st">Suivi</h3><div id="gc-suivi"></div></section>' +
+    '<section><h3 class="gc-st">Spectre' + (rp && rp.du ? '<span class="pf-point" aria-label="rappel en cours"></span>' : '') + '</h3><div id="gc-spectre"></div></section></div>'
+    : '<div class="gc-in" id="gc-suivi"></div>';
+  col.innerHTML = h;
+  if (deux) { ficheCoach($('gc-suivi'), a); pfPageSpectre($('gc-spectre'), a); }
+  else if (perfs && COACH.ficheSp) pfPageSpectre($('gc-suivi'), a);
+  else ficheCoach($('gc-suivi'), a);
+  brancherBilans(col.querySelector('.gc-ft')); // bouton WhatsApp (maquette)
+  Array.prototype.forEach.call(col.querySelectorAll('[data-gcfv]'), function (x) {
+    x.onclick = function () { var sp = x.getAttribute('data-gcfv') === 'spectre'; if (sp !== !!COACH.ficheSp) { COACH.ficheSp = sp; rendreCoach(); } };
+  });
+}
+
+/* ------------------------------------------------------------------ Clavier : ↑ ↓ dans la liste */
+function gcTouche(e) {
+  if (!GC.actif || etat.onglet !== 'coach' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  var f = document.activeElement;
+  if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
+  if (document.querySelector('.voile:not([hidden])') || ['athletes', 'spectres', 'bilans'].indexOf(COACH.vue) === -1) return;
+  var col = $('gc-l');
+  if (!col) return;
+  var l = Array.prototype.slice.call(col.querySelectorAll(COACH.vue === 'bilans' ? '.b-lig[data-b]' : COACH.vue === 'spectres' ? '[data-sid]' : '.ath[data-id]'));
+  var i = -1;
+  l.forEach(function (x, k) { if (i === -1 && x.classList.contains('gc-sel')) i = k; });
+  var j = i === -1 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1);
+  if (j < 0 || j >= l.length) return;
+  e.preventDefault();
+  GC.voir = true;
+  l[j].click();
+}
+
+(function () {
+  var n = document.createElement('nav');
+  n.id = 'gc-menu';
+  n.hidden = true;
+  n.setAttribute('aria-label', 'Menu');
+  n.innerHTML = '<div class="marque">INDAR</div><div id="gc-items"></div><div class="gc-bas" id="gc-bas"><span id="gc-maj" aria-live="polite"></span></div>';
+  document.body.appendChild(n);
+  n.addEventListener('click', gcClicMenu);
+  document.addEventListener('keydown', gcTouche);
+  [GC.mq, GC.mq2].forEach(function (m) {
+    if (!m) return;
+    var f = function () { if (!CTX) return; gcMaj(); if (GC.actif && etat.onglet === 'coach') rendreCoach(); };
+    if (m.addEventListener) m.addEventListener('change', f); else if (m.addListener) m.addListener(f);
+  });
+})();
 </script>
 <script>
 /* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach).
@@ -2638,11 +2970,12 @@ function montrer(vue) {
   VUES.forEach(function (v) { $(v).hidden = v !== vue; });
   window.scrollTo(0, 0);
 }
-function navVisible(oui) { $('onglets').hidden = !oui; document.body.classList.toggle('nav', !!oui); }
+function navVisible(oui) { $('onglets').hidden = !oui; document.body.classList.toggle('nav', !!oui); gcMaj(); }
 
 function allerOnglet(o) {
   if (o !== 'coach') document.body.classList.remove('bilan');
   etat.onglet = o;
+  gcMaj(); // grand écran : menu de gauche, colonnes de l'onglet Coach
   var vu = o === 'historique' && simpleOuvert() ? 'stats' : o; // appli simplifiée : l'historique est une vue de Mes stats
   if (o === 'stats' || o === 'historique') etat.statsVue = o;
   Array.prototype.forEach.call($('onglets').children, function (b) { b.classList.toggle('on', b.getAttribute('data-o') === vu); });
@@ -2660,7 +2993,7 @@ function rendreOngletCourant() {
   else if (etat.onglet === 'historique') rendreHistorique();
   else if (etat.onglet === 'perfs') { if (!PF.d) assurerPerfs(); rendrePerfs(); }
 }
-function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); majCoachMaj(); }
+function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); majCoachMaj(); gcMajMenu(); }
 
 /* Retour arrière du téléphone : ferme le calendrier ou la fiche d'un athlète au lieu de quitter l'appli. */
 var COUCHES = [];
@@ -2846,6 +3179,7 @@ function majOnglets() {
   $('onglets').querySelector('[data-o="perfs"]').hidden = !perfsOuvertes();
   majSimple();
   majSuggestions();
+  gcMaj();
 }
 
 /* ------------------------------------------------------------------ Saisie */
@@ -3221,6 +3555,7 @@ function assurerCoach(force) {
 function rendreCoach() {
   var el = $('vue-coach');
   majActualiser();
+  if (!(gcActif() && COACH.code && COACH.d)) el.classList.remove('gc-cols', 'trois', 'seul'); // colonnes gardées : chaque colonne garde sa place
   if (!COACH.code) {
     el.innerHTML = '<p class="note">Ton tableau de bord, les séances notées et les records de tes athlètes.</p>' +
       '<div class="etiquette" style="margin-top:16px">Code coach</div>' +
@@ -3240,6 +3575,7 @@ function rendreCoach() {
     return;
   }
   if (!COACH.d) { attenteOuErreur(el, 'Chargement du tableau de bord…', COACH.erreur, function () { assurerCoach(true); }); return; }
+  if (gcActif()) { gcColonnes(el); return; } // grand écran : liste, bilan et fiche côte à côte
   var a = COACH.fiche ? COACH.d.athletes.filter(function (x) { return x.id === COACH.fiche; })[0] : null;
   var b = !a && COACH.bilan ? bilans().filter(function (x) { return x.id === COACH.bilan; })[0] : null;
   document.body.classList.toggle('bilan', !!b);
@@ -3256,6 +3592,10 @@ function rendreCoach() {
   h += COACH.vue === 'athletes' ? coachAthletes() : COACH.vue === 'bilans' ? coachBilans() : COACH.vue === 'spectres' ? pfCoachSpectres()
     : COACH.vue === 'seances' ? coachSeances() : coachPR();
   el.innerHTML = h;
+  brancherListeCoach(el);
+}
+/* Boutons des listes (vues Athlètes, Bilans, Spectres, Séances, PR), aussi pour le grand écran (src/grand.js). */
+function brancherListeCoach(el) {
   brancherSegments(el, function (v) { COACH.vue = v; COACH.sem = null; rendreCoach(); window.scrollTo(0, 0); });
   brancherBilans(el);
   Array.prototype.forEach.call(el.querySelectorAll('[data-sid]'), function (b) { // Coach › Spectres : page Spectre de l'athlète
@@ -3310,11 +3650,15 @@ function ligneAthlete(a) {
     '<span class="d">' + esc(a.derniere || '') + '</span><span class="chev">›</span></button>';
 }
 
+/* Programmation, dernière séance et 7 derniers jours (haut de la fiche). */
+function ficheInfo(a) {
+  return (a.prog ? esc(a.prog) + ' · ' : '') +
+    (a.derniere ? 'dernière séance le ' + esc(a.derniere) + ' · 7 derniers jours : ' + pl(a.n7, 'séance') + (a.n7 ? ', ' + nf(a.ua7) + ' UA' : '') : 'aucune séance notée');
+}
 function ficheCoach(el, a) {
   var p = G_PERIODES[COACH.periode], an = a.analyses[p.cle];
   var h = pfTeteFiche(a, 'suivi');
-  h += '<p class="note" style="margin:0">' + (a.prog ? esc(a.prog) + ' · ' : '') +
-    (a.derniere ? 'dernière séance le ' + esc(a.derniere) + ' · 7 derniers jours : ' + pl(a.n7, 'séance') + (a.n7 ? ', ' + nf(a.ua7) + ' UA' : '') : 'aucune séance notée') + '</p>';
+  if (!gcActif()) h += '<p class="note" style="margin:0">' + ficheInfo(a) + '</p>'; // grand écran : en tête de la fiche
   h += '<div class="climats">' + G_PERIODES.map(function (q, k) {
     var x = a.analyses[q.cle], z = an_climat(x.climat);
     var nom = z ? z.court : (x.climat === 'construction' ? 'En construction' : 'Pas de séance');
@@ -3337,7 +3681,7 @@ function ficheCoach(el, a) {
     b.onclick = function () { COACH.periode = Number(b.getAttribute('data-k')); ficheCoach(el, a); };
   });
   var toutes = $('fiche-toutes');
-  if (toutes) toutes.onclick = function () { COACH.filtre = a.id; COACH.vue = 'seances'; fermerCouche(); };
+  if (toutes) toutes.onclick = function () { COACH.filtre = a.id; COACH.vue = 'seances'; if (gcActif()) rendreCoach(); else fermerCouche(); };
 }
 
 function filtreAthletes() {
@@ -3352,14 +3696,14 @@ function filtreAthletes() {
 function ligneSeance(avecNom) {
   return function (s) {
     var tard = s.h && s.h.slice(0, 10) > s.j ? '<div class="tard">notée le ' + ddmm(s.h.slice(0, 10)) + ' à ' + s.h.slice(11, 13) + 'h' + s.h.slice(14, 16) + '</div>' : '';
-    return '<li class="lig"><div class="g"><div class="t">' + esc(avecNom ? s.nom : jourRelatif(s.j)) + '</div><div class="s">' + s.min + ' min · RPE ' + s.rpe +
+    return '<li class="lig"' + (avecNom ? ' data-sa="' + esc(s.id) + '"' : '') + '><div class="g"><div class="t">' + esc(avecNom ? s.nom : jourRelatif(s.j)) + '</div><div class="s">' + s.min + ' min · RPE ' + s.rpe +
       ' · forme ' + s.f + '</div>' + badgePR(s.pm, s.pp) + tard + '</div><div class="d">' + nf(s.ua) + ' UA</div></li>';
   };
 }
 
 function lignePR(avecNom) {
   return function (x) {
-    return '<li class="lig"><div class="g"><div class="t">' + esc(avecNom ? x.nom : (x.m || 'Record')) + '</div><div class="s">' +
+    return '<li class="lig"' + (avecNom ? ' data-sa="' + esc(x.id) + '"' : '') + '><div class="g"><div class="t">' + esc(avecNom ? x.nom : (x.m || 'Record')) + '</div><div class="s">' +
       esc(avecNom ? (x.m || 'Record') : jourAnnee(x.j)) + '</div></div><div class="d">' + esc(x.p || '') +
       (avecNom ? '<small>' + esc(jourAnnee(x.j)) + '</small>' : '') + '</div></li>';
   };
