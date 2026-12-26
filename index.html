@@ -407,6 +407,9 @@
   #merci-plus { margin-top: 14px; }
   #merci-plus:empty { display: none; }
   .simple-vues { margin-bottom: 12px; }
+  /* v4.7 : ouverture rapide (onglet Coach gardé sur le téléphone, mis à jour en arrière-plan : la flèche tourne) */
+  #actualiser.tourne svg { animation: tourne 1s linear infinite; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
   /* Logo INDAR Capacity en filigrane, par-dessus la page sans bloquer les touches. */
   body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; pointer-events: none;
     background: url('logo-fond.svg') no-repeat center 55%; background-size: min(86vw, 440px) auto; opacity: .06; }
@@ -2497,6 +2500,70 @@ function simpleTete(el, actif) {
 }
 </script>
 <script>
+/* Ouverture rapide (25/12) : l'onglet Coach et Mes stats s'affichent tout de suite avec la dernière version gardée sur le
+ * téléphone, puis se mettent à jour en arrière-plan (« Mis à jour le … · Actualisation… », flèche qui tourne).
+ * - Coach : sur le téléphone du coach (son lien perso et son code) ; oublié si le code n'est plus bon.
+ * - Mes stats : lien perso et appli simplifiée seulement ; jamais avec un lien de groupe (un téléphone partagé ne doit pas
+ *   montrer les stats d'un autre). */
+var RAPIDE = { coachQ: 0 };
+function rapideCle(t) { return 'indar_' + t + '_' + (CTX && CTX.cle ? CTX.cle : ''); }
+function rapideLire(t) {
+  try {
+    var o = JSON.parse(memo(rapideCle(t)) || 'null');
+    return o && o.v === 1 && o.q && o.d ? o : null;
+  } catch (e) { return null; }
+}
+function rapideGarder(t, d) {
+  if (DEMO || !d) return;
+  try { memo(rapideCle(t), JSON.stringify({ v: 1, q: Date.now(), d: d })); } catch (e) { /* téléphone plein : tant pis */ }
+}
+function rapideOublier(t) { if (!DEMO) memo(rapideCle(t), ''); }
+
+/* --- Onglet Coach */
+function coachDuTelephone() {
+  if (COACH.d || CTX.mode !== 'perso') return;
+  var o = rapideLire('coachd');
+  if (!o) return;
+  COACH.d = o.d;
+  COACH.quand = 0; // à remettre à jour dès que possible
+  RAPIDE.coachQ = o.q;
+}
+function coachGarder(d) { RAPIDE.coachQ = Date.now(); rapideGarder('coachd', d); }
+function coachOublier() { RAPIDE.coachQ = 0; rapideOublier('coachd'); }
+
+/* Données arrivées pendant que le coach regarde l'onglet : même vue, même endroit de la page ; pas pendant qu'il écrit. */
+function coachRedessiner() {
+  if (etat.onglet !== 'coach') return;
+  var f = document.activeElement;
+  if (f && $('vue-coach').contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
+    f.addEventListener('blur', function () { setTimeout(coachRedessiner, 0); }, { once: true });
+    majCoachMaj();
+    return;
+  }
+  var y = window.scrollY;
+  rendreCoach();
+  majActualiser();
+  window.scrollTo(0, y);
+}
+
+/* Flèche Actualiser qui tourne pendant la mise à jour ; la ligne « Mis à jour le … · Actualisation… » de l'onglet dit le reste. */
+function majCoachMaj() {
+  $('actualiser').classList.toggle('tourne', etat.onglet === 'coach' && !!COACH.code && !!COACH.d && COACH.charge);
+}
+
+/* --- Mes stats */
+function statsRapides() { return CTX && CTX.mode === 'perso' && simpleOuvert(); }
+function statsDuTelephone() {
+  if (etat.stats || !statsRapides()) return false;
+  var o = rapideLire('stats');
+  if (!o) return false;
+  etat.stats = o.d;
+  etat.statsQuand = 0; // à remettre à jour
+  return true;
+}
+function statsGarder(c) { if (statsRapides()) rapideGarder('stats', c); }
+</script>
+<script>
 /* Appli INDAR : onglets Séance, Mes stats, Historique, Perfs (pour qui le coach l'ouvre) et Coach (lien perso du coach).
  * Appli simplifiée (src/simple.js) : l'historique est une vue de Mes stats. */
 var API = 'https://script.google.com/macros/s/AKfycbx_RjL-8dwZ4HkxYiWy4CuRFOh5Ka4LmPkvyZREVWr64TSy59K55rwJNBLQYUMGrdzZ/exec';
@@ -2593,7 +2660,7 @@ function rendreOngletCourant() {
   else if (etat.onglet === 'historique') rendreHistorique();
   else if (etat.onglet === 'perfs') { if (!PF.d) assurerPerfs(); rendrePerfs(); }
 }
-function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); }
+function majActualiser() { $('actualiser').hidden = !(etat.onglet === 'coach' && COACH.code && COACH.d); majCoachMaj(); }
 
 /* Retour arrière du téléphone : ferme le calendrier ou la fiche d'un athlète au lieu de quitter l'appli. */
 var COUCHES = [];
@@ -2685,7 +2752,7 @@ function appliquerContexte(c) {
   if (CTX.mode === 'perso' && !!c.coach !== !!CTX.coach) {
     CTX.coach = !!c.coach;
     majOnglets();
-    if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
+    if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) { coachDuTelephone(); assurerCoach(true); } }
   }
   // Onglet Perfs ouvert ou fermé par le coach depuis la dernière ouverture de l'appli
   var avant = perfsOuvertes();
@@ -2770,9 +2837,9 @@ function entrer(groupe) {
   navVisible(true);
   allerOnglet('seance');
   ouvrirBilanDirect();
-  if (CTX.mode === 'perso') assurerStats(); // historique, stats et points du calendrier, en arrière-plan
+  if (CTX.mode === 'perso') assurerStats(statsDuTelephone()); // en arrière-plan ; stats gardées sur le téléphone : affichées tout de suite, puis remises à jour
   if (DEMO && DEMO.depart) { COACH.code = '000000'; COACH.vue = DEMO.depart; allerOnglet('coach'); return; }
-  if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) assurerCoach(); }
+  if (CTX.coach) { COACH.code = memo('indar_coach'); if (COACH.code) { coachDuTelephone(); assurerCoach(true); } } // dernière version tout de suite, puis à jour
 }
 function majOnglets() {
   $('onglets').querySelector('[data-o="coach"]').hidden = !CTX.coach;
@@ -2980,6 +3047,7 @@ function assurerStats(force) {
 function recevoirStats(c) {
   etat.stats = c;
   etat.statsQuand = Date.now();
+  statsGarder(c);
   rendreOngletCourant();
   if (!$('cal-voile').hidden) dessinerCalendrier();
 }
@@ -3138,13 +3206,14 @@ function assurerCoach(force) {
     COACH.charge = false;
     COACH.d = d;
     COACH.quand = Date.now();
+    coachGarder(d); // gardé sur le téléphone : affiché tout de suite à la prochaine ouverture
     COACH.codeErreur = '';
     memo('indar_coach', COACH.code);
-    if (etat.onglet === 'coach') { rendreCoach(); majActualiser(); }
+    coachRedessiner(); // même vue, même endroit de la page
   }, function (e) {
     COACH.charge = false;
     var m = messageErreur(e);
-    if (/code coach|essais|réservé/i.test(m)) { COACH.code = null; COACH.d = null; memo('indar_coach', ''); COACH.codeErreur = m; } else COACH.erreur = m;
+    if (/code coach|essais|réservé/i.test(m)) { COACH.code = null; COACH.d = null; memo('indar_coach', ''); coachOublier(); COACH.codeErreur = m; } else COACH.erreur = m;
     if (etat.onglet === 'coach') { rendreCoach(); majActualiser(); }
   });
 }
